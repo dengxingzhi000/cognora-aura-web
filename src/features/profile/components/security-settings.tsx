@@ -39,6 +39,7 @@ import { isEndpointUnavailable } from "@/lib/api/availability";
 import { toApiError } from "@/lib/api/envelope";
 import type { WebAuthnCredentialDTO } from "@/lib/api/contracts/auth";
 import { UnavailableCard } from "@/features/settings/components/unavailable-card";
+import { TwoFactorCard } from "./two-factor-card";
 import {
   useChangePassword,
   useDeletePasskey,
@@ -97,7 +98,7 @@ function ChangePasswordCard() {
           修改密码
         </CardTitle>
         <CardDescription>
-          修改后当前登录状态保持不变；如需让其他设备重新登录，需后端提供会话管理接口。
+          修改成功后当前会话保持登录，其他设备不受影响。
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -154,6 +155,40 @@ function ChangePasswordCard() {
   );
 }
 
+const PASSKEY_TRANSPORT_LABELS: Record<string, string> = {
+  usb: "USB",
+  nfc: "NFC",
+  ble: "蓝牙",
+  internal: "内置",
+  hybrid: "跨设备",
+};
+
+/** 未命名凭证不要再显示「未命名设备」：退回验证器形态，至少能区分内置与安全密钥。 */
+const passkeyDisplayName = (credential: WebAuthnCredentialDTO) => {
+  const name = credential.deviceName?.trim();
+  if (name) return name;
+  if (credential.authenticatorAttachment === "platform") return "平台内置验证器";
+  if (credential.authenticatorAttachment === "cross-platform") return "安全密钥";
+  return "通行密钥";
+};
+
+const passkeyDetails = (credential: WebAuthnCredentialDTO) => {
+  const transports = (credential.transports ?? "")
+    .split(",")
+    .map((item) => {
+      const code = item.trim().toLowerCase();
+      return code ? (PASSKEY_TRANSPORT_LABELS[code] ?? code) : "";
+    })
+    .filter(Boolean);
+  const sync =
+    credential.backupState === true
+      ? "已同步"
+      : credential.backupState === false
+        ? "仅本机"
+        : null;
+  return [...transports, sync].filter(Boolean).join(" · ");
+};
+
 function PasskeyCard() {
   const locale = useLocale();
   const { data, isLoading, isError, error, refetch } = usePasskeys();
@@ -184,7 +219,7 @@ function PasskeyCard() {
           通行密钥（登录设备凭证）
         </CardTitle>
         <CardDescription>
-          后端仅提供 WebAuthn 凭证列表，没有登录会话列表；这里展示已绑定到账号的安全密钥。
+          这里展示已绑定到账号的安全密钥，可重命名、停用或删除。
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -205,18 +240,20 @@ function PasskeyCard() {
           </div>
         ) : !data?.length ? (
           <div className="border-border text-muted-foreground rounded-lg border border-dashed px-4 py-8 text-center text-xs">
-            尚未绑定任何通行密钥。绑定需要浏览器 WebAuthn 注册流程，本页仅提供查看与管理。
+            尚未绑定任何通行密钥。绑定需在支持的浏览器中通过设备验证（指纹、面容或安全密钥）完成；本页仅支持查看与管理。
           </div>
         ) : (
           <div className="divide-border divide-y">
-            {data.map((credential) => (
+            {data.map((credential) => {
+              const details = passkeyDetails(credential);
+              return (
               <div
                 key={credential.credentialId}
                 className="flex flex-wrap items-center justify-between gap-3 py-3"
               >
                 <div className="min-w-0">
                   <p className="flex items-center gap-2 text-sm font-medium">
-                    {credential.deviceName || "未命名设备"}
+                    {passkeyDisplayName(credential)}
                     <Badge variant={credential.isActive ? "secondary" : "outline"}>
                       {credential.isActive ? "启用中" : "已停用"}
                     </Badge>
@@ -225,6 +262,11 @@ function PasskeyCard() {
                     添加于 {formatTime(credential.createdTime, locale)} · 最近使用{" "}
                     {formatTime(credential.lastUsedAt, locale)}
                   </p>
+                  {details ? (
+                    <p className="text-muted-foreground mt-0.5 text-xs">
+                      {details}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Button
@@ -255,7 +297,8 @@ function PasskeyCard() {
                   </Button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </CardContent>
@@ -311,10 +354,9 @@ const DEVICE_TYPE_LABELS: Record<string, string> = {
 };
 
 /**
- * Self-service sessions. Until the backend ships `GET /api/auth/sessions`
- * the whole card degrades to「暂不可用」— the admin force-logout endpoint is
- * not used as a fallback because it requires `system:user:edit` and would kick
- * the user's own session too.
+ * Self-service sessions. The backend resolves device name/type and region from
+ * the User-Agent + X-Timezone captured at login; a deployment without the
+ * endpoint degrades to「暂不可用」rather than using the admin force-logout API.
  */
 function SessionCard() {
   const locale = useLocale();
@@ -329,8 +371,7 @@ function SessionCard() {
     return (
       <UnavailableCard
         title="登录会话 / 退出其他设备"
-        reason="后端尚未提供当前用户的登录会话接口，无法查看设备列表或退出其他设备。"
-        needed="GET /api/auth/sessions、POST /api/auth/sessions/logout-others"
+        reason="登录设备列表暂未开放，暂时无法查看当前账号的登录设备或退出其他设备。"
       />
     );
   }
@@ -345,7 +386,7 @@ function SessionCard() {
               登录会话 / 退出其他设备
             </CardTitle>
             <CardDescription>
-              数据来自 GET /api/auth/sessions；当前设备会被标记且不可退出。
+              可查看当前账号的登录设备，并一键退出其他设备；当前设备不可退出。
             </CardDescription>
           </div>
           {!isLoading && !isError && sessions.length > 0 && (
@@ -415,7 +456,9 @@ function SessionCard() {
                   <span className="text-muted-foreground text-xs">
                     {session.current
                       ? "当前设备不可退出"
-                      : `登录于 ${formatTime(session.createdAt, locale)}`}
+                      : session.createdAt
+                        ? `登录于 ${formatTime(session.createdAt, locale)}`
+                        : null}
                   </span>
                 </div>
               ))}
@@ -452,6 +495,7 @@ export default function SecuritySettings() {
   return (
     <div className="space-y-4">
       <ChangePasswordCard />
+      <TwoFactorCard />
       <PasskeyCard />
       <SessionCard />
     </div>

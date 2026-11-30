@@ -35,12 +35,26 @@ export interface UserInfo {
   phone?: string;
   /** Only present once the backend exposes it; the profile form hides the field otherwise. */
   timezone?: string;
+  twoFactorEnabled?: boolean;
   deptId?: string;
   deptName?: string;
   userLevel?: number;
   roles?: string[];
   permissions?: string[];
   menuTree?: PermissionDTO[];
+}
+
+export interface TwoFactorSetupResponse {
+  secret: string;
+  otpauthUri: string;
+}
+
+export interface TwoFactorVerifyRequest {
+  code: string;
+}
+
+export interface RecoveryCodesResponse {
+  codes: string[];
 }
 
 export interface ChangePasswordRequest {

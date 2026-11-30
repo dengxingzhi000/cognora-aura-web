@@ -38,8 +38,8 @@ export interface UserNotificationQuery {
 
 /**
  * `com.cognora.platform.notify.domain.entity.SysUserNotificationPreference`.
- * `quietHoursStart`/`quietHoursEnd` are mapped to `LocalDateTime` over a `TIME`
- * column, so they are displayed but not edited here.
+ * `quietHoursStart`/`quietHoursEnd` are PostgreSQL `TIME` values serialised as
+ * `HH:mm`; both are set or both are null (no quiet hours).
  */
 export interface NotificationPreferenceDTO {
   id?: string;

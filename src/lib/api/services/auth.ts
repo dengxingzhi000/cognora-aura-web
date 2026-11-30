@@ -6,7 +6,10 @@ import type {
   LoginResponse,
   LogoutOthersResponse,
   RefreshTokenRequest,
+  RecoveryCodesResponse,
   TokenUpgradeResponse,
+  TwoFactorSetupResponse,
+  TwoFactorVerifyRequest,
   UserInfo,
   WebAuthnAuthenticationRequest,
   WebAuthnChallengeResponse,
@@ -38,6 +41,18 @@ export const authService = {
     unwrap<LoginResponse>(apiClient.post(`${AUTH_BASE}/refresh`, data)),
 
   getUserInfo: () => unwrap<UserInfo>(apiClient.get(`${AUTH_BASE}/userinfo`)),
+
+  twoFactor: {
+    setup: () => unwrap<TwoFactorSetupResponse>(apiClient.post(`${AUTH_BASE}/2fa/setup`)),
+    enable: (data: TwoFactorVerifyRequest) =>
+      unwrap<void>(apiClient.post(`${AUTH_BASE}/2fa/enable`, data)),
+    disable: (data: TwoFactorVerifyRequest) =>
+      unwrap<void>(apiClient.post(`${AUTH_BASE}/2fa/disable`, data)),
+    regenerateRecoveryCodes: (data: TwoFactorVerifyRequest) =>
+      unwrap<RecoveryCodesResponse>(
+        apiClient.post(`${AUTH_BASE}/2fa/recovery-codes/regenerate`, data)
+      ),
+  },
 
   forceLogout: (userId: string, reason: string) =>
     unwrap<void>(

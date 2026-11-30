@@ -8,6 +8,7 @@ import { toApiError } from "@/lib/api/envelope";
 import { authService } from "@/lib/api/services/auth";
 import { systemService } from "@/lib/api/services/system";
 import { useAuthStore } from "@/stores/useAuthStore";
+import type { UserInfo } from "@/lib/api/contracts/auth";
 import type { SelfProfileUpdateRequest } from "@/lib/api/contracts/system";
 
 export interface ChangePasswordInput {
@@ -47,6 +48,37 @@ export function useUpdateProfile() {
           email: values.email ?? user.email,
           avatar: values.avatar ?? user.avatar,
         });
+      }
+    },
+    onError: (error) => message.error(toApiError(error).message),
+  });
+}
+
+/**
+ * Avatar upload goes straight to `POST /api/system/users/me/avatar`; the backend
+ * stores the image via scm-file and persists a stable public path, so we never
+ * send a URL the browser cannot keep alive.
+ */
+export function useUploadAvatar() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (file: File) => systemService.users.uploadAvatar(file),
+    onSuccess: (updated) => {
+      message.success("头像已更新");
+      // 只回填头像字段，不整页失效：失效会触发 refetch 并用服务端值重置表单，
+      // 把用户在同一弹窗里尚未保存的姓名/邮箱改动一起冲掉。
+      queryClient.setQueryData<UserInfo | undefined>(
+        QUERY_KEYS.PROFILE.INFO,
+        (current) =>
+          current
+            ? { ...current, avatar: updated.avatar ?? current.avatar }
+            : current
+      );
+
+      const { user, setUser } = useAuthStore.getState();
+      if (user) {
+        setUser({ ...user, avatar: updated.avatar ?? user.avatar });
       }
     },
     onError: (error) => message.error(toApiError(error).message),
@@ -126,6 +158,45 @@ export function useDeactivatePasskey() {
       message.success("已停用该通行密钥");
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PROFILE.PASSKEYS });
     },
+    onError: (error) => message.error(toApiError(error).message),
+  });
+}
+
+export function use2faSetup() {
+  return useMutation({
+    mutationFn: () => authService.twoFactor.setup(),
+    onError: (error) => message.error(toApiError(error).message),
+  });
+}
+
+export function use2faEnable() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => authService.twoFactor.enable({ code }),
+    onSuccess: () => {
+      message.success("二次验证已启用");
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PROFILE.INFO });
+    },
+    onError: (error) => message.error(toApiError(error).message),
+  });
+}
+
+export function use2faDisable() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => authService.twoFactor.disable({ code }),
+    onSuccess: () => {
+      message.success("二次验证已关闭");
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PROFILE.INFO });
+    },
+    onError: (error) => message.error(toApiError(error).message),
+  });
+}
+
+export function use2faRegenerateRecoveryCodes() {
+  return useMutation({
+    mutationFn: (code: string) => authService.twoFactor.regenerateRecoveryCodes({ code }),
+    onSuccess: () => message.success("恢复码已重新生成"),
     onError: (error) => message.error(toApiError(error).message),
   });
 }
