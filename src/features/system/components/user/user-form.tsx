@@ -31,7 +31,7 @@ export default function UserForm({ open, onClose, user }: UserFormProps) {
   const updateUser = useUpdateUser()
   const { data: depts } = useDeptList()
   const { data: roles } = useRoleList()
-  const { data: detail } = useUserDetail(open && user ? user.id : '')
+  const { data: detail, isFetching: detailLoading, isError: detailError } = useUserDetail(open && user ? user.id : '')
 
   const deptTreeData = useMemo(() => toDeptTreeData(depts ?? []), [depts])
 
@@ -40,24 +40,23 @@ export default function UserForm({ open, onClose, user }: UserFormProps) {
     if (user) {
       form.setFieldsValue({
         username: user.username,
-        displayName: user.displayName,
-        email: user.email || undefined,
-        phone: user.phone || undefined,
-        status: user.status,
-        deptId: detail?.deptId ?? user.deptId,
-        roleIds: detail?.roleIds ?? user.roleIds ?? [],
+        displayName: detail && !detailError ? detail.displayName : user.displayName,
+        email: detail && !detailError ? detail.email || undefined : user.email || undefined,
+        phone: detail && !detailError ? detail.phone || undefined : user.phone || undefined,
+        deptId: detail && !detailError ? detail.deptId : user.deptId,
       })
     } else {
       form.resetFields()
-      form.setFieldsValue({ status: 'active', roleIds: [] })
+      form.setFieldsValue({ roleIds: [] })
     }
-  }, [open, user, detail, form])
+  }, [open, user, detail, detailError, form])
 
   const handleOk = async () => {
     try {
       const values = await form.validateFields()
       if (user) {
-        await updateUser.mutateAsync({ id: user.id, data: values })
+        if (detailLoading || detailError || detail?.version === undefined) return
+        await updateUser.mutateAsync({ id: user.id, data: { ...values, version: detail.version } })
       } else {
         await createUser.mutateAsync(values)
       }
@@ -72,7 +71,8 @@ export default function UserForm({ open, onClose, user }: UserFormProps) {
       onOk={handleOk}
       onCancel={onClose}
       width={520}
-      confirmLoading={createUser.isPending || updateUser.isPending}
+      confirmLoading={createUser.isPending || updateUser.isPending || (Boolean(user) && detailLoading)}
+      okButtonProps={{ disabled: Boolean(user) && (detailLoading || detailError || !detail) }}
     >
       <Form form={form} layout="vertical">
         <Form.Item
@@ -104,28 +104,21 @@ export default function UserForm({ open, onClose, user }: UserFormProps) {
             treeNodeFilterProp="title"
           />
         </Form.Item>
-        <Form.Item name="roleIds" label="角色">
-          <Select
-            mode="multiple"
-            allowClear
-            placeholder="选择角色"
-            options={(roles ?? []).map((role) => ({ label: `${role.name} (${role.code})`, value: role.id }))}
-          />
-        </Form.Item>
+        {!user && (
+          <Form.Item name="roleIds" label="角色">
+            <Select
+              mode="multiple"
+              allowClear
+              placeholder="选择角色"
+              options={(roles ?? []).map((role) => ({ label: role.name, value: role.id }))}
+            />
+          </Form.Item>
+        )}
         <Form.Item name="email" label="邮箱" rules={[{ type: 'email' }]}>
           <Input />
         </Form.Item>
         <Form.Item name="phone" label="手机号" rules={[{ pattern: /^1[3-9]\d{9}$/, message: '手机号格式不正确' }]}>
           <Input />
-        </Form.Item>
-        <Form.Item name="status" label="状态" rules={[{ required: true }]}>
-          <Select
-            options={[
-              { label: '启用', value: 'active' },
-              { label: '禁用', value: 'disabled' },
-              { label: '锁定', value: 'locked' },
-            ]}
-          />
         </Form.Item>
       </Form>
     </Modal>

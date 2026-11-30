@@ -20,6 +20,7 @@ export interface UserDTO {
   email?: string;
   phone?: string;
   avatar?: string;
+  timezone?: string;
   status?: number;
   deptId?: string;
   deptName?: string;
@@ -30,10 +31,12 @@ export interface UserDTO {
   passwordExpireTime?: string;
   forceChangePassword?: boolean;
   twoFactorEnabled?: boolean;
+  version?: number;
   createTime?: string;
   updateTime?: string;
   lastLoginTime?: string;
   lastLoginIp?: string;
+  lockReason?: string;
   remark?: string;
   roleIds?: string[];
   roleNames?: string[];
@@ -42,7 +45,83 @@ export interface UserDTO {
 
 export interface UserQuery extends PageQuery {
   username?: string;
+  realName?: string;
+  phone?: string;
+  email?: string;
+  deptId?: string;
+  roleId?: string;
   status?: number;
+  startTime?: string;
+  endTime?: string;
+}
+
+export interface ResetPasswordResponse {
+  temporaryPassword?: string | null;
+  mustChangePassword: boolean;
+  expiresAt?: string | null;
+}
+
+export interface BatchUserRequest {
+  ids: string[];
+  deptId?: string;
+  roleIds?: string[];
+  reason?: string;
+}
+
+export interface BatchUserResult {
+  userId: string;
+  success: boolean;
+  code?: number | null;
+  message?: string | null;
+}
+
+export interface BatchOperationResult {
+  total: number;
+  succeeded: number;
+  failed: number;
+  results: BatchUserResult[];
+}
+
+export interface UserImportRowError {
+  rowNumber: number;
+  username?: string | null;
+  code?: number | null;
+  message?: string | null;
+}
+
+export interface UserImportResult {
+  total: number;
+  created: number;
+  failed: number;
+  errors: UserImportRowError[];
+}
+
+export interface LoginHistoryDTO {
+  id: string;
+  userId: string;
+  username?: string;
+  operationType: "LOGIN" | "LOGIN_FAILURE" | "LOGOUT";
+  status?: number;
+  ipAddress?: string;
+  errorMsg?: string;
+  createTime: string;
+}
+
+export interface LoginHistoryQuery extends PageQuery {
+  startTime?: string;
+  endTime?: string;
+  operationType?: Exclude<LoginHistoryDTO["operationType"], undefined>;
+}
+
+export interface UserSessionDTO {
+  sessionId: string;
+  deviceName?: string;
+  deviceType?: "web" | "mobile" | "desktop";
+  ip?: string;
+  location?: string;
+  userAgent?: string;
+  lastActiveAt?: string;
+  current: boolean;
 }
 
 /** Whitelisted fields a signed-in user may change on their own record. */

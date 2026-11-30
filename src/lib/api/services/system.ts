@@ -3,14 +3,19 @@ import { unwrap } from "../envelope";
 import type {
   ApiPermissionDTO,
   AvailableActionDTO,
+  BatchOperationResult,
+  BatchUserRequest,
   ConflictDTO,
   DecisionRuleDTO,
   DeptDTO,
   DictItemDTO,
   DictTypeDTO,
   DictTypeQuery,
+  LoginHistoryDTO,
+  LoginHistoryQuery,
   PageResult,
   PermissionDTO,
+  ResetPasswordResponse,
   RoleDTO,
   RoleQuery,
   SelfProfileUpdateRequest,
@@ -22,7 +27,9 @@ import type {
   TransitionCheckDTO,
   TransitionResultDTO,
   UserDTO,
+  UserImportResult,
   UserQuery,
+  UserSessionDTO,
   WeightProfileDTO,
 } from "../contracts/system";
 
@@ -50,6 +57,26 @@ const del = <T>(url: string) => unwrap<T>(apiClient.delete(url));
 
 export const systemService = {
   users: {
+    importTemplate: () =>
+      apiClient.get(`${SYSTEM_BASE}/users/import/template`, { responseType: "blob" }),
+    importUsers: (file: File, dryRun: boolean) => {
+      const form = new FormData();
+      form.append("file", file);
+      return unwrap<UserImportResult>(
+        apiClient.post(`${SYSTEM_BASE}/users/import`, form, {
+          params: { dryRun },
+          headers: { "Content-Type": undefined },
+        })
+      );
+    },
+    exportUsers: (query?: UserQuery, includeSensitive = false) =>
+      apiClient.get(`${SYSTEM_BASE}/users/export`, {
+        params: { ...query, includeSensitive },
+        responseType: "blob",
+      }),
+    batch: (mode: "enable" | "disable" | "delete" | "transfer-dept" | "grant-roles",
+            data: BatchUserRequest) =>
+      post<BatchOperationResult>(`${SYSTEM_BASE}/users/batch/${mode}`, data),
     list: (query?: UserQuery) =>
       get<PageResult<UserDTO>>(`${SYSTEM_BASE}/users`, query),
     getById: (id: string) => get<UserDTO>(`${SYSTEM_BASE}/users/${id}`),
@@ -62,6 +89,16 @@ export const systemService = {
      */
     updateMe: (data: SelfProfileUpdateRequest) =>
       put<void>(`${SYSTEM_BASE}/users/me`, data),
+    /** Multipart avatar upload; the backend stores it via scm-file and returns the updated profile. */
+    uploadAvatar: (file: File) => {
+      const form = new FormData();
+      form.append("file", file);
+      return unwrap<UserDTO>(
+        apiClient.post(`${SYSTEM_BASE}/users/me/avatar`, form, {
+          headers: { "Content-Type": "multipart/form-data" },
+        })
+      );
+    },
     delete: (id: string) => del<void>(`${SYSTEM_BASE}/users/${id}`),
     changePassword: (data: {
       oldPassword: string;
@@ -69,11 +106,14 @@ export const systemService = {
       confirmPassword?: string;
     }) => post<void>(`${SYSTEM_BASE}/users/change-password`, data),
     resetPassword: (id: string) =>
-      post<string>(`${SYSTEM_BASE}/users/${id}/reset-password`),
+      post<ResetPasswordResponse>(`${SYSTEM_BASE}/users/${id}/reset-password`),
     grantRoles: (id: string, roleIds: string[]) =>
       post<void>(`${SYSTEM_BASE}/users/${id}/grant-roles`, roleIds),
-    lock: (id: string, lock: boolean) =>
-      postWithParams<void>(`${SYSTEM_BASE}/users/${id}/lock`, { lock }),
+    lock: (id: string, data: { reason?: string; durationMinutes?: number }) =>
+      post<void>(`${SYSTEM_BASE}/users/${id}/lock`, data),
+    unlock: (id: string) => post<void>(`${SYSTEM_BASE}/users/${id}/unlock`),
+    disable: (id: string, reason: string) =>
+      post<void>(`${SYSTEM_BASE}/users/${id}/disable`, { reason }),
     forceLogout: (id: string, reason: string) =>
       postWithParams<void>(`${SYSTEM_BASE}/users/${id}/force-logout`, {
         reason,
@@ -93,6 +133,15 @@ export const systemService = {
       post<void>(
         `${SYSTEM_BASE}/users/${userId}/terminate-temporary-role/${roleId}`
       ),
+    loginHistory: (id: string, query?: LoginHistoryQuery) =>
+      get<PageResult<LoginHistoryDTO>>(`${SYSTEM_BASE}/users/${id}/login-history`, query),
+    sessions: (id: string) =>
+      get<UserSessionDTO[]>(`${SYSTEM_BASE}/users/${id}/sessions`),
+    revokeSession: (id: string, sessionId: string, reason?: string) =>
+      unwrap<number>(apiClient.delete(
+        `${SYSTEM_BASE}/users/${id}/sessions/${encodeURIComponent(sessionId)}`,
+        { params: { reason } },
+      )),
     temporaryRoles: (id: string) =>
       get<Array<Record<string, unknown>>>(
         `${SYSTEM_BASE}/users/${id}/temporary-roles`

@@ -60,7 +60,7 @@ export default function RoleForm({ open, onClose, role }: RoleFormProps) {
         <Form.Item
           name="code"
           label="角色编码"
-          extra="后端要求格式：ROLE_ + 大写字母/下划线"
+          extra="格式：ROLE_ + 大写字母/下划线"
           rules={[
             { required: true },
             { pattern: /^ROLE_[A-Z_]+$/, message: '格式必须为 ROLE_XXX' },
