@@ -24,17 +24,18 @@ function leavesOf(value: unknown, prefix = ""): Array<[string, unknown]> {
 }
 
 describe("i18n message catalogs", () => {
-  it("zh-CN and en-US expose the same auth keys", () => {
-    const zh = keysOf(load("zh-CN")).filter((k) => k.startsWith("login.") || k.startsWith("forgot."));
-    const en = keysOf(load("en-US")).filter((k) => k.startsWith("login.") || k.startsWith("forgot."));
+  it("zh-CN and en-US expose the same auth and Agent keys", () => {
+    const namespaces = ["login.", "forgot.", "platformAgent."];
+    const zh = keysOf(load("zh-CN")).filter((k) => namespaces.some((ns) => k.startsWith(ns)));
+    const en = keysOf(load("en-US")).filter((k) => namespaces.some((ns) => k.startsWith(ns)));
     expect(zh.sort()).toEqual(en.sort());
     expect(zh.length).toBeGreaterThan(0);
   });
 
-  it("has no empty auth translations", () => {
+  it("has no empty auth or Agent translations", () => {
     for (const locale of ["zh-CN", "en-US"]) {
       const catalog = load(locale) as Record<string, unknown>;
-      for (const ns of ["login", "forgot"]) {
+      for (const ns of ["login", "forgot", "platformAgent"]) {
         const leaves = leavesOf(catalog[ns], ns);
         expect(leaves.length, `${locale}.${ns}`).toBeGreaterThan(0);
         for (const [key, value] of leaves) {
