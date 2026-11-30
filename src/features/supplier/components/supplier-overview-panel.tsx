@@ -147,7 +147,7 @@ export default function SupplierOverviewPanel({
         <CardHeader>
           <CardTitle>绩效评分卡</CardTitle>
           <CardDescription>
-            后端按质量 30%、交付 30%、服务 20%、价格 20% 的权重计算
+            总分按质量 30%、交付 30%、服务 20%、价格 20% 加权计算
           </CardDescription>
         </CardHeader>
         <CardContent>

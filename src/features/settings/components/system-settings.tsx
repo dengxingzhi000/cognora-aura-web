@@ -41,7 +41,7 @@ export default function SystemSettings() {
         ) : (
           <UnavailableCard
             title="字典管理"
-            reason="当前账号没有 system:dict:list 权限，无法查看字段字典。"
+            reason="当前账号没有查看字段字典的权限。"
           />
         )}
       </section>
@@ -70,7 +70,7 @@ export default function SystemSettings() {
         <CardHeader>
           <CardTitle>权限说明</CardTitle>
           <CardDescription>
-            以下权限码取自后端接口覆盖脚本，页面对每个入口都做了前置判断，不会渲染必定 403 的按钮。
+            以下为本页涉及的权限码；没有对应权限的入口不会显示。
           </CardDescription>
         </CardHeader>
         <CardContent className="text-muted-foreground grid gap-1 text-xs sm:grid-cols-2">

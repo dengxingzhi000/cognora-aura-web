@@ -149,8 +149,8 @@ function FreightQuoteCard({ waybill }: { waybill: Waybill }) {
           </span>
         </div>
         <div className="text-muted-foreground text-[11px]">
-          首重 / 续重 / 体积重 / 区域附加费 / 最低收费按模板拆分展示。
-          试算接口在批次 2 已实现，当前 OpenAPI 快照尚未收录（待后端上线）。
+          运费按首重 / 续重 / 体积重 / 区域附加费 / 最低收费拆分展示；
+          在线试算暂未开放。
         </div>
       </CardHeader>
       <CardContent className="space-y-3 px-4">
@@ -412,7 +412,7 @@ export default function WaybillDetail({ id }: Props) {
           <CardHeader className="px-4">
             <CardTitle>状态流转</CardTitle>
             <div className="text-muted-foreground text-[11px]">
-              仅展示后端 WaybillStatus 白名单允许的迁移；终态与非法迁移按钮置灰。
+              仅展示允许的状态迁移；终态与非法迁移按钮置灰。
             </div>
           </CardHeader>
           <CardContent className="space-y-3 px-4">
@@ -524,7 +524,7 @@ export default function WaybillDetail({ id }: Props) {
             <DialogDescription>
               当前状态「{statusMeta.label}」→ 目标状态「
               {pendingStatus != null ? waybillStatusMeta(pendingStatus).label : ""}
-              」。后端会再次校验迁移白名单。
+              」。保存时会再次校验状态迁移是否合法。
             </DialogDescription>
           </DialogHeader>
           <div className="text-muted-foreground text-[11px]">
@@ -582,7 +582,7 @@ export default function WaybillDetail({ id }: Props) {
           <DialogHeader>
             <DialogTitle>发起运费对账</DialogTitle>
             <DialogDescription>
-              同一批次 + 同一运单在后端幂等，只会落一条差异记录。
+              同一批次 + 同一运单只会生成一条差异记录。
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">

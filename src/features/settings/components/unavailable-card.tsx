@@ -5,11 +5,9 @@ import { Card, CardContent } from "@/components/ui/card";
 export function UnavailableCard({
   title,
   reason,
-  needed,
 }: {
   title: string;
   reason: string;
-  needed?: string;
 }) {
   return (
     <Card>
@@ -22,9 +20,6 @@ export function UnavailableCard({
           </span>
         </p>
         <p className="text-muted-foreground text-xs">{reason}</p>
-        {needed ? (
-          <p className="text-muted-foreground text-xs">所需后端端点：{needed}</p>
-        ) : null}
       </CardContent>
     </Card>
   );

@@ -262,8 +262,7 @@ export default function ReconciliationList() {
       </TablePanel>
 
       <div className="text-muted-foreground text-[11px]">
-        差异口径：diffAmount = 账单金额 − 模板应收；正数为多收（OVERCHARGE），负数为少收（UNDERCHARGE），
-        0 为一致（MATCH）。接口在批次 2 已实现，当前 OpenAPI 快照尚未收录（待后端上线）。
+        差异金额 = 账单金额 − 模板应收金额：正数为多收，负数为少收，0 为一致。
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -288,7 +287,7 @@ export default function ReconciliationList() {
               <Input
                 value={newBatchNo}
                 onChange={(event) => setNewBatchNo(event.target.value)}
-                placeholder="留空由后端生成批次号"
+                placeholder="留空自动生成批次号"
               />
             </div>
             <div className="space-y-1">

@@ -262,7 +262,7 @@ export default function SupplierContactPanel({
       <CardHeader>
         <CardTitle>供应商联系人</CardTitle>
         <CardDescription>
-          该供应商的联系人；删除主联系人后，后端会自动提升下一位。
+          该供应商的联系人；删除主联系人后，系统会自动提升下一位。
         </CardDescription>
         <CardAction>
           <Button onClick={openCreate}>

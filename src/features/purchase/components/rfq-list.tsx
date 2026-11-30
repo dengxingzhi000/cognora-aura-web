@@ -408,7 +408,7 @@ export function RfqList() {
           <DialogHeader>
             <DialogTitle>{editing ? "编辑询价单" : "新建询价单"}</DialogTitle>
             <DialogDescription>
-              单号由前端生成占位，后端按提交值保存；发布后进入供应商报价阶段。
+              单号可先填写临时编号；发布后进入供应商报价阶段。
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">

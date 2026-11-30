@@ -246,7 +246,7 @@ export default function SupplierAuditWorkbench() {
             <div className="text-muted-foreground text-[11px]">
               {mode === 1
                 ? "税号补全后才能通过准入审核，驳回必须填写审核意见。"
-                : "审核接口只接受待审核状态，已驳回记录仅供查看。"}
+                : "仅待审核的供应商可执行审核，已驳回记录仅供查看。"}
             </div>
           </div>
           <TableToolbarEnd>

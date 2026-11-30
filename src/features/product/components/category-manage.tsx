@@ -490,7 +490,7 @@ export default function CategoryManage() {
           <DialogHeader>
             <DialogTitle>删除分类</DialogTitle>
             <DialogDescription>
-              确定删除「{deleteTarget?.categoryName}」？含子分类或已挂属性模板的分类会被后端拒绝。
+              确定删除「{deleteTarget?.categoryName}」？含子分类或已挂属性模板的分类无法删除。
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

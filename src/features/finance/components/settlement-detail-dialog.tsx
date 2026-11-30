@@ -65,7 +65,7 @@ export function SettlementDetailDialog({
         <DialogHeader>
           <DialogTitle>结算单详情</DialogTitle>
           <DialogDescription>
-            金额均为后端返回值，前端只做千分位与两位小数展示。
+            金额以系统记录为准，仅做千分位与两位小数展示。
           </DialogDescription>
         </DialogHeader>
 
@@ -125,8 +125,7 @@ export function SettlementDetailDialog({
             </div>
 
             <BackendPendingNote>
-              后端未提供账期（`fin_accounting_period`）查询端点，账期开/闭状态
-              暂无法展示；当前仅展示该结算单所属账期「{settlement.period}」。
+              账期开/闭状态暂未开放；当前仅展示该结算单所属账期「{settlement.period}」。
             </BackendPendingNote>
 
             <Field label="备注">{settlement.remark}</Field>

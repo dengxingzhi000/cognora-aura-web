@@ -273,7 +273,7 @@ export function PurchaseRequestList() {
         ) : isError ? (
           <div className="py-16 text-center">
             <p className="text-muted-foreground text-[13px]">
-              采购申请加载失败，请检查后端连接后重试
+              采购申请加载失败，请稍后重试
             </p>
             <Button
               variant="outline"

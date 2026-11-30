@@ -182,7 +182,7 @@ export function TrackingList() {
           <DialogHeader>
             <DialogTitle>上报物流轨迹</DialogTitle>
             <DialogDescription>
-              运单主键 ID 为必填（后端按该字段关联运单），运单号仅作展示。
+              运单主键 ID 为必填（用于关联运单），运单号仅作展示。
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">

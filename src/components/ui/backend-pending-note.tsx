@@ -23,7 +23,7 @@ export function BackendPendingNote({
     >
       <Info className="mt-0.5 size-3.5 shrink-0" />
       <span>
-        <span className="text-foreground font-medium">待后端上线</span>：
+        <span className="text-foreground font-medium">功能说明</span>：
         {children}
       </span>
     </div>

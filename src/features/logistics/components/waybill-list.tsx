@@ -67,7 +67,7 @@ export default function WaybillList() {
       <PageHeader
         eyebrow="履约网络"
         title="运单管理"
-        description="按后端 WaybillStatus（0 待揽件 … 6 退回/取消）筛选中转单并进入操作详情"
+        description="按运单状态（0 待揽件 … 6 退回/取消）筛选并进入操作详情"
       />
 
       <TablePanel>

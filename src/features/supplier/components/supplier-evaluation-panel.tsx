@@ -185,7 +185,7 @@ function EvaluationFormDialog({
             {evaluation ? "编辑绩效评价" : "新增绩效评价"}
           </DialogTitle>
           <DialogDescription>
-            评价周期为必填项；总评与评价时间由后端写入，前端不计算。
+            评价周期为必填项；总评与评价时间由系统自动生成。
           </DialogDescription>
         </DialogHeader>
 

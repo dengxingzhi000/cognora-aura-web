@@ -39,7 +39,7 @@ export default function DictionarySummary({ href }: { href: string }) {
       <div>
         <p className="text-sm font-medium">字典管理</p>
         <p className="text-muted-foreground mt-0.5 text-xs">
-          共 {data?.length ?? 0} 个字典类型，数据来自 GET /api/system/dicts/types。
+          共 {data?.length ?? 0} 个字典类型。
         </p>
       </div>
       <Button asChild variant="outline" size="sm">

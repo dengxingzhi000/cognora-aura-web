@@ -210,8 +210,8 @@ export function AuditLogList() {
       />
 
       <BackendPendingNote>
-        审计分页接口没有 startTime/endTime 参数，时间范围筛选仅对当前页已加载数据
-        生效（后端时间范围过滤待上线）；历史乱码字段仅在前端按映射表展示，不改库。
+        时间范围筛选目前仅作用于当前页已加载的日志，服务端筛选将在后续版本提供；
+        部分历史记录存在乱码，已在展示时尽量还原。
       </BackendPendingNote>
 
       <TablePanel>
@@ -242,7 +242,7 @@ export function AuditLogList() {
           <TableToolbarEnd>
             <span className="text-muted-foreground text-[11px]">
               {timeFilterActive
-                ? `当前页时间筛选后 ${tab === "audit" ? auditRows.length : sensitiveRows.length} 条 / 后端共 ${total} 条`
+                ? `当前页时间筛选后 ${tab === "audit" ? auditRows.length : sensitiveRows.length} 条 / 共 ${total} 条`
                 : `共 ${total} 条`}
             </span>
           </TableToolbarEnd>
