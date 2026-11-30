@@ -140,3 +140,59 @@ export interface InvAlertScanResult {
 export type InvAlertPage = MpPage<InvAlertResponse>;
 
 export type InventoryPage = MpPage<InventoryResponse>;
+
+/** `com.cognora.platform.inventory.dto.InvBatchResponse` — derived days/value included. */
+export interface InvBatchResponse {
+  id?: string | null;
+  batchCode?: string | null;
+  skuId?: string | null;
+  warehouseId?: string | null;
+  locationCode?: string | null;
+  productionDate?: string | null;
+  expiryDate?: string | null;
+  shelfLifeDays?: number | null;
+  /** 1-合格 2-待检 3-不合格 4-隔离 */
+  qualityStatus?: number | null;
+  /** 0-已耗尽 1-正常 2-临期 3-已过期 */
+  status?: number | null;
+  totalQuantity?: number | null;
+  availableQuantity?: number | null;
+  lockedQuantity?: number | null;
+  damagedQuantity?: number | null;
+  unitCost?: number | null;
+  /** 距离效期天数：负数表示已过期，null 表示无有效期 */
+  daysToExpiry?: number | null;
+  remainingValue?: number | null;
+  createTime?: string | null;
+  updateTime?: string | null;
+}
+
+/** `com.cognora.platform.inventory.dto.InvBatchStatsResponse`. */
+export interface InvBatchStatsResponse {
+  totalBatches?: number | null;
+  expiredBatches?: number | null;
+  nearExpiryBatches?: number | null;
+  depletedBatches?: number | null;
+  availableQuantity?: number | null;
+  availableValue?: number | null;
+  expiredQuantity?: number | null;
+  expiredValue?: number | null;
+}
+
+/** `com.cognora.platform.inventory.dto.InvBatchQueryRequest`. */
+export interface InvBatchQueryRequest {
+  skuId?: string;
+  warehouseId?: string;
+  batchCode?: string;
+  qualityStatus?: number;
+  status?: number;
+  expiryFrom?: string;
+  expiryTo?: string;
+  /** 未指定 expiryTo 时表示“今天起 N 天内到期”。 */
+  withinDays?: number;
+  hasAvailable?: boolean;
+  page?: number;
+  size?: number;
+}
+
+export type InvBatchPage = MpPage<InvBatchResponse>;

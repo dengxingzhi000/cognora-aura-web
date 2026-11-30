@@ -83,7 +83,7 @@ export default function StockAlerts() {
       <TablePanel>
         <TableToolbar>
           <span className="text-muted-foreground text-[11px]">
-            告警由后端扫描任务生成；库存恢复后会自动解除，也可手动处理
+            告警由系统定时扫描生成；库存恢复后自动解除，也可手动处理
           </span>
           <TableToolbarEnd>
             <span className="text-muted-foreground text-[11px]">

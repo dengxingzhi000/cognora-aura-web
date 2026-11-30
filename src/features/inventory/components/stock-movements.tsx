@@ -68,7 +68,7 @@ export default function StockMovements() {
       <PageHeader
         eyebrow="库存运营"
         title="库存流水"
-        description="按时间回溯库存变动；当前后端只落库 inv_log，未暴露查询接口"
+        description="按时间回溯库存变动与相关单据"
         actions={
           <Button variant="outline" onClick={() => router.push(alarmsPath)}>
             <Bell />
@@ -80,8 +80,8 @@ export default function StockMovements() {
       <div className="flex items-start gap-2 rounded-lg border border-[var(--color-warning)]/30 bg-[var(--color-warning-soft)] px-3 py-2 text-[11px]">
         <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
         <span>
-          当前表格为 <strong>mock 演示数据</strong>：后端 `inv_log` 已写入但未提供
-          列表/分页接口，库存流水查询接口待后端上线。下方筛选仅作用于演示数据。
+          当前表格为 <strong>演示数据</strong>，仅用于预览筛选与展示效果；
+          真实库存流水查询即将上线，下方筛选仅作用于演示数据。
         </span>
       </div>
 
@@ -127,7 +127,7 @@ export default function StockMovements() {
               </SelectContent>
             </Select>
             <span className="text-muted-foreground text-[11px]">
-              共 {rows.length} 条（mock）
+              共 {rows.length} 条（演示数据）
             </span>
           </TableToolbarEnd>
         </TableToolbar>

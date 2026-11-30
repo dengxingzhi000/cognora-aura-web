@@ -61,7 +61,7 @@ interface PendingAction {
 }
 
 const demoBlockedReason =
-  "演示数据（mock），没有真实业务键，不能调用确认/释放接口";
+  "演示数据没有真实业务键，不能执行确认或释放操作";
 
 const recordBlockedReason = (record: ReservationRecord): string | null => {
   if (record.demo) return demoBlockedReason;
@@ -153,8 +153,7 @@ export default function ReservationBoard() {
         <CardHeader className="px-4">
           <CardTitle>按业务键查询</CardTitle>
           <div className="text-muted-foreground text-[11px]">
-            调用后端真实的 <code>/reservation/check</code> 与
-            <code>/reservation/quantity</code>；两者只对 RESERVED 状态有值。
+            输入业务键即可查询预占数量与状态；仅有效预占会返回结果。
           </div>
         </CardHeader>
         <CardContent className="space-y-3 px-4">
@@ -236,8 +235,7 @@ export default function ReservationBoard() {
                 </div>
               ) : (
                 <div className="text-muted-foreground mt-2 text-[11px]">
-                  后端只返回“是否存在有效预占”，无法区分已确认、已释放或已过期；
-                  预占状态查询接口待后端上线。
+                  当前只能查询是否存在有效预占，暂不支持查看已确认、已释放或已过期的历史状态。
                 </div>
               )}
             </div>
@@ -248,8 +246,8 @@ export default function ReservationBoard() {
       <TablePanel>
         <TableToolbar>
           <span className="text-muted-foreground text-[11px]">
-            下表前 4 行为 <strong>mock 演示数据</strong>（后端未提供预占列表接口）；
-            按业务键查询成功的记录以真实接口为准并在本会话内追加。
+            下表前 4 行为 <strong>演示数据</strong>；
+            按业务键查询成功的记录会追加显示，并在本次会话内保留。
           </span>
         </TableToolbar>
 
@@ -293,7 +291,7 @@ export default function ReservationBoard() {
                   </TableCell>
                   <TableCell className="text-center">
                     {record.demo ? (
-                      <Badge variant="warning">mock</Badge>
+                      <Badge variant="warning">演示</Badge>
                     ) : (
                       <Badge variant="success">真实</Badge>
                     )}
@@ -352,8 +350,8 @@ export default function ReservationBoard() {
             </DialogTitle>
             <DialogDescription>
               业务键 <code>{pending?.record.businessKey}</code>，数量{" "}
-              {pending?.record.quantity}。该操作会调用后端真实接口，成功后预占进入
-              {pending?.action === "confirm" ? "CONFIRMED" : "RELEASED"} 终态。
+              {pending?.record.quantity}。该操作会立即生效并同步库存，成功后预占进入
+              “{pending?.action === "confirm" ? "已确认" : "已释放"}”终态，不可撤销。
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -372,8 +370,7 @@ export default function ReservationBoard() {
       </Dialog>
 
       <div className="text-muted-foreground text-[11px]">
-        EXPIRED 由后端 900 秒有效期到期自动释放；“释放过期预占”调用
-        <code>/reservation/release-expired</code> 做一次补偿清理。
+        预占超过 900 秒有效期后自动转为“已过期”；“释放过期预占”可手动清理一次过期记录。
       </div>
     </div>
   );

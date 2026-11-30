@@ -44,7 +44,7 @@ export const RESERVATION_STATUS_META: Record<
     label: '已过期',
     variant: 'destructive',
     actionable: false,
-    reason: '超过 900 秒有效期由后端自动释放，终态不可再操作',
+    reason: '超过 900 秒有效期后自动释放，终态不可再操作',
   },
 }
 

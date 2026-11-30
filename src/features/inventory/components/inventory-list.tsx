@@ -427,7 +427,7 @@ export default function InventoryList() {
               </div>
               {adjustPreview.availableAfter < 0 && (
                 <div className="mt-1 text-[var(--color-error)]">
-                  调整后可用库存为负，后端会拒绝本次提交。
+                  调整后可用库存不能为负。
                 </div>
               )}
             </div>
