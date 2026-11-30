@@ -523,7 +523,7 @@ export default function SupplierActions({
           <DialogHeader>
             <DialogTitle>{failure?.title ?? "操作失败"}</DialogTitle>
             <DialogDescription>
-              后端拒绝了本次操作，请根据提示调整后重试。
+              本次操作未通过校验，请根据提示调整后重试。
             </DialogDescription>
           </DialogHeader>
 

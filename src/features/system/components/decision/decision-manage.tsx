@@ -776,7 +776,7 @@ export default function DecisionManage() {
           </Table>
         )}
         <div className="text-muted-foreground border-t px-4 py-3 text-sm">
-          共 {(rules ?? emptyRules).length} 条，按优先级升序（接口不分页）
+          共 {(rules ?? emptyRules).length} 条，按优先级升序
         </div>
       </Card>
 
@@ -861,7 +861,7 @@ export default function DecisionManage() {
           <DialogHeader>
             <DialogTitle>{ruleForm?.id ? "编辑规则" : "新增规则"}</DialogTitle>
             <DialogDescription>
-              引擎 {engineType} 的决策规则。表达式由后端引擎解析，前端只做透传。
+              引擎 {engineType} 的决策规则。表达式由决策引擎统一解析。
             </DialogDescription>
           </DialogHeader>
           {ruleForm ? (

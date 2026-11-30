@@ -70,7 +70,7 @@ function QuotaEditor({
         <DialogHeader>
           <DialogTitle>{editing ? "编辑资源配额" : "初始化资源配额"}</DialogTitle>
           <DialogDescription>
-            留空表示不限制该资源；当前用量由后端统计，不在本表单中修改。
+            留空表示不限制该资源；当前用量由系统统计，不在本表单中修改。
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">

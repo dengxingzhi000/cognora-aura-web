@@ -62,6 +62,51 @@ export interface PageResult<T> {
   pageSize: number
 }
 
+/** Shelf state derived from days-to-expiry + remaining available quantity. */
+export type BatchShelfState = 'normal' | 'nearExpiry' | 'expired' | 'depleted'
+
+export interface BatchRow {
+  id: string
+  batchCode: string
+  skuId: string
+  warehouseId: string
+  locationCode?: string
+  productionDate?: string
+  expiryDate?: string
+  shelfLifeDays?: number
+  qualityStatus?: number
+  status?: number
+  totalQuantity: number
+  availableQuantity: number
+  lockedQuantity: number
+  damagedQuantity: number
+  unitCost: number
+  daysToExpiry: number | null
+  remainingValue: number
+  shelfState: BatchShelfState
+}
+
+export interface BatchQueryParams {
+  current: number
+  pageSize: number
+  warehouseId?: string
+  batchCode?: string
+  /** Applies only when the backend `expiryTo` is empty. */
+  withinDays?: number
+  hasAvailable?: boolean
+}
+
+export interface BatchStats {
+  totalBatches: number
+  expiredBatches: number
+  nearExpiryBatches: number
+  depletedBatches: number
+  availableQuantity: number
+  availableValue: number
+  expiredQuantity: number
+  expiredValue: number
+}
+
 /** `ReservationStatus` in the inventory batch 1 state machine (DB only, no REST list yet). */
 export type ReservationStatusValue =
   | 'RESERVED'

@@ -86,8 +86,7 @@ export default function SettlementList() {
       />
 
       <BackendPendingNote>
-        账期开/闭状态暂无查询端点（后端 `fin_accounting_period` 未对前端开放），
-        当前仅展示结算单所属账期
+        账期开/闭状态暂未开放，当前仅展示结算单所属账期
         {periods.length > 0 ? `：${periods.join("、")}` : "。"}
       </BackendPendingNote>
 

@@ -1,6 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
+import { useLocale } from 'next-intl'
 import { Layout, Avatar, Dropdown, Space, Tooltip, Button, Breadcrumb } from 'antd'
 import {
   UserOutlined,
@@ -23,13 +25,19 @@ const { Header: AntHeader } = Layout
 export default function AppHeader() {
   const router = useRouter()
   const pathname = usePathname()
+  const locale = useLocale()
   const { user, logout } = useAuthStore()
-  const { sidebarCollapsed, toggleSidebar, themeMode, setThemeMode } =
-    useUIStore()
+  const {
+    sidebarCollapsed,
+    toggleSidebar,
+    themeMode,
+    setThemeMode,
+    setMobileSidebarOpen,
+  } = useUIStore()
 
   const handleLogout = () => {
     logout()
-    router.push('/login')
+    router.push(`/${locale}/login`)
   }
 
   const toggleFullscreen = () => {
@@ -45,13 +53,13 @@ export default function AppHeader() {
       key: 'profile',
       icon: <UserOutlined />,
       label: '个人中心',
-      onClick: () => router.push('/settings/profile'),
+      onClick: () => router.push(`/${locale}/settings/profile`),
     },
     {
       key: 'settings',
       icon: <SettingOutlined />,
       label: '系统设置',
-      onClick: () => router.push('/settings/preferences'),
+      onClick: () => router.push(`/${locale}/settings/preferences`),
     },
     { type: 'divider' as const },
     {
@@ -80,15 +88,33 @@ export default function AppHeader() {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <Button
-          type="text"
-          aria-label={sidebarCollapsed ? '展开侧边栏' : '收起侧边栏'}
-          icon={sidebarCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-          onClick={toggleSidebar}
-        />
+        <div className="lg:hidden">
+          <Button
+            type="text"
+            aria-label="打开导航菜单"
+            icon={<MenuUnfoldOutlined />}
+            onClick={() => setMobileSidebarOpen(true)}
+          />
+        </div>
+        <div className="hidden lg:inline-flex">
+          <Button
+            type="text"
+            aria-label={sidebarCollapsed ? '展开侧边栏' : '收起侧边栏'}
+            icon={sidebarCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            onClick={toggleSidebar}
+          />
+        </div>
         <Breadcrumb
-          items={getBreadcrumb(pathname).map((item) => ({ title: item.title }))}
+          className="hidden md:block"
           style={{ fontSize: 12 }}
+          items={getBreadcrumb(pathname).map((item, index, trail) => ({
+            title:
+              index < trail.length - 1 && item.key.startsWith('/') ? (
+                <Link href={`/${locale}${item.key}`}>{item.title}</Link>
+              ) : (
+                item.title
+              ),
+          }))}
         />
       </div>
 

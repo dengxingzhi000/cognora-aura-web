@@ -229,9 +229,77 @@ html .ant-pagination .ant-pagination-item-active {
   background: var(--color-primary-bg);
 }
 
+/* Agent metrics use the same violet semantic token as the rest of the console. */
+.agent-progress {
+  appearance: none;
+  overflow: hidden;
+  border-radius: var(--rounding-pill);
+  background: var(--color-bg-sunken);
+}
+
+.agent-progress::-webkit-progress-bar {
+  background: var(--color-bg-sunken);
+}
+
+.agent-progress::-webkit-progress-value {
+  border-radius: var(--rounding-pill);
+  background: var(--color-primary);
+}
+
+.agent-progress::-moz-progress-bar {
+  border-radius: var(--rounding-pill);
+  background: var(--color-primary);
+}
+
 /* Thin, unobtrusive scrollbars for data panels. */
 [data-slot='table-container'] {
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
+}
+
+/*
+ * Sidebar follows the desktop-app convention: vertical scrolling only, a thin
+ * overlay-style scrollbar and truncated labels (title attributes provide the
+ * full text). The horizontal bar came from the menu being a few pixels wider
+ * than the space left after the vertical scrollbar appeared.
+ */
+.sidebar-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar-scroll {
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+  scrollbar-gutter: stable;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 0;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 999px;
+}
+
+.sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background: var(--color-text-tertiary);
+}
+
+.sidebar-menu .ant-menu-title-content {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 

@@ -727,7 +727,7 @@ export default function StatusManage() {
           </Table>
         )}
         <div className="text-muted-foreground border-t px-4 py-3 text-sm">
-          共 {(dictRows ?? emptyDictRows).length} 条（接口不分页，返回全量数组）
+          共 {(dictRows ?? emptyDictRows).length} 条
         </div>
       </Card>
 
@@ -945,7 +945,7 @@ export default function StatusManage() {
                       </p>
                     ) : null}
                     <p className="text-muted-foreground mt-1 text-xs">
-                      注意：执行流转会调用后端 transition 接口，请按真实业务效果使用。
+                      注意：执行流转会立即变更业务状态，请谨慎操作。
                     </p>
                   </div>
                 ) : null}

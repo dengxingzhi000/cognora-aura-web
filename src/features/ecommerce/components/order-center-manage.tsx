@@ -631,7 +631,7 @@ export default function OrderCenterManage() {
                 />
               </div>
               <p className="text-muted-foreground text-[11px]">
-                后端详情接口仅返回订单头信息，不包含商品明细。
+                当前仅展示订单头信息，商品明细暂不提供。
               </p>
             </div>
           ) : (
@@ -651,7 +651,7 @@ export default function OrderCenterManage() {
           <DialogHeader>
             <DialogTitle>新建订单</DialogTitle>
             <DialogDescription>
-              订单总额留空时由后端按明细金额计算
+              订单总额留空时按明细金额自动计算
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-3">

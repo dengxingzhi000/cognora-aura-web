@@ -4,7 +4,7 @@
 
 每条包含：前端页面位置、期望的请求/响应字段（建议契约，后端可调整）、现有替代通道的缺陷、以及前端拿到接口后的使用方式。前端**不会**为这些能力伪造数据或调用管理员接口降级实现；当前页面统一渲染「暂未开放」。
 
-## 1. 登录会话列表
+## 1. 登录会话列表（已交付）
 
 - **前端页面**：`/[locale]/settings/security` — `src/features/profile/components/security-settings.tsx`
 - **期望接口**：`GET /api/auth/sessions`
@@ -28,19 +28,15 @@
   }
   ```
 
-- **现有替代通道及缺陷**：
-  - 唯一相关端点是 `POST /api/auth/force-logout/{userId}`（另有 `POST /api/system/users/{id}/force-logout`），需要 `system:user:edit`，是管理员按用户踢下线的通道；普通用户无法调用，也无法得知自己在哪些设备登录。
-  - `GET /api/auth/webauthn/credentials` 只返回安全密钥凭证，不是登录会话。
-- **前端使用方式**：替换「登录会话 / 退出其他设备」的暂未开放卡片；渲染会话列表并标记 `current` 会话；只读，不新增写操作。无会话时展示空态。
+- **实现说明**：`GET /api/auth/sessions` 已上线。登录/刷新/WebAuthn 升级令牌时会记录 User-Agent 与 `X-Timezone`（浏览器 IANA 时区），会话列表据此返回 `deviceName`（如 `Chrome · Windows`）、`deviceType`、`location`（内网地址显示「本地网络」，否则取时区的本地化名称）和 `userAgent`。`createdAt` 没有单独保存，前端只在有值时展示「登录于」。
+- **前端使用方式**：渲染会话列表并标记 `current` 会话；只读，不新增写操作。无会话时展示空态。
 
-## 2. 本人作用域的「退出其他设备」
+## 2. 本人作用域的「退出其他设备」（已交付）
 
 - **前端页面**：`/[locale]/settings/security` — `src/features/profile/components/security-settings.tsx`
 - **期望接口**：`POST /api/auth/sessions/logout-others`，响应 `{ "data": { "revokedCount": 0 } }`。当前会话由调用凭证隐式确定，无需前端传 `sessionId`，因此不会出现「误踢自己」。
-- **现有替代通道及缺陷**：
-  - `POST /api/auth/force-logout/{userId}` 需要 `system:user:edit`，且作用于任意 `userId`，不是「保留当前会话、踢掉其他会话」的语义；直接复用会让普通用户 403，也让有权限用户误踢自己。
-  - 没有「当前会话标识」，前端无法区分哪个会话应当保留。
-- **前端使用方式**：在会话列表加载成功后启用「退出其他设备」按钮，二次确认后调用；成功后刷新会话列表并提示「当前设备的登录已保留」。没有该接口时按钮不渲染。
+- **实现说明**：`POST /api/auth/sessions/logout-others` 已上线，返回 `{ revokedCount }`；当前设备由访问令牌的 `deviceId` 隐式确定，不会误踢自己。
+- **前端使用方式**：在会话列表加载成功后启用「退出其他设备」按钮，二次确认后调用；成功后刷新会话列表并提示「当前设备的登录已保留」。
 
 ## 3. 系统参数（平台级配置）
 
@@ -93,12 +89,12 @@
   - 前端当前复用 `PUT /api/system/users/{id}`，要求 `system:user:edit`；普通用户调用直接 403，所以页面只能按权限把编辑入口关掉。
   - 该接口按实体更新，MyBatis-Plus 的默认更新策略忽略 `null`，无法通过它清空邮箱、手机号或头像；提交空字符串又可能有别处校验。
   - 它以路径参数接受任意 `id`，作为「本人资料」端点暴露会把权限边界交给调用方，不适合对普通用户开放。
-- **前端使用方式**：替换当前基于 `system:user:edit` 的编辑门槛，改为登录用户始终可编辑；表单只提交发生变化的字段；成功后刷新 `GET /api/auth/userinfo` 并同步 auth store 展示名/头像。头像上传仍走文件服务，接口只需接收最终 URL。
+- **前端使用方式**：替换当前基于 `system:user:edit` 的编辑门槛，改为登录用户始终可编辑；表单只提交发生变化的字段；成功后刷新 `GET /api/auth/userinfo` 并同步 auth store 展示名/头像。头像不再填 URL：编辑弹窗上传图片到 `POST /api/system/users/me/avatar`（multipart），后端经 scm-file 存储（`bizType=AVATAR`）并把 `avatar` 写成 `/scm-file/api/public/files/{fileId}/avatar?tenantId=...` 的稳定公开路径。
 
 ## 非阻塞但需要后端确认的点
 
-- `sys_user_notification_preference.quiet_hours_start/end` 在 PostgreSQL 是 `TIME`，实体映射为 `LocalDateTime`。前端只展示、不提交；若需要编辑，建议改为 `HH:mm` 字符串字段或独立 DTO。
-- 通知偏好没有显式记录时的默认策略未定义。前端按「无记录 = 未显式启用」展示，若后端默认是启用，需要提供默认值接口或文档说明。
+- 已解决：`sys_user_notification_preference.quiet_hours_start/end` 的实体字段改为 `LocalTime`，对外用 `@JsonFormat("HH:mm")` 序列化；前端可在「通知偏好」里按「通知类型 + 渠道」编辑免打扰时段，后端校验开始/结束必须成对且不相同，并支持跨零点。更新走显式 `set`，因此清空免打扰（写回 `NULL`）是有效操作；重复 POST 会 upsert 且保留已有窗口。
+- 默认策略：营销消息默认关闭，系统/订单/库存/审批/安全默认开启。未保存过的格子按该默认展示，第一次保存时才写入记录；删除记录即恢复默认。当前 notify 只有站内消息入口，偏好与免打扰时段是外部渠道（邮件/短信/钉钉/企业微信/Webhook）投递方读取的配置，站内消息不读取偏好。
 
 ## 当前替代行为的边界
 

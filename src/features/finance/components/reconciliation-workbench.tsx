@@ -219,8 +219,7 @@ export function ReconciliationWorkbench() {
       />
 
       <BackendPendingNote>
-        后端对账记录没有「差异类型」字段，也没有驳回端点：差异类型筛选与驳回操作
-        暂不可用；差异筛选仅支持有/无差异。
+        差异类型筛选与驳回操作暂未开放；当前仅支持按有/无差异筛选。
       </BackendPendingNote>
 
       <TablePanel>
@@ -279,13 +278,13 @@ export function ReconciliationWorkbench() {
               <span tabIndex={0} className="cursor-not-allowed">
                 <Select disabled>
                   <SelectTrigger size="sm" className="w-36 text-xs">
-                    <SelectValue placeholder="差异类型（待后端上线）" />
+                    <SelectValue placeholder="差异类型（暂未开放）" />
                   </SelectTrigger>
                 </Select>
               </span>
             </TooltipTrigger>
             <TooltipContent>
-              后端对账记录没有差异类型字段，该筛选待后端上线
+              差异类型筛选暂未开放
             </TooltipContent>
           </Tooltip>
           <Button
@@ -468,7 +467,7 @@ export function ReconciliationWorkbench() {
                   </span>
                 </TooltipTrigger>
                 <TooltipContent>
-                  后端未提供对账驳回端点（待后端上线）
+                  驳回操作暂未开放
                 </TooltipContent>
               </Tooltip>
               <Button
@@ -546,7 +545,7 @@ export function ReconciliationWorkbench() {
               {editing ? "编辑对账记录" : "新建对账记录"}
             </DialogTitle>
             <DialogDescription>
-              差异金额由后端按双方应结总额计算；标记差异时再补充原因。
+              差异金额按双方应结总额自动计算；标记差异时再补充原因。
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">

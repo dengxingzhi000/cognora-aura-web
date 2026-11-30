@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { AiWritingField } from "@/components/business/ai-writing-field";
 import {
   Card,
   CardContent,
@@ -29,7 +30,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import {
   useBrandList,
   useCategoryList,
@@ -90,6 +90,20 @@ export default function ProductForm({ id }: ProductFormProps) {
       ]) ?? [],
     [categories],
   );
+
+  const [productName = "", selectedCategoryId = "", selectedBrandId] = useWatch({
+    control: form.control,
+    name: ["name", "categoryId", "brandId"],
+  });
+  const writingContext = useMemo(() => {
+    const context: Record<string, string> = {};
+    const category = categoryOptions.find((option) => option.value === selectedCategoryId);
+    const brand = brands?.find((item) => item.id === selectedBrandId);
+    if (productName.trim()) context.title = productName.trim();
+    if (category) context.category = category.label.trim();
+    if (brand) context.brand = brand.name;
+    return context;
+  }, [brands, categoryOptions, productName, selectedBrandId, selectedCategoryId]);
 
   const onSubmit = form.handleSubmit(async (values) => {
     setSubmitError(null);
@@ -282,7 +296,15 @@ export default function ProductForm({ id }: ProductFormProps) {
                 <FormItem className="md:col-span-2">
                   <FormLabel>商品描述</FormLabel>
                   <FormControl>
-                    <Textarea rows={4} placeholder="可选" {...field} />
+                    <AiWritingField
+                      name={field.name}
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                      context={writingContext}
+                      scene="PRODUCT_DESCRIPTION"
+                      maxLength={500}
+                      placeholder="可选"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

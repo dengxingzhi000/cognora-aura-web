@@ -114,8 +114,7 @@ export function TenantConfigPanel({ tenantId }: { tenantId: string }) {
   return (
     <div className="space-y-5">
       <BackendPendingNote>
-        后端没有「只看平台级配置」的筛选参数，平台级配置按 `tenant_id` 为空在前端
-        识别；本次返回中其他租户的 {others.length} 条配置已隐藏。
+        当前仅展示平台级配置；本次已隐藏其他租户的 {others.length} 条配置。
       </BackendPendingNote>
 
       <section className="space-y-2">
@@ -253,8 +252,8 @@ export function TenantConfigPanel({ tenantId }: { tenantId: string }) {
           <DialogHeader>
             <DialogTitle>{editing ? "编辑租户覆盖配置" : "新增租户覆盖配置"}</DialogTitle>
             <DialogDescription>
-              `valueType` 决定后端如何解析配置值（string / number / boolean / json）；
-              保存后写入当前租户，不改动平台级默认值。
+              `valueType` 决定配置值的解析方式（string / number / boolean / json）；
+              保存后仅对当前租户生效，不改动平台级默认值。
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">

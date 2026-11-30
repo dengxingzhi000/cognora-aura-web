@@ -4,6 +4,34 @@ All notable changes to this project are documented in this file. The format foll
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project versions
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-11-30
+
+### Added
+
+- Personal center completes avatar upload, browser timezone propagation,
+  two-factor setup, session security, notification channel preferences and
+  quiet-hours controls.
+- User administration gains detail, batch actions, CSV import/export, login and
+  session history, department selection and date-time editing.
+- Inventory adds a batch expiry dashboard with catalog mapping, batch queries and
+  reservation updates.
+- Agent workbench unifies enterprise and browser tasks, approvals, assistance
+  insights and the operations console; product forms gain AI-assisted writing.
+- Navigation becomes permission-aware and responsive, with dedicated Agent and
+  operations entries and complete Chinese/English labels.
+
+### Changed
+
+- Deployment scripts validate runtime targets, and the Agent BFF proxy preserves
+  its versioned API path.
+- Business screens use product-facing copy instead of backend-gap or internal
+  terminology.
+
+### Verified
+
+- TypeScript typecheck, ESLint and production build passed.
+- 437 unit tests passed across 70 files.
+
 ## [0.5.0] - 2026-11-14
 
 Covers everything merged after `v0.4.0` (`3e563d3`) — 2 non-merge commits.

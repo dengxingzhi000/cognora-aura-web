@@ -475,7 +475,7 @@ function TemplateFormDialog({
         <DialogHeader>
           <DialogTitle>{template ? "编辑属性模板" : "新建属性模板"}</DialogTitle>
           <DialogDescription>
-            属性以 JSON 字符串保存，后端原样存储、不做解析，请确保格式正确。
+            属性以 JSON 字符串保存且原样存储，请确保格式正确。
           </DialogDescription>
         </DialogHeader>
 

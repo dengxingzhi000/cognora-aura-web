@@ -326,7 +326,7 @@ export function WavePickingList() {
           <DialogHeader>
             <DialogTitle>新建波次拣货单</DialogTitle>
             <DialogDescription>
-              选择仓库并填写聚合的订单数量，波次号由后端生成。
+              选择仓库并填写聚合的订单数量，波次号由系统自动生成。
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3">

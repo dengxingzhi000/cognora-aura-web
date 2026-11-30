@@ -183,7 +183,7 @@ export default function SystemConfigCard() {
     return (
       <UnavailableCard
         title="系统参数"
-        reason="当前账号没有 system:config:view 权限，无法查看平台参数。"
+        reason="当前账号没有查看系统参数的权限。"
       />
     );
   }
@@ -192,8 +192,7 @@ export default function SystemConfigCard() {
     return (
       <UnavailableCard
         title="系统参数"
-        reason="后端尚未上线系统参数接口，暂时无法读取或维护全局参数。"
-        needed="GET /api/system/config、PUT /api/system/config"
+        reason="系统参数功能暂未开放，暂时无法读取或维护全局参数。"
       />
     );
   }

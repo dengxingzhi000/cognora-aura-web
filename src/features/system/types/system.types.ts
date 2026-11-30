@@ -4,7 +4,22 @@ export interface User {
   displayName: string
   email: string
   phone?: string
+  idCard?: string
   avatar?: string
+  timezone?: string
+  userLevel?: number
+  accountType?: number
+  loginAttempts?: number
+  lockedUntil?: string
+  lockReason?: string
+  passwordExpireTime?: string
+  forceChangePassword?: boolean
+  twoFactorEnabled?: boolean
+  lastLoginTime?: string
+  lastLoginIp?: string
+  version?: number
+  permissions?: string[]
+  remark?: string
   status: 'active' | 'disabled' | 'locked'
   roles: string[]
   roleIds?: string[]
@@ -97,4 +112,70 @@ export interface PageResult<T> {
   current: number
   pageSize: number
   pages: number
+}
+
+export interface ResetPasswordResult {
+  temporaryPassword?: string | null
+  mustChangePassword: boolean
+  expiresAt?: string | null
+}
+
+export type BatchUserMode = 'enable' | 'disable' | 'delete' | 'transfer-dept' | 'grant-roles'
+
+export interface BatchUserRowResult {
+  userId: string
+  success: boolean
+  code?: number | null
+  message?: string | null
+}
+
+export interface BatchUserResult {
+  total: number
+  succeeded: number
+  failed: number
+  results: BatchUserRowResult[]
+}
+
+export interface UserImportRowError {
+  rowNumber: number
+  username?: string | null
+  code?: number | null
+  message?: string | null
+}
+
+export interface UserImportSummary {
+  total: number
+  created: number
+  failed: number
+  errors: UserImportRowError[]
+}
+
+export interface LoginHistoryEntry {
+  id: string
+  userId: string
+  username?: string
+  operationType: 'LOGIN' | 'LOGIN_FAILURE' | 'LOGOUT'
+  status?: number
+  ipAddress?: string
+  errorMsg?: string
+  createdAt: string
+}
+
+export interface LoginHistoryQuery {
+  page: number
+  size: number
+  operationType?: LoginHistoryEntry['operationType']
+  startTime?: string
+  endTime?: string
+}
+
+export interface UserSession {
+  sessionId: string
+  deviceName?: string
+  deviceType?: 'web' | 'mobile' | 'desktop'
+  ip?: string
+  location?: string
+  userAgent?: string
+  lastActiveAt?: string
+  current: boolean
 }

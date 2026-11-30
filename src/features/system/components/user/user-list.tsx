@@ -2,30 +2,30 @@
 
 import { useState } from "react";
 import {
-  MoreHorizontal,
+  BarChart3,
+  Download,
+  Eye,
+  History,
   KeyRound,
   Lock,
   LogOut,
+  Monitor,
+  MoreHorizontal,
   Pencil,
   Plus,
-  BarChart3,
   Search,
   Trash2,
   Unlock,
+  Upload,
   UserCog,
+  UserX,
+  Users,
 } from "lucide-react";
-import { Descriptions, Popconfirm, Select as AntSelect } from "antd";
+import { Popconfirm, Select as AntSelect } from "antd";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,25 +50,33 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { usePermission } from "@/hooks/use-permission";
 import {
   useDeleteUser,
-  useForceLogoutUser,
-  useGrantUserRoles,
   useLockUser,
   useResetUserPassword,
-  useRoleList,
   useUserList,
-  useUserStatistics,
 } from "../../hooks";
-import { userService } from "../../services/user.service";
-import type { User } from "../../types";
+import type { BatchUserMode, ResetPasswordResult, User } from "../../types";
 import UserForm from "./user-form";
+import {
+  UserDisableDialog,
+  UserForceLogoutDialog,
+  UserLockDialog,
+  UserResetResultDialog,
+  UserRolesDialog,
+  UserStatsDialog,
+} from "./user-action-dialogs";
+import { UserLoginHistoryDialog } from "./user-login-history-dialog";
+import { UserSessionsDialog } from "./user-sessions-dialog";
+import { UserBatchDialog } from "./user-batch-dialog";
+import { UserDetailDialog } from "./user-detail-dialog";
+import { UserExportDialog, UserImportDialog } from "./user-import-export-dialog";
 
 const PAGE_SIZE = 20;
 
@@ -98,73 +106,79 @@ const statusConfig: Record<
 };
 
 export default function UserList() {
+  const { hasPermission } = usePermission();
   const [current, setCurrent] = useState(1);
   const [keywordDraft, setKeywordDraft] = useState("");
   const [keyword, setKeyword] = useState("");
   const [status, setStatus] = useState<string | undefined>(undefined);
   const [formOpen, setFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
-
+  const [detailUser, setDetailUser] = useState<User | null>(null);
   const [rolesUser, setRolesUser] = useState<User | null>(null);
-  const [roleIds, setRoleIds] = useState<string[]>([]);
+  const [lockTarget, setLockTarget] = useState<User | null>(null);
+  const [disableTarget, setDisableTarget] = useState<User | null>(null);
   const [logoutUser, setLogoutUser] = useState<User | null>(null);
-  const [logoutReason, setLogoutReason] = useState("");
+  const [historyUser, setHistoryUser] = useState<User | null>(null);
+  const [sessionsUser, setSessionsUser] = useState<User | null>(null);
   const [statsUser, setStatsUser] = useState<User | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [batchMode, setBatchMode] = useState<BatchUserMode | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [passwordResult, setPasswordResult] = useState<{
     username: string;
-    password: string;
+    result: ResetPasswordResult;
   } | null>(null);
+
+  const canDetail = hasPermission("system:user:detail");
+  const canAdd = hasPermission("system:user:add");
+  const canEdit = canDetail && hasPermission("system:user:edit");
+  const canDelete = hasPermission("system:user:delete");
+  const canStats = hasPermission("system:user:statistics");
+  const canGrant = canDetail && (hasPermission("system:user:grant") || hasPermission("system:user:batch:grant"));
+  const canLock = hasPermission("system:user:lock");
+  const canUnlock = hasPermission("system:user:unlock");
+  const canDisable = hasPermission("system:user:disable") || hasPermission("system:user:batch:disable");
+  const canReset = hasPermission("system:user:reset");
+  const canLogout = hasPermission("system:user:force-logout");
+  const canHistory = hasPermission("system:user:login-history");
+  const canSessions = hasPermission("system:user:session:list");
+  const canImport = hasPermission("system:user:import");
+  const canExport = hasPermission("system:user:export") || canDetail;
+  const canBatchEnable = hasPermission("system:user:batch:enable") || hasPermission("system:user:enable");
+  const canBatchDisable = hasPermission("system:user:batch:disable") || canDisable;
+  const canBatchDelete = hasPermission("system:user:batch:delete");
+  const canBatchTransfer = hasPermission("system:user:batch:transfer");
+  const canBatchGrant = hasPermission("system:user:batch:grant") || canGrant;
+  const canSelect = canBatchEnable || canBatchDisable || canBatchDelete || canBatchTransfer || canBatchGrant;
 
   const { data, isLoading } = useUserList({ current, keyword, status });
   const deleteUser = useDeleteUser();
   const resetPassword = useResetUserPassword();
   const lockUser = useLockUser();
-  const grantRoles = useGrantUserRoles();
-  const forceLogout = useForceLogoutUser();
-  const { data: roles } = useRoleList();
-  const { data: statistics, isLoading: statisticsLoading } = useUserStatistics(
-    statsUser?.id ?? null,
-  );
 
   const rows = data?.records ?? [];
   const total = data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const allSelected = rows.length > 0 && rows.every((user) => selectedIds.includes(user.id));
 
-  const openRoles = async (user: User) => {
-    try {
-      // 列表接口不返回 roleIds，先取详情再打开弹窗，避免直接保存把已有角色清空。
-      const detail = await userService.getById(user.id);
-      setRoleIds(detail.roleIds ?? []);
-      setRolesUser(detail);
-    } catch {
-      setRoleIds([]);
-      setRolesUser(user);
-    }
+  const toggleSelected = (userId: string, checked: boolean) => {
+    setSelectedIds((currentIds) =>
+      checked ? [...new Set([...currentIds, userId])] : currentIds.filter((id) => id !== userId),
+    );
+  };
+
+  const toggleAll = (checked: boolean) => {
+    setSelectedIds(checked ? rows.map((user) => user.id) : []);
   };
 
   const handleResetPassword = (user: User) => {
     resetPassword
       .mutateAsync(user.id)
-      .then((password) =>
-        setPasswordResult({ username: user.username, password }),
+      .then((result) =>
+        setPasswordResult({ username: user.username, result }),
       )
       .catch(() => undefined);
-  };
-
-  const submitRoles = async () => {
-    if (!rolesUser) return;
-    await grantRoles.mutateAsync({ id: rolesUser.id, roleIds });
-    setRolesUser(null);
-  };
-
-  const submitLogout = async () => {
-    if (!logoutUser || !logoutReason.trim()) return;
-    await forceLogout.mutateAsync({
-      id: logoutUser.id,
-      reason: logoutReason.trim(),
-    });
-    setLogoutUser(null);
-    setLogoutReason("");
   };
 
   return (
@@ -174,15 +188,29 @@ export default function UserList() {
         title="用户管理"
         description="维护账号、部门归属、角色与登录状态"
         actions={
-          <Button
-            onClick={() => {
-              setEditingUser(null);
-              setFormOpen(true);
-            }}
-          >
-            <Plus />
-            新建用户
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {canImport ? (
+              <Button variant="outline" onClick={() => setImportOpen(true)}>
+                <Upload />导入用户
+              </Button>
+            ) : null}
+            {canExport ? (
+              <Button variant="outline" onClick={() => setExportOpen(true)}>
+                <Download />导出用户
+              </Button>
+            ) : null}
+            {canAdd ? (
+              <Button
+                onClick={() => {
+                  setEditingUser(null);
+                  setFormOpen(true);
+                }}
+              >
+                <Plus />
+                新建用户
+              </Button>
+            ) : null}
+          </div>
         }
       />
 
@@ -193,6 +221,7 @@ export default function UserList() {
               event.preventDefault();
               setKeyword(keywordDraft.trim());
               setCurrent(1);
+              setSelectedIds([]);
             }}
             className="flex items-center gap-2"
           >
@@ -220,6 +249,7 @@ export default function UserList() {
             onChange={(value) => {
               setStatus(value);
               setCurrent(1);
+              setSelectedIds([]);
             }}
             options={[
               { label: "启用", value: "active" },
@@ -228,6 +258,23 @@ export default function UserList() {
             ]}
           />
           <TableToolbarEnd>
+            {canSelect ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" disabled={selectedIds.length === 0}>
+                    <Users />
+                    批量操作{selectedIds.length ? `（${selectedIds.length}）` : ""}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {canBatchEnable ? <DropdownMenuItem onSelect={() => setBatchMode("enable")}>批量启用</DropdownMenuItem> : null}
+                  {canBatchDisable ? <DropdownMenuItem onSelect={() => setBatchMode("disable")}>批量禁用</DropdownMenuItem> : null}
+                  {canBatchTransfer ? <DropdownMenuItem onSelect={() => setBatchMode("transfer-dept")}>批量调整部门</DropdownMenuItem> : null}
+                  {canBatchGrant ? <DropdownMenuItem onSelect={() => setBatchMode("grant-roles")}>批量设置角色</DropdownMenuItem> : null}
+                  {canBatchDelete ? <DropdownMenuItem className="text-destructive" onSelect={() => setBatchMode("delete")}>批量删除</DropdownMenuItem> : null}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
             <span className="text-muted-foreground text-[11px]">
               共 {total} 个用户
             </span>
@@ -242,6 +289,11 @@ export default function UserList() {
           <Table containerClassName="max-h-[calc(100vh-320px)] overflow-y-auto">
             <TableHeader>
               <TableRow>
+                {canSelect ? (
+                  <TableHead className="w-10">
+                    <Checkbox checked={allSelected} onCheckedChange={(checked) => toggleAll(checked === true)} aria-label="选择当前页全部用户" />
+                  </TableHead>
+                ) : null}
                 <TableHead className="min-w-[220px]">用户</TableHead>
                 <TableHead>部门</TableHead>
                 <TableHead>邮箱</TableHead>
@@ -256,6 +308,11 @@ export default function UserList() {
                 const config = statusConfig[user.status];
                 return (
                   <TableRow key={user.id}>
+                    {canSelect ? (
+                      <TableCell>
+                        <Checkbox checked={selectedIds.includes(user.id)} onCheckedChange={(checked) => toggleSelected(user.id, checked === true)} aria-label={`选择用户 ${user.username}`} />
+                      </TableCell>
+                    ) : null}
                     <TableCell>
                       <div
                         className="border-l-4 pl-2"
@@ -296,22 +353,24 @@ export default function UserList() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              aria-label="编辑用户"
-                              onClick={() => {
-                                setEditingUser(user);
-                                setFormOpen(true);
-                              }}
-                            >
-                              <Pencil />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>编辑</TooltipContent>
-                        </Tooltip>
+                        {canEdit ? (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label="编辑用户"
+                                onClick={() => {
+                                  setEditingUser(user);
+                                  setFormOpen(true);
+                                }}
+                              >
+                                <Pencil />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>编辑</TooltipContent>
+                          </Tooltip>
+                        ) : null}
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
@@ -323,55 +382,33 @@ export default function UserList() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onSelect={() => openRoles(user)}>
-                              <UserCog />
-                              分配角色
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onSelect={() =>
-                                lockUser.mutate({
-                                  id: user.id,
-                                  lock: user.status !== "locked",
-                                })
-                              }
-                            >
-                              {user.status === "locked" ? <Unlock /> : <Lock />}
-                              {user.status === "locked" ? "解锁账号" : "锁定账号"}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onSelect={() => handleResetPassword(user)}
-                            >
-                              <KeyRound />
-                              重置密码
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onSelect={() => {
-                                setLogoutReason("");
-                                setLogoutUser(user);
-                              }}
-                            >
-                              <LogOut />
-                              强制下线
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => setStatsUser(user)}>
-                              <BarChart3 />
-                              查看统计
-                            </DropdownMenuItem>
+                            {canDetail ? <DropdownMenuItem onSelect={() => setDetailUser(user)}><Eye />查看详情</DropdownMenuItem> : null}
+                            {canGrant ? <DropdownMenuItem onSelect={() => setRolesUser(user)}><UserCog />分配角色</DropdownMenuItem> : null}
+                            {canLock && user.status !== "locked" ? <DropdownMenuItem onSelect={() => setLockTarget(user)}><Lock />锁定账号</DropdownMenuItem> : null}
+                            {canUnlock && user.status === "locked" ? <DropdownMenuItem onSelect={() => lockUser.mutate({ id: user.id, lock: false })}><Unlock />解锁账号</DropdownMenuItem> : null}
+                            {canDisable ? <DropdownMenuItem onSelect={() => setDisableTarget(user)}><UserX />禁用账号</DropdownMenuItem> : null}
+                            {canReset ? <DropdownMenuItem onSelect={() => handleResetPassword(user)}><KeyRound />重置密码</DropdownMenuItem> : null}
+                            {canHistory ? <DropdownMenuItem onSelect={() => setHistoryUser(user)}><History />登录历史</DropdownMenuItem> : null}
+                            {canSessions ? <DropdownMenuItem onSelect={() => setSessionsUser(user)}><Monitor />登录会话</DropdownMenuItem> : null}
+                            {canLogout ? <DropdownMenuItem onSelect={() => setLogoutUser(user)}><LogOut />强制下线</DropdownMenuItem> : null}
+                            {canStats ? <DropdownMenuItem onSelect={() => setStatsUser(user)}><BarChart3 />查看统计</DropdownMenuItem> : null}
                           </DropdownMenuContent>
                         </DropdownMenu>
-                        <Popconfirm
-                          title="确定删除此用户？"
-                          onConfirm={() => deleteUser.mutate(user.id)}
-                        >
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label="删除用户"
-                            className="text-destructive hover:text-destructive"
+                        {canDelete ? (
+                          <Popconfirm
+                            title="确定删除此用户？"
+                            onConfirm={() => deleteUser.mutate(user.id)}
                           >
-                            <Trash2 />
-                          </Button>
-                        </Popconfirm>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label="删除用户"
+                              className="text-destructive hover:text-destructive"
+                            >
+                              <Trash2 />
+                            </Button>
+                          </Popconfirm>
+                        ) : null}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -386,7 +423,10 @@ export default function UserList() {
           pageSize={PAGE_SIZE}
           total={total}
           pageCount={pageCount}
-          onPageChange={setCurrent}
+          onPageChange={(page) => {
+            setCurrent(page);
+            setSelectedIds([]);
+          }}
         />
       </TablePanel>
 
@@ -396,125 +436,37 @@ export default function UserList() {
         user={editingUser}
       />
 
-      <Dialog
-        open={!!rolesUser}
-        onOpenChange={(open) => !open && setRolesUser(null)}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>分配角色</DialogTitle>
-            <DialogDescription>
-              {rolesUser?.displayName || rolesUser?.username}
-            </DialogDescription>
-          </DialogHeader>
-          <AntSelect
-            mode="multiple"
-            style={{ width: "100%" }}
-            value={roleIds}
-            onChange={(value) => setRoleIds(value)}
-            placeholder="选择角色"
-            options={(roles ?? []).map((role) => ({
-              label: role.name,
-              value: role.id,
-            }))}
-          />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setRolesUser(null)}>
-              取消
-            </Button>
-            <Button disabled={grantRoles.isPending} onClick={submitRoles}>
-              保存
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <UserDetailDialog open={Boolean(detailUser)} user={detailUser} onClose={() => setDetailUser(null)} />
+      <UserRolesDialog open={Boolean(rolesUser)} user={rolesUser} onClose={() => setRolesUser(null)} />
+      <UserLockDialog open={Boolean(lockTarget)} user={lockTarget} onClose={() => setLockTarget(null)} />
+      <UserDisableDialog open={Boolean(disableTarget)} user={disableTarget} onClose={() => setDisableTarget(null)} />
+      <UserForceLogoutDialog open={Boolean(logoutUser)} user={logoutUser} onClose={() => setLogoutUser(null)} />
+      <UserLoginHistoryDialog open={Boolean(historyUser)} user={historyUser} onClose={() => setHistoryUser(null)} />
+      <UserSessionsDialog open={Boolean(sessionsUser)} user={sessionsUser} onClose={() => setSessionsUser(null)} />
+      <UserStatsDialog open={Boolean(statsUser)} user={statsUser} onClose={() => setStatsUser(null)} />
+      <UserBatchDialog
+        open={Boolean(batchMode)}
+        mode={batchMode}
+        ids={selectedIds}
+        onClose={() => setBatchMode(null)}
+        onCompleted={() => {
+          setBatchMode(null);
+          setSelectedIds([]);
+        }}
+      />
+      <UserImportDialog open={importOpen} onClose={() => setImportOpen(false)} />
+      <UserExportDialog
+        open={exportOpen}
+        params={{ current, pageSize: PAGE_SIZE, keyword, status }}
+        onClose={() => setExportOpen(false)}
+      />
 
-      <Dialog
-        open={!!logoutUser}
-        onOpenChange={(open) => !open && setLogoutUser(null)}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>强制下线</DialogTitle>
-            <DialogDescription>
-              将 {logoutUser?.displayName || logoutUser?.username} 的所有会话强制失效。
-            </DialogDescription>
-          </DialogHeader>
-          <Textarea
-            value={logoutReason}
-            onChange={(event) => setLogoutReason(event.target.value)}
-            placeholder="请输入下线原因"
-            maxLength={200}
-            rows={3}
-          />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setLogoutUser(null)}>
-              取消
-            </Button>
-            <Button
-              variant="destructive"
-              disabled={!logoutReason.trim() || forceLogout.isPending}
-              onClick={submitLogout}
-            >
-              确认下线
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={!!statsUser} onOpenChange={(open) => !open && setStatsUser(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>用户统计</DialogTitle>
-            <DialogDescription>
-              {statsUser?.displayName || statsUser?.username}
-            </DialogDescription>
-          </DialogHeader>
-          {statisticsLoading ? (
-            <p className="text-muted-foreground text-sm">加载中…</p>
-          ) : (
-            <Descriptions
-              column={1}
-              size="small"
-              items={Object.entries(statistics ?? {}).map(([key, value]) => ({
-                key,
-                label: key,
-                children:
-                  value !== null && typeof value === "object"
-                    ? JSON.stringify(value)
-                    : String(value ?? "-"),
-              }))}
-            />
-          )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setStatsUser(null)}>
-              关闭
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={!!passwordResult}
-        onOpenChange={(open) => !open && setPasswordResult(null)}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>密码已重置</DialogTitle>
-            <DialogDescription>
-              请将新密码告知 {passwordResult?.username}，并提示其登录后修改。
-            </DialogDescription>
-          </DialogHeader>
-          <div className="bg-muted rounded-lg p-3 font-mono text-sm">
-            {passwordResult?.password || "(接口未返回新密码)"}
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setPasswordResult(null)}>
-              关闭
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <UserResetResultDialog
+        open={Boolean(passwordResult)}
+        username={passwordResult?.username}
+        result={passwordResult?.result ?? null}
+        onClose={() => setPasswordResult(null)}
+      />
     </div>
   );
 }

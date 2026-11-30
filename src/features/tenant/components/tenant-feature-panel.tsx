@@ -183,7 +183,7 @@ export function TenantFeaturePanel({ tenantId }: { tenantId: string }) {
           <DialogHeader>
             <DialogTitle>{editing ? "编辑功能开关" : "新增功能开关"}</DialogTitle>
             <DialogDescription>
-              功能编码是后端判断功能是否开放的键，例如 `advanced_report`。
+              功能编码用于判断功能是否开放，例如 `advanced_report`。
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">

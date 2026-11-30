@@ -7,7 +7,7 @@ const intlMiddleware = createMiddleware(routing)
 
 const publicPaths = ['/login', '/register', '/forgot-password']
 
-const API_PREFIXES = ['/auth', '/common', '/system/api']
+const API_PREFIXES = ['/auth', '/common', '/system/api', '/platform-agent/api']
 
 function isApiRequest(pathname: string): boolean {
   return (
@@ -31,6 +31,13 @@ function isApiRequest(pathname: string): boolean {
 function forwardWithoutOrigin(request: NextRequest) {
   const headers = new Headers(request.headers)
   stripSameOriginHeader(headers)
+  const defaultTenantId = process.env.COGNORA_DEFAULT_TENANT_ID?.trim()
+  if (defaultTenantId) {
+    if (!headers.has('x-tenant-id')) headers.set('x-tenant-id', defaultTenantId)
+    if (!headers.has('x-tenant-code')) {
+      headers.set('x-tenant-code', process.env.COGNORA_DEFAULT_TENANT_CODE?.trim() || 'default')
+    }
+  }
   return NextResponse.next({ request: { headers } })
 }
 

@@ -327,7 +327,7 @@ export default function TenantSettings({
     return (
       <Card>
         <CardContent className="py-6 text-sm">
-          当前账号没有 tenant:tenant:view 权限，租户设置暂未开放。
+          当前账号没有查看租户信息的权限。
         </CardContent>
       </Card>
     );
@@ -375,7 +375,7 @@ export default function TenantSettings({
             <Badge variant={status.variant}>{status.label}</Badge>
           </CardTitle>
           <CardDescription>
-            {data.tenantCode} · 数据来自 GET /scm-tenant/tenant/{"{id}"}
+            租户编码：{data.tenantCode}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -484,12 +484,12 @@ export default function TenantSettings({
                 {updateTenant.isPending ? "保存中…" : "保存租户设置"}
               </Button>
               <span className="text-muted-foreground text-xs">
-                修改通过 PUT /scm-tenant/tenant 提交。
+                保存后将同步更新租户信息。
               </span>
             </div>
           ) : (
             <p className="text-muted-foreground mt-4 text-xs">
-              当前账号没有 tenant:tenant:update 权限，字段为只读。
+              当前账号没有编辑租户信息的权限，字段为只读。
             </p>
           )}
         </CardContent>
@@ -502,7 +502,7 @@ export default function TenantSettings({
             租户配置
           </CardTitle>
           <CardDescription>
-            按分类与键维护当前租户的配置项；接口为 /scm-tenant/tenant-config。
+            按分类与键维护当前租户的配置项。
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -514,7 +514,7 @@ export default function TenantSettings({
             />
           ) : (
             <p className="text-muted-foreground text-sm">
-              当前账号没有 tenant:config:page 权限，租户配置暂未开放。
+              当前账号没有查看租户配置的权限。
             </p>
           )}
         </CardContent>

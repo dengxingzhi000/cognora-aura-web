@@ -17,14 +17,29 @@ describe("system mappers", () => {
       realName: "管理员",
       email: "admin@scm.com",
       status: 2,
+      idCard: "110***********1234",
+      timezone: "Asia/Shanghai",
+      twoFactorEnabled: true,
+      lockReason: "risk",
+      permissions: ["user:view"],
       roleNames: ["ROLE_ADMIN"],
       createTime: "2026-01-01 10:00:00",
     });
 
     expect(user.displayName).toBe("管理员");
     expect(user.status).toBe("locked");
+    expect(user.idCard).toBe("110***********1234");
+    expect(user.timezone).toBe("Asia/Shanghai");
+    expect(user.twoFactorEnabled).toBe(true);
+    expect(user.lockReason).toBe("risk");
+    expect(user.permissions).toEqual(["user:view"]);
     expect(user.roles).toEqual(["ROLE_ADMIN"]);
     expect(user.createdAt).toBe("2026-01-01 10:00:00");
+  });
+
+  it("carries the optimistic lock version into user updates", () => {
+    const payload = toUserPayload({ username: "admin", displayName: "管理员", version: 7 });
+    expect(payload.version).toBe(7);
   });
 
   it("maps the backend page envelope", () => {

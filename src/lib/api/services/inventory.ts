@@ -5,6 +5,9 @@ import type {
   InvAlertQueryRequest,
   InvAlertScanResult,
   InvAlertStatsResponse,
+  InvBatchPage,
+  InvBatchQueryRequest,
+  InvBatchStatsResponse,
   InventoryAdjustRequest,
   InventoryPage,
   InventoryQueryRequest,
@@ -16,6 +19,7 @@ import type {
 
 const INVENTORY_BASE = "/scm-inventory/api/v1/inventory";
 const ALERT_BASE = `${INVENTORY_BASE}/alerts`;
+const BATCH_BASE = `${INVENTORY_BASE}/batches`;
 
 const get = <T>(url: string, params?: object) =>
   unwrap<T>(apiClient.get(url, { params }));
@@ -60,6 +64,12 @@ export const inventoryApiService = {
       }),
     ),
   scanAlerts: () => post<InvAlertScanResult>(`${ALERT_BASE}/scan`),
+
+  // ---- 批次 / 效期 ----
+  queryBatches: (request: InvBatchQueryRequest) =>
+    post<InvBatchPage>(`${BATCH_BASE}/query`, request),
+  batchStats: (request: InvBatchQueryRequest) =>
+    post<InvBatchStatsResponse>(`${BATCH_BASE}/stats`, request),
 
   // The reservation controller returns bare JSON literals, not ApiResponse.
   reserve: (request: InventoryReservationRequest) =>

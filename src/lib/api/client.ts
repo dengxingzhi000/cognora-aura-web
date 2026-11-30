@@ -26,6 +26,15 @@ function readCookie(name: string): string | null {
   return match ? decodeURIComponent(match[1]) : null
 }
 
+/** IANA timezone of the current browser; the backend uses it to label sessions. */
+function resolveTimeZone(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null
+  } catch {
+    return null
+  }
+}
+
 // Request interceptor
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
@@ -45,6 +54,11 @@ apiClient.interceptors.request.use(
     const deviceId = resolveDeviceId()
     if (deviceId) {
       config.headers['X-Device-ID'] = deviceId
+    }
+
+    const timeZone = resolveTimeZone()
+    if (timeZone) {
+      config.headers['X-Timezone'] = timeZone
     }
 
     // Request ID for tracing. `crypto.randomUUID` is secure-context only, so the

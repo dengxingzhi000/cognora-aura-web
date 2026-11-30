@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { useForm } from "react-hook-form";
@@ -37,7 +37,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toApiError } from "@/lib/api/envelope";
-import { useUpdateProfile, useProfile } from "../hooks";
+import { useUpdateProfile, useUploadAvatar, useProfile } from "../hooks";
 import { diffProfile } from "../lib/profile-update";
 
 const profileSchema = z.object({
@@ -58,12 +58,6 @@ const profileSchema = z.object({
     .refine((value) => value === "" || /^1[3-9]\d{9}$/.test(value), {
       message: "请输入 11 位手机号",
     }),
-  avatar: z
-    .string()
-    .trim()
-    .refine((value) => value === "" || /^https?:\/\/\S+$/.test(value), {
-      message: "请输入以 http(s):// 开头的图片地址",
-    }),
   timezone: z.string().trim().max(64, "最多 64 个字符"),
 });
 
@@ -71,6 +65,15 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 
 const initials = (value: string) =>
   value.trim().slice(0, 1).toUpperCase() || "U";
+
+/** 资料里还没保存时区时，用当前设备时区做默认值（也是会话地区展示的来源）。 */
+const detectTimeZone = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+  } catch {
+    return "";
+  }
+};
 
 const InfoRow = ({
   icon: Icon,
@@ -98,7 +101,10 @@ export default function ProfileOverview() {
   const locale = useLocale();
   const { data, isLoading, isError, error, refetch } = useProfile();
   const updateProfile = useUpdateProfile();
+  const uploadAvatar = useUploadAvatar();
   const [open, setOpen] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -106,10 +112,29 @@ export default function ProfileOverview() {
       realName: data?.realName ?? data?.username ?? "",
       email: data?.email ?? "",
       phone: data?.phone ?? "",
-      avatar: data?.avatar ?? "",
-      timezone: data?.timezone ?? "",
+      timezone: data?.timezone ?? detectTimeZone(),
     },
   });
+
+  const onAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setAvatarError("请选择图片文件");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setAvatarError("图片不能超过 2 MB");
+      return;
+    }
+    setAvatarError(null);
+    try {
+      await uploadAvatar.mutateAsync(file);
+    } catch {
+      // 上传失败由 mutation 的 onError 统一 toast，这里不重复展示。
+    }
+  };
 
   const onSubmit = form.handleSubmit(async (values) => {
     if (!data) return;
@@ -120,14 +145,12 @@ export default function ProfileOverview() {
       realName: data.realName ?? data.username ?? "",
       email: data.email ?? "",
       phone: data.phone ?? "",
-      avatar: data.avatar ?? "",
-      ...(data.timezone !== undefined ? { timezone: data.timezone } : {}),
+      ...(data.timezone !== undefined ? { timezone: data.timezone ?? "" } : {}),
     };
     const next = {
       realName: values.realName,
       email: values.email,
       phone: values.phone,
-      avatar: values.avatar,
       ...(data.timezone !== undefined ? { timezone: values.timezone } : {}),
     };
 
@@ -197,7 +220,13 @@ export default function ProfileOverview() {
           ) : (
             <p className="text-muted-foreground text-xs">未分配角色</p>
           )}
-          <Dialog open={open} onOpenChange={setOpen}>
+          <Dialog
+              open={open}
+              onOpenChange={(next) => {
+                setOpen(next);
+                if (!next) setAvatarError(null);
+              }}
+            >
             <DialogTrigger asChild>
               <Button size="sm" variant="outline" className="mt-1">
                 编辑资料
@@ -207,9 +236,51 @@ export default function ProfileOverview() {
               <DialogHeader>
                 <DialogTitle>编辑个人资料</DialogTitle>
                 <DialogDescription>
-                  只提交本人可修改的字段，接口为 PUT /api/system/users/me，无需管理员权限。
+                  修改仅对当前账号生效，保存后立即更新你的个人资料。
                 </DialogDescription>
               </DialogHeader>
+              <div className="flex items-center gap-3">
+                {data.avatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={data.avatar}
+                    alt="头像"
+                    className="size-14 rounded-full border object-cover"
+                  />
+                ) : (
+                  <div className="bg-primary/10 text-primary flex size-14 items-center justify-center rounded-full text-lg font-semibold">
+                    {initials(data.realName || data.username)}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={uploadAvatar.isPending}
+                    onClick={() => avatarInputRef.current?.click()}
+                  >
+                    {uploadAvatar.isPending
+                      ? "上传中…"
+                      : data.avatar
+                        ? "更换头像"
+                        : "上传头像"}
+                  </Button>
+                  <input
+                    ref={avatarInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    className="hidden"
+                    onChange={onAvatarChange}
+                  />
+                  <p className="text-muted-foreground mt-1.5 text-xs">
+                    支持 PNG / JPG / WebP / GIF，不超过 2 MB。
+                  </p>
+                  {avatarError ? (
+                    <p className="text-destructive mt-1 text-xs">{avatarError}</p>
+                  ) : null}
+                </div>
+              </div>
               <Form {...form}>
                 <form onSubmit={onSubmit} className="space-y-3">
                   <FormField
@@ -251,28 +322,18 @@ export default function ProfileOverview() {
                       </FormItem>
                     )}
                   />
-                  <FormField
-                    control={form.control}
-                    name="avatar"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>头像地址</FormLabel>
-                        <FormControl>
-                          <Input {...field} placeholder="https://..." />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
                   {data.timezone !== undefined && (
                     <FormField
                       control={form.control}
                       name="timezone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>时区</FormLabel>
+                          <FormLabel>时区 / 地区</FormLabel>
                           <FormControl>
-                            <Input {...field} placeholder="例如 Asia/Shanghai" />
+                            <Input
+                              {...field}
+                              placeholder="例如 Asia/Shanghai（默认取当前设备时区）"
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -303,7 +364,7 @@ export default function ProfileOverview() {
           <CardHeader>
             <CardTitle>基本资料</CardTitle>
             <CardDescription>
-              数据来自登录用户信息接口（GET /auth/api/auth/userinfo）。
+              以下信息来自你的账号资料；如需修改姓名、邮箱、手机号或头像，请点击“编辑资料”。
             </CardDescription>
           </CardHeader>
           <CardContent className="divide-border grid gap-x-6 divide-y sm:grid-cols-2">

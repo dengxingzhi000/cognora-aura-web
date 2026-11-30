@@ -153,7 +153,7 @@ function CertificateFormDialog({
             {certificate ? "编辑资质证照" : "新增资质证照"}
           </DialogTitle>
           <DialogDescription>
-            证照类型与证照名称必填；状态由后端按有效期与审核结论判定。
+            证照类型与证照名称必填；状态按有效期与审核结论自动判定。
           </DialogDescription>
         </DialogHeader>
 
@@ -283,7 +283,7 @@ function CertificateVerifyDialog({
         <DialogHeader>
           <DialogTitle>审核资质证照</DialogTitle>
           <DialogDescription>
-            通过后由后端按有效期判定状态；驳回则标记为已驳回。
+            通过后按有效期自动判定状态；驳回则标记为已驳回。
           </DialogDescription>
         </DialogHeader>
 

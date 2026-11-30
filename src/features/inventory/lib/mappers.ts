@@ -2,11 +2,22 @@ import dayjs from "dayjs";
 
 import type {
   InvAlertResponse,
+  InvBatchPage,
+  InvBatchResponse,
+  InvBatchStatsResponse,
   InventoryPage,
   InventoryResponse,
   StockStatus,
 } from "@/lib/api/contracts/inventory";
-import type { InventoryItem, PageResult, StockAlert, StockLevel } from "../types";
+import type {
+  BatchRow,
+  BatchShelfState,
+  BatchStats,
+  InventoryItem,
+  PageResult,
+  StockAlert,
+  StockLevel,
+} from "../types";
 
 const LEVEL_BY_STATUS: Record<StockStatus, StockLevel> = {
   NORMAL: "normal",
@@ -75,6 +86,63 @@ export const toStockAlerts = (items: InventoryItem[]): StockAlert[] =>
       threshold: item.safetyStock,
       status: item.status,
     }));
+
+/** Same window the page labels as “临期”; must stay aligned with the KPI copy. */
+export const NEAR_EXPIRY_DAYS = 30;
+
+export const toShelfState = (
+  daysToExpiry: number | null | undefined,
+  availableQuantity: number | null | undefined
+): BatchShelfState => {
+  // A depleted batch is not actionable stock even if its expiry date has passed.
+  if ((availableQuantity ?? 0) <= 0) return "depleted";
+  if (daysToExpiry == null) return "normal";
+  if (daysToExpiry < 0) return "expired";
+  return daysToExpiry <= NEAR_EXPIRY_DAYS ? "nearExpiry" : "normal";
+};
+
+export const toBatchRow = (dto: InvBatchResponse): BatchRow => ({
+  id: dto.id ?? "-",
+  batchCode: dto.batchCode ?? "-",
+  skuId: dto.skuId ?? "-",
+  warehouseId: dto.warehouseId ?? "-",
+  locationCode: dto.locationCode ?? undefined,
+  productionDate: dto.productionDate ?? undefined,
+  expiryDate: dto.expiryDate ?? undefined,
+  shelfLifeDays: dto.shelfLifeDays ?? undefined,
+  qualityStatus: dto.qualityStatus ?? undefined,
+  status: dto.status ?? undefined,
+  totalQuantity: num(dto.totalQuantity),
+  availableQuantity: num(dto.availableQuantity),
+  lockedQuantity: num(dto.lockedQuantity),
+  damagedQuantity: num(dto.damagedQuantity),
+  unitCost: num(dto.unitCost),
+  daysToExpiry: dto.daysToExpiry ?? null,
+  remainingValue: num(dto.remainingValue),
+  shelfState: toShelfState(dto.daysToExpiry, dto.availableQuantity),
+});
+
+export const toBatchPage = (
+  page: InvBatchPage | null | undefined
+): PageResult<BatchRow> => ({
+  records: (page?.records ?? []).map(toBatchRow),
+  total: page?.total ?? 0,
+  current: page?.current ?? 1,
+  pageSize: page?.size ?? 0,
+});
+
+export const toBatchStats = (
+  stats: InvBatchStatsResponse | null | undefined
+): BatchStats => ({
+  totalBatches: num(stats?.totalBatches),
+  expiredBatches: num(stats?.expiredBatches),
+  nearExpiryBatches: num(stats?.nearExpiryBatches),
+  depletedBatches: num(stats?.depletedBatches),
+  availableQuantity: num(stats?.availableQuantity),
+  availableValue: num(stats?.availableValue),
+  expiredQuantity: num(stats?.expiredQuantity),
+  expiredValue: num(stats?.expiredValue),
+});
 
 export const toStockAlertsFromAlerts = (alerts: InvAlertResponse[]): StockAlert[] =>
   alerts.map((alert) => ({

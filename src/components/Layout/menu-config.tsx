@@ -24,87 +24,106 @@ import {
   WalletOutlined,
   ContainerOutlined,
   SearchOutlined,
+  RobotOutlined,
+  DeploymentUnitOutlined,
 } from '@ant-design/icons'
 
-type MenuItem = Required<MenuProps>['items'][number]
-
-function getItem(
-  label: React.ReactNode,
-  key: string,
-  icon?: React.ReactNode,
-  children?: MenuItem[]
-): MenuItem {
-  return { key, icon, children, label } as MenuItem
+export interface AppMenuItem {
+  key: string
+  label: string
+  /** Native hover title; keeps truncated labels readable in the narrow sidebar. */
+  title?: string
+  icon?: React.ReactNode
+  children?: AppMenuItem[]
+  /**
+   * 后端 `sys_permission` 里的 `menu:*` 权限码（任一命中即展示）。
+   * 缺省表示登录即可见——用于后端菜单目录还没登记该路由的场景，
+   * 避免前端先藏起来造成“有权限但看不到入口”。
+   */
+  permissions?: string[]
 }
 
-export const appMenuItems: MenuItem[] = [
-  getItem('仪表盘', '/dashboard', <DashboardOutlined />),
-  getItem('数据分析', '/analytics', <BarChartOutlined />),
+function getItem(
+  label: string,
+  key: string,
+  icon?: React.ReactNode,
+  children?: AppMenuItem[],
+  permissions?: string[]
+): AppMenuItem {
+  return { key, label, title: label, icon, children, permissions }
+}
+
+export const appMenuItems: AppMenuItem[] = [
+  getItem('仪表盘', '/dashboard', <DashboardOutlined />, undefined, ['menu:dashboard']),
+  getItem('数据分析', '/analytics', <BarChartOutlined />, undefined, ['menu:analytics']),
   getItem('商品管理', 'group-product', <ShopOutlined />, [
-    getItem('商品列表', '/product'),
-    getItem('商品分类', '/product/category'),
-    getItem('品牌管理', '/product/brand'),
-    getItem('SKU 管理', '/product/sku'),
-    getItem('属性模板', '/product/attribute-template'),
-  ]),
+    getItem('商品列表', '/product', undefined, undefined, ['menu:product:list']),
+    getItem('商品分类', '/product/category', undefined, undefined, ['menu:product:category']),
+    getItem('品牌管理', '/product/brand', undefined, undefined, ['menu:product:brand']),
+    getItem('SKU 管理', '/product/sku', undefined, undefined, ['menu:product:sku']),
+    getItem('属性模板', '/product/attribute-template', undefined, undefined, ['menu:product:attribute']),
+  ], ['menu:product']),
   getItem('订单管理', 'group-order', <ShoppingCartOutlined />, [
-    getItem('订单列表', '/order'),
-    getItem('退款管理', '/order/refund'),
-    getItem('支付管理', '/order/payment'),
-  ]),
+    getItem('订单列表', '/order', undefined, undefined, ['menu:order:list']),
+    getItem('退款管理', '/order/refund', undefined, undefined, ['menu:order:refund']),
+    getItem('支付管理', '/order/payment', undefined, undefined, ['menu:order:payment']),
+  ], ['menu:order']),
   getItem('库存管理', 'group-inventory', <InboxOutlined />, [
-    getItem('库存列表', '/inventory'),
+    getItem('库存列表', '/inventory', undefined, undefined, ['menu:inventory:list']),
     getItem('预占管理', '/inventory/reservations'),
     getItem('库存流水', '/inventory/movements'),
-    getItem('库存预警', '/inventory/alerts'),
+    getItem('库存预警', '/inventory/alerts', undefined, undefined, ['menu:inventory:alerts']),
+    getItem('效期看板', '/inventory/batches'),
     getItem('智能补货', '/inventory/replenishment'),
-  ]),
+  ], ['menu:inventory']),
   getItem('仓库管理', 'group-warehouse', <ApartmentOutlined />, [
-    getItem('仓库列表', '/warehouse'),
-    getItem('入库管理', '/warehouse/inbound'),
-    getItem('出库管理', '/warehouse/outbound'),
-    getItem('拣货波次', '/warehouse/wave-picking'),
-  ]),
+    getItem('仓库列表', '/warehouse', undefined, undefined, ['menu:warehouse:list']),
+    getItem('入库管理', '/warehouse/inbound', undefined, undefined, ['menu:warehouse:inbound']),
+    getItem('出库管理', '/warehouse/outbound', undefined, undefined, ['menu:warehouse:outbound']),
+    getItem('拣货波次', '/warehouse/wave-picking', undefined, undefined, ['menu:warehouse:wave']),
+  ], ['menu:warehouse']),
   getItem('采购管理', 'group-purchase', <FileTextOutlined />, [
     getItem('采购申请', '/purchase/request'),
-    getItem('采购订单', '/purchase'),
-    getItem('询价管理', '/purchase/rfq'),
-    getItem('报价管理', '/purchase/quotation'),
-  ]),
+    getItem('采购订单', '/purchase', undefined, undefined, ['menu:purchase:list']),
+    getItem('询价管理', '/purchase/rfq', undefined, undefined, ['menu:purchase:rfq']),
+    getItem('报价管理', '/purchase/quotation', undefined, undefined, ['menu:purchase:quotation']),
+  ], ['menu:purchase']),
   getItem('供应商管理', 'group-supplier', <TeamOutlined />, [
     getItem('供应商列表', '/supplier'),
     getItem('准入审核', '/supplier/audit'),
     getItem('分类字典', '/supplier/category'),
   ]),
   getItem('物流管理', 'group-logistics', <CarOutlined />, [
-    getItem('运单管理', '/logistics'),
+    getItem('运单管理', '/logistics', undefined, undefined, ['menu:logistics:list']),
     getItem('运费对账', '/logistics/reconciliation'),
-    getItem('物流跟踪', '/logistics/tracking'),
-    getItem('承运商管理', '/logistics/carrier'),
-  ]),
+    getItem('物流跟踪', '/logistics/tracking', undefined, undefined, ['menu:logistics:tracking']),
+    getItem('承运商管理', '/logistics/carrier', undefined, undefined, ['menu:logistics:carrier']),
+  ], ['menu:logistics']),
   getItem('财务管理', '/finance', <BookOutlined />, [
-    getItem('结算管理', '/finance/settlement'),
-    getItem('发票管理', '/finance/invoice'),
-    getItem('对账管理', '/finance/reconciliation'),
-  ]),
-  getItem('文档中心', '/document', <FolderOpenOutlined />),
-  getItem('文件中心', '/file', <CloudUploadOutlined />),
+    getItem('结算管理', '/finance/settlement', undefined, undefined, ['menu:finance:settlement']),
+    getItem('发票管理', '/finance/invoice', undefined, undefined, ['menu:finance:invoice']),
+    getItem('对账管理', '/finance/reconciliation', undefined, undefined, ['menu:finance:reconciliation']),
+  ], ['menu:finance']),
+  getItem('文档中心', '/document', <FolderOpenOutlined />, undefined, ['menu:document']),
+  getItem('文件中心', '/file', <CloudUploadOutlined />, undefined, ['menu:file']),
   getItem('租户管理', 'group-tenant', <GlobalOutlined />, [
-    getItem('租户列表', '/tenant'),
-    getItem('套餐管理', '/tenant/package'),
-  ]),
-  getItem('系统管理', '/system', <SettingOutlined />, [
-    getItem('用户管理', '/system/user', <UserOutlined />),
-    getItem('角色管理', '/system/role', <SafetyOutlined />),
-    getItem('权限管理', '/system/permission'),
-    getItem('部门管理', '/system/dept'),
-    getItem('字典管理', '/system/dictionary'),
-    getItem('状态字典', '/system/status'),
-    getItem('决策矩阵', '/system/decision'),
-  ]),
-  getItem('通知管理', '/notification', <NotificationOutlined />),
-  getItem('审批中心', '/approval', <AuditOutlined />),
-  getItem('审计日志', '/audit', <SafetyCertificateOutlined />),
+    getItem('租户列表', '/tenant', undefined, undefined, ['menu:tenant:list']),
+    getItem('套餐管理', '/tenant/package', undefined, undefined, ['menu:tenant:package']),
+  ], ['menu:tenant']),
+  getItem('系统管理', 'group-system', <SettingOutlined />, [
+    getItem('用户管理', '/system/user', <UserOutlined />, undefined, ['menu:system:user']),
+    getItem('角色管理', '/system/role', <SafetyOutlined />, undefined, ['menu:system:role']),
+    getItem('权限管理', '/system/permission', undefined, undefined, ['menu:system:permission']),
+    getItem('部门管理', '/system/dept', undefined, undefined, ['menu:system:dept']),
+    getItem('字典管理', '/system/dictionary', undefined, undefined, ['menu:system:dictionary']),
+    getItem('状态字典', '/system/status', undefined, undefined, ['menu:system:status']),
+    getItem('决策矩阵', '/system/decision', undefined, undefined, ['menu:system:decision']),
+  ], ['menu:system']),
+  getItem('通知管理', '/notification', <NotificationOutlined />, undefined, ['menu:notification']),
+  getItem('审批中心', '/approval', <AuditOutlined />, undefined, ['menu:approval']),
+  getItem('审计日志', '/audit', <SafetyCertificateOutlined />, undefined, ['menu:audit']),
+  getItem('AI Agent', '/platform-agent', <RobotOutlined />),
+  getItem('运维控制台', '/ops', <DeploymentUnitOutlined />, undefined, ['menu:ops']),
   getItem('电商中心', 'group-ecommerce', <ShoppingOutlined />, [
     getItem('会员管理', '/ecommerce/members'),
     getItem('优惠券', '/ecommerce/coupons', <GiftOutlined />),
@@ -122,34 +141,56 @@ export const appMenuItems: MenuItem[] = [
   getItem('商城前台', '/shop', <ShopOutlined />),
 ]
 
-const labelMap: Record<string, string> = {}
-function collectLabel(items: MenuItem[]) {
+/**
+ * 按用户权限裁剪菜单。
+ *
+ * - 叶子项没有 `permissions` → 登录即可见（后端目录还没登记的路由）；
+ * - 子菜单只保留至少有一个可见子项的组；
+ * - 组本身也是页面（key 以 `/` 开头，如 `/finance`）且用户有组权限时，
+ *   即使子项都被裁掉也保留为可点击入口，避免“有权限却没有入口”。
+ */
+export function filterMenuItems(
+  items: AppMenuItem[],
+  hasPermission: (code: string) => boolean
+): AppMenuItem[] {
+  const result: AppMenuItem[] = []
+
   for (const item of items) {
-    if (!item || typeof item === 'undefined') continue
-    const { key, label, children } = item as {
-      key: string
-      label: React.ReactNode
-      children?: MenuItem[]
+    const permitted = !item.permissions?.length || item.permissions.some(hasPermission)
+
+    if (item.children?.length) {
+      const children = filterMenuItems(item.children, hasPermission)
+      if (children.length > 0) {
+        result.push({ ...item, children })
+      } else if (permitted && item.key.startsWith('/')) {
+        result.push({ ...item, children: undefined })
+      }
+      continue
     }
-    labelMap[key] = String(label)
-    if (children) collectLabel(children)
+
+    if (permitted) result.push(item)
+  }
+
+  return result
+}
+
+const labelMap: Record<string, string> = {}
+function collectLabel(items: AppMenuItem[]) {
+  for (const item of items) {
+    labelMap[item.key] = item.label
+    if (item.children) collectLabel(item.children)
   }
 }
 collectLabel(appMenuItems)
 
 /** Leaf route key -> key of its parent submenu group. */
 const parentGroupMap: Record<string, string> = {}
-function collectParentGroups(items: MenuItem[], parentKey?: string) {
+function collectParentGroups(items: AppMenuItem[], parentKey?: string) {
   for (const item of items) {
-    if (!item) continue
-    const { key, children } = item as {
-      key?: string
-      children?: MenuItem[]
-    }
-    if (children && children.length > 0) {
-      collectParentGroups(children, String(key))
-    } else if (parentKey && key) {
-      parentGroupMap[key] = parentKey
+    if (item.children && item.children.length > 0) {
+      collectParentGroups(item.children, item.key)
+    } else if (parentKey) {
+      parentGroupMap[item.key] = parentKey
     }
   }
 }
@@ -181,10 +222,9 @@ export function getParentGroupKey(pathname: string): string | null {
 /** Breadcrumb trail (root → matched item) for the current route. */
 export function getBreadcrumb(pathname: string): { key: string; title: string }[] {
   const matched = matchMenuKey(pathname)
-  const path = stripLocale(pathname)
-  const trail: { key: string; title: string }[] = [{ key: '/', title: '首页' }]
+  const trail: { key: string; title: string }[] = [{ key: '/dashboard', title: '首页' }]
 
-  if (!matched) return trail
+  if (!matched || matched === '/dashboard') return trail
   const segments = matched.split('/').filter(Boolean)
   const groupKey = parentGroupMap[matched]
   if (groupKey && segments.length > 1) {
@@ -197,7 +237,10 @@ export function getBreadcrumb(pathname: string): { key: string; title: string }[
     current += `/${seg}`
     trail.push({ key: current, title: getMenuLabel(current) })
   }
-  // For dynamic detail routes (e.g. /order/C2001) keep the group but drop the id
-  if (path !== matched && segments.length > 0) return trail
   return trail
 }
+
+/** AntD `Menu` accepts these items as-is; the extra `permissions` field is ignored. */
+export type AntdMenuItems = NonNullable<MenuProps['items']>
+export const toAntdMenuItems = (items: AppMenuItem[]): AntdMenuItems =>
+  items as unknown as AntdMenuItems
