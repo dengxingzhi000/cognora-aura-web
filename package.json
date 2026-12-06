@@ -95,7 +95,7 @@
   },
   "overrides": {
     "effect": "^4.0.0",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.1",
     "ip-address": "^10.7.5",
     "follow-redirects": "^1.16.2",
     "brace-expansion@^1.0.0": "1.1.21",
