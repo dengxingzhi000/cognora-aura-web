@@ -23,10 +23,15 @@ import type {
   BrowserTaskSummary,
   CreateBrowserTaskRequest,
   CreateKnowledgeDocumentRequest,
+  CreateKnowledgeImportRequest,
+  KnowledgeDocumentDetail,
   KnowledgeDocumentPage,
   KnowledgeDocumentQuery,
+  KnowledgeImportJob,
+  KnowledgePreviewResult,
   KnowledgeSearchQuery,
   KnowledgeSearchResponse,
+  KnowledgeUploadBatchResult,
   OpsActionRequest,
   OpsProfile,
   OpsStatusResponse,
@@ -50,6 +55,8 @@ const post = <T>(url: string, body?: object, config?: AxiosRequestConfig) =>
       ? apiClient.post(url, body, config)
       : apiClient.post(url, body),
   );
+
+const del = <T>(url: string) => unwrap<T>(apiClient.delete(url));
 
 const browserTaskPath = (taskId: string) =>
   `${AGENT_BASE}/browser/tasks/${encodeURIComponent(taskId)}`;
@@ -123,8 +130,37 @@ export const platformAgentApiService = {
     ),
   listKnowledgeDocuments: (query: KnowledgeDocumentQuery) =>
     get<KnowledgeDocumentPage>(`${AGENT_BASE}/knowledge/documents`, query),
+  getKnowledgeDocument: (documentId: string, version: string) =>
+    get<KnowledgeDocumentDetail>(
+      `${AGENT_BASE}/knowledge/documents/${encodeURIComponent(documentId)}/${encodeURIComponent(version)}`,
+    ),
   createKnowledgeDocument: (request: CreateKnowledgeDocumentRequest) =>
     post<void>(`${AGENT_BASE}/knowledge/documents`, request),
+  previewKnowledgeDocument: (text: string, limit = 3) =>
+    post<KnowledgePreviewResult>(`${AGENT_BASE}/knowledge/documents/preview`, {
+      text,
+      limit,
+    }),
+  /** 批量上传：只解析与暂存，返回逐文件结果；确认后调 createKnowledgeImport 才写库。 */
+  uploadKnowledgeDocuments: (files: File[]) => {
+    const form = new FormData();
+    for (const file of files) {
+      form.append("files", file);
+    }
+    return post<KnowledgeUploadBatchResult>(
+      `${AGENT_BASE}/knowledge/documents/upload`,
+      form,
+      { headers: { "Content-Type": "multipart/form-data" } },
+    );
+  },
+  createKnowledgeImport: (request: CreateKnowledgeImportRequest) =>
+    post<KnowledgeImportJob>(`${AGENT_BASE}/knowledge/imports`, request),
+  getKnowledgeImport: (jobId: string) =>
+    get<KnowledgeImportJob>(`${AGENT_BASE}/knowledge/imports/${encodeURIComponent(jobId)}`),
+  deleteKnowledgeDocument: (documentId: string, version: string) =>
+    del<void>(
+      `${AGENT_BASE}/knowledge/documents/${encodeURIComponent(documentId)}/${encodeURIComponent(version)}`,
+    ),
   searchKnowledge: (query: KnowledgeSearchQuery) =>
     get<KnowledgeSearchResponse>(`${AGENT_BASE}/knowledge/search`, query),
   listBrowserTasks: (query: BrowserTaskQuery) =>

@@ -84,6 +84,15 @@ vi.mock("../hooks", () => ({
   useRunWorkflow: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useKnowledgeDocuments: () => ({ data: { documents: [] }, isLoading: false }),
   useCreateKnowledgeDocument: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  usePreviewKnowledgeDocument: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+    error: null,
+    data: undefined,
+    reset: vi.fn(),
+  }),
+  useDeleteKnowledgeDocument: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useKnowledgeDocument: () => ({ data: undefined, isLoading: false }),
   useSearchKnowledge: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 

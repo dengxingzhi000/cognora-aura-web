@@ -349,3 +349,253 @@ export interface ProductDocument {
   createdAt?: string;
   updatedAt?: string;
 }
+
+/* ------------------------------------------------------------------ */
+/* 2026-12 补齐：此前已建表但无接口的资源                               */
+/* ------------------------------------------------------------------ */
+
+export interface SellerShop {
+  id: number;
+  tenantId?: string;
+  sellerId: number;
+  shopName: string;
+  shopLogo?: string;
+  shopDescription?: string;
+  categoryIds?: number[];
+  status?: number;
+  createdAt?: string;
+}
+
+export interface ProductDisplay {
+  id: number;
+  tenantId?: string;
+  productId: number;
+  sellerId?: number;
+  title: string;
+  subtitle?: string;
+  mainImage?: string;
+  imagesJson?: string[];
+  priceRange?: string;
+  salesCount?: number;
+  reviewCount?: number;
+  rating?: number;
+  status?: number;
+  createdAt?: string;
+}
+
+export interface ReviewReply {
+  id: number;
+  reviewId: number;
+  sellerId?: number;
+  content: string;
+  createdAt?: string;
+}
+
+export interface Favorite {
+  id: number;
+  userId: string;
+  productId: number;
+  createdAt?: string;
+}
+
+export interface BrowsingHistory {
+  id: number;
+  userId: string;
+  productId: number;
+  categoryId?: number;
+  createdAt?: string;
+}
+
+export interface Bundle {
+  id: number;
+  bundleName?: string;
+  bundleType?: string;
+  discountType?: string;
+  discountValue?: number;
+  minQuantity?: number;
+  status?: number;
+  createdAt?: string;
+}
+
+export interface BundleItem {
+  id?: number;
+  bundleId?: number;
+  productId: number;
+  skuId?: number;
+  quantity?: number;
+  isRequired?: boolean;
+}
+
+export interface TieredPricing {
+  id: number;
+  activityId?: number;
+  productId: number;
+  minQuantity: number;
+  maxQuantity?: number;
+  unitPrice?: number;
+  discountRate?: number;
+}
+
+export interface RecommendationLog {
+  id: number;
+  userId?: string;
+  productId?: number;
+  recommendationType?: string;
+  score?: number;
+  position?: number;
+  clicked?: boolean;
+  createdAt?: string;
+}
+
+export interface AbTest {
+  id: number;
+  testName?: string;
+  testType?: string;
+  variantsJson?: Record<string, unknown>;
+  trafficSplit?: Record<string, unknown>;
+  status?: number;
+  startTime?: string;
+  endTime?: string;
+  createdAt?: string;
+}
+
+export interface AbTestAssignment {
+  id: number;
+  testId: number;
+  userId: string;
+  variant?: string;
+  assignedAt?: string;
+}
+
+export interface ChannelConfig {
+  id: number;
+  channelName: string;
+  channelType?: string;
+  appId?: string;
+  merchantId?: string;
+  callbackUrl?: string;
+  status?: number;
+  createdAt?: string;
+}
+
+export interface Reconciliation {
+  id: number;
+  reconDate: string;
+  channel: string;
+  totalCount?: number;
+  totalAmount?: number;
+  successCount?: number;
+  successAmount?: number;
+  diffCount?: number;
+  diffAmount?: number;
+  status?: number;
+  createdAt?: string;
+}
+
+export interface OcOrderPaymentRecord {
+  id: number;
+  orderNo?: string;
+  paymentNo?: string;
+  paymentMethod?: string;
+  amount?: number;
+  status?: number;
+  paidAt?: string;
+  createdAt?: string;
+}
+
+export interface OcOrderLogistics {
+  id: number;
+  orderNo?: string;
+  logisticsNo?: string;
+  carrier?: string;
+  trackingNo?: string;
+  status?: number;
+  shippedAt?: string;
+  deliveredAt?: string;
+  createdAt?: string;
+}
+
+export interface OcOrderStateHistory {
+  id: number;
+  orderNo?: string;
+  fromState?: string;
+  toState: string;
+  operator?: string;
+  reason?: string;
+  createdAt?: string;
+}
+
+export interface OcOrderEvent {
+  id: number;
+  eventId: string;
+  orderNo?: string;
+  eventType: string;
+  eventDataJson?: Record<string, unknown>;
+  version?: number;
+  createdAt?: string;
+}
+
+export interface OcOrderSplit {
+  id: number;
+  parentOrderNo: string;
+  childOrderNo: string;
+  splitType?: string;
+  splitReason?: string;
+  createdAt?: string;
+}
+
+export interface ThreePlConfig {
+  id: number;
+  providerName: string;
+  providerType?: string;
+  apiUrl?: string;
+  apiKey?: string;
+  supportedServices?: string[];
+  status?: number;
+  createdAt?: string;
+}
+
+export interface ThreePlOrder {
+  id: number;
+  fulfillmentNo: string;
+  providerId?: number;
+  providerOrderNo?: string;
+  serviceType?: string;
+  estimatedFee?: number;
+  actualFee?: number;
+  status?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface DropshipConfig {
+  id: number;
+  supplierId: number;
+  productId: number;
+  minQuantity?: number;
+  leadTime?: number;
+  shippingMethod?: string;
+  status?: number;
+  createdAt?: string;
+}
+
+export interface DropshipOrder {
+  id: number;
+  fulfillmentNo: string;
+  supplierId?: number;
+  supplierOrderNo?: string;
+  status?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface RoutingRule {
+  id: number;
+  ruleName?: string;
+  ruleType?: string;
+  conditionsJson?: Record<string, unknown>;
+  priority?: number;
+  warehouseId?: number;
+  status?: number;
+  createdAt?: string;
+}

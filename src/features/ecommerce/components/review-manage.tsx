@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { message } from "antd";
-import { Plus, Search, Trash2 } from "lucide-react";
+import { MessageSquare, Plus, Search, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -48,9 +48,9 @@ import {
   TableToolbar,
 } from "@/components/ui/table-shell";
 import { Textarea } from "@/components/ui/textarea";
-import type { Review } from "@/lib/api/contracts/ecommerce";
+import type { Review, ReviewReply } from "@/lib/api/contracts/ecommerce";
 import { toApiError } from "@/lib/api/envelope";
-import { mallApi } from "@/lib/api/services/ecommerce";
+import { mallApi, mallCatalogApi } from "@/lib/api/services/ecommerce";
 import { cn } from "@/lib/utils";
 import { formatDateTime, toNumberOrUndefined } from "../lib/status";
 
@@ -91,6 +91,11 @@ export default function ReviewManage() {
   const [form, setForm] = useState<ReviewFormState>(emptyForm);
   const [deleteTarget, setDeleteTarget] = useState<Review | null>(null);
 
+  // 评价回复：选中一条评价后在弹窗里查看/发表/删除卖家回复。
+  const [replyTarget, setReplyTarget] = useState<Review | null>(null);
+  const [replyContent, setReplyContent] = useState("");
+  const [replySellerId, setReplySellerId] = useState("");
+
   const listQuery = useQuery({
     queryKey: ["ecommerce", "reviews", productId, page],
     queryFn: () =>
@@ -98,8 +103,41 @@ export default function ReviewManage() {
     enabled: productId > 0,
   });
 
+  const repliesQuery = useQuery({
+    queryKey: ["ecommerce", "review-replies", replyTarget?.id],
+    queryFn: () => mallCatalogApi.reviewReplies.list(replyTarget!.id),
+    enabled: replyTarget !== null,
+  });
+
   const invalidateReviews = () =>
     queryClient.invalidateQueries({ queryKey: ["ecommerce", "reviews"] });
+
+  const invalidateReplies = () =>
+    queryClient.invalidateQueries({ queryKey: ["ecommerce", "review-replies"] });
+
+  const addReply = useMutation({
+    mutationFn: () =>
+      mallCatalogApi.reviewReplies.create(replyTarget!.id, {
+        sellerId: toNumberOrUndefined(replySellerId),
+        content: replyContent.trim(),
+      }),
+    onSuccess: () => {
+      message.success("回复已发表");
+      setReplyContent("");
+      void invalidateReplies();
+    },
+    onError: (error) => message.error(toApiError(error).message),
+  });
+
+  const removeReply = useMutation({
+    mutationFn: (reply: ReviewReply) =>
+      mallCatalogApi.reviewReplies.remove(reply.reviewId, reply.id),
+    onSuccess: () => {
+      message.success("回复已删除");
+      void invalidateReplies();
+    },
+    onError: (error) => message.error(toApiError(error).message),
+  });
 
   const createReview = useMutation({
     mutationFn: () => {
@@ -220,7 +258,20 @@ export default function ReviewManage() {
           id: "actions",
           header: "操作",
           cell: ({ row }) => (
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-end gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs"
+                onClick={() => {
+                  setReplyTarget(row.original);
+                  setReplyContent("");
+                  setReplySellerId("");
+                }}
+              >
+                <MessageSquare />
+                回复
+              </Button>
               <Button
                 variant="ghost"
                 size="sm"
@@ -483,6 +534,92 @@ export default function ReviewManage() {
         onConfirm={() => deleteTarget && removeReview.mutate(deleteTarget)}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
       />
+
+      <Dialog
+        open={replyTarget !== null}
+        onOpenChange={(open) => !open && setReplyTarget(null)}
+      >
+        <DialogContent className="max-h-[86vh] max-w-lg overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>评价回复</DialogTitle>
+            <DialogDescription>
+              评价 #{replyTarget?.id ?? "—"} 的卖家回复；同一评价可多条回复。
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3">
+            {repliesQuery.isLoading ? (
+              <p className="text-muted-foreground text-xs">加载中…</p>
+            ) : repliesQuery.isError ? (
+              <p className="text-destructive text-xs">
+                加载失败：{toApiError(repliesQuery.error).message}
+              </p>
+            ) : (repliesQuery.data?.length ?? 0) === 0 ? (
+              <p className="text-muted-foreground text-xs">
+                这条评价还没有回复。
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {(repliesQuery.data ?? []).map((reply) => (
+                  <li
+                    key={reply.id}
+                    className="rounded-lg border border-[var(--color-border-secondary)] px-3 py-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-[12px] whitespace-pre-wrap">
+                        {reply.content}
+                      </p>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive h-6 shrink-0 px-1 text-[11px]"
+                        disabled={removeReply.isPending}
+                        onClick={() => removeReply.mutate(reply)}
+                      >
+                        删除
+                      </Button>
+                    </div>
+                    <p className="text-muted-foreground mt-1 text-[10px]">
+                      卖家 {reply.sellerId ?? "—"} ·{" "}
+                      {formatDateTime(reply.createdAt)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="space-y-1">
+              <Label className="text-xs">回复内容</Label>
+              <Textarea
+                rows={3}
+                value={replyContent}
+                placeholder="以卖家身份回复这条评价"
+                onChange={(event) => setReplyContent(event.target.value)}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">卖家 ID（可选）</Label>
+              <Input
+                value={replySellerId}
+                placeholder="如 920000000000000301"
+                onChange={(event) => setReplySellerId(event.target.value)}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReplyTarget(null)}>
+              关闭
+            </Button>
+            <Button
+              disabled={addReply.isPending || !replyContent.trim()}
+              onClick={() => addReply.mutate()}
+            >
+              发表回复
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
