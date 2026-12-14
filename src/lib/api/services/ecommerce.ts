@@ -33,6 +33,31 @@ import type {
   Seller,
   Tracking,
 } from "../contracts/ecommerce";
+import type {
+  AbTest,
+  AbTestAssignment,
+  Bundle,
+  BundleItem,
+  BrowsingHistory,
+  ChannelConfig,
+  DropshipConfig,
+  DropshipOrder,
+  Favorite,
+  OcOrderEvent,
+  OcOrderLogistics,
+  OcOrderPaymentRecord,
+  OcOrderSplit,
+  OcOrderStateHistory,
+  ProductDisplay,
+  RecommendationLog,
+  Reconciliation,
+  ReviewReply,
+  RoutingRule,
+  SellerShop,
+  ThreePlConfig,
+  ThreePlOrder,
+  TieredPricing,
+} from "../contracts/ecommerce";
 
 /**
  * Every e-commerce service is reached through the gateway's Nacos discovery
@@ -388,4 +413,405 @@ export const searchApi = {
   reindexAll: () => post<number>(`${SEARCH_BASE}/index/reindex`),
   deleteIndexedProduct: (productId: number) =>
     del<boolean>(`${SEARCH_BASE}/index/products/${productId}`),
+};
+
+/* ------------------------------------------------------------------ */
+/* 2026-12 补齐：此前已建表但无接口的资源                               */
+/* ------------------------------------------------------------------ */
+
+const PAYMENT_CHANNEL_BASE = "/scm-payment/api/v1/payment-channels";
+const PAYMENT_RECON_BASE = "/scm-payment/api/v1/payment-reconciliations";
+
+export const mallCatalogApi = {
+  shops: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      sellerId?: number;
+      status?: number;
+      keyword?: string;
+    }) => get<MpPage<SellerShop>>(`${MALL_BASE}/shops/page`, params),
+    listBySeller: (sellerId: number) =>
+      get<SellerShop[]>(`${MALL_BASE}/shops/seller/${sellerId}`),
+    detail: (id: number) => get<SellerShop>(`${MALL_BASE}/shops/detail/${id}`),
+    create: (payload: Partial<SellerShop>) =>
+      post<SellerShop>(`${MALL_BASE}/shops`, payload),
+    update: (id: number, payload: Partial<SellerShop>) =>
+      put<SellerShop>(`${MALL_BASE}/shops/${id}`, payload),
+    remove: (id: number) => del<boolean>(`${MALL_BASE}/shops/${id}`),
+  },
+
+  display: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      sellerId?: number;
+      status?: number;
+      keyword?: string;
+    }) =>
+      get<MpPage<ProductDisplay>>(`${MALL_BASE}/product-display/page`, params),
+    byProduct: (productId: number) =>
+      get<ProductDisplay>(`${MALL_BASE}/product-display/product/${productId}`),
+    upsert: (payload: Partial<ProductDisplay>) =>
+      post<ProductDisplay>(`${MALL_BASE}/product-display`, payload),
+    remove: (id: number) => del<boolean>(`${MALL_BASE}/product-display/${id}`),
+    refreshStats: (
+      productId: number,
+      params: { rating?: number; reviewDelta?: number; salesDelta?: number }
+    ) => {
+      const query = new URLSearchParams();
+      if (params.rating !== undefined) query.set("rating", String(params.rating));
+      if (params.reviewDelta !== undefined)
+        query.set("reviewDelta", String(params.reviewDelta));
+      if (params.salesDelta !== undefined)
+        query.set("salesDelta", String(params.salesDelta));
+      const suffix = query.toString() ? `?${query.toString()}` : "";
+      return post<boolean>(
+        `${MALL_BASE}/product-display/stats/${productId}${suffix}`
+      );
+    },
+  },
+
+  reviewReplies: {
+    list: (reviewId: number) =>
+      get<ReviewReply[]>(`${MALL_BASE}/reviews/${reviewId}/replies`),
+    create: (reviewId: number, payload: { sellerId?: number; content: string }) =>
+      post<ReviewReply>(`${MALL_BASE}/reviews/${reviewId}/replies`, payload),
+    remove: (reviewId: number, replyId: number) =>
+      del<boolean>(`${MALL_BASE}/reviews/${reviewId}/replies/${replyId}`),
+  },
+
+  favorites: {
+    page: (params: { userId?: string; page?: number; size?: number }) =>
+      get<MpPage<Favorite>>(`${MALL_BASE}/favorites/page`, params),
+    toggle: (productId: number) =>
+      post<{ productId: number; favorited: boolean }>(
+        `${MALL_BASE}/favorites/toggle/${productId}`
+      ),
+    remove: (productId: number) =>
+      del<boolean>(`${MALL_BASE}/favorites/${productId}`),
+  },
+
+  history: {
+    page: (params: { userId?: string; page?: number; size?: number }) =>
+      get<MpPage<BrowsingHistory>>(`${MALL_BASE}/history/page`, params),
+    record: (payload: { productId: number; categoryId?: number }) =>
+      post<BrowsingHistory>(`${MALL_BASE}/history`, payload),
+    clear: () => del<boolean>(`${MALL_BASE}/history`),
+  },
+  /**
+   * 后台跨用户核对：收藏与足迹的前台接口只返回当前登录用户自己的数据，
+   * 管理端要走 /api/v1/mall/member-activity/** 才能按 userId 查询。
+   */
+  memberActivity: {
+    favoritesPage: (params: {
+      userId?: string;
+      page?: number;
+      size?: number;
+    }) =>
+      get<MpPage<Favorite>>(
+        `${MALL_BASE}/member-activity/favorites/page`,
+        params
+      ),
+    historyPage: (params: {
+      userId?: string;
+      page?: number;
+      size?: number;
+    }) =>
+      get<MpPage<BrowsingHistory>>(
+        `${MALL_BASE}/member-activity/history/page`,
+        params
+      ),
+  },
+};
+
+export const promotionAdvancedApi = {
+  bundles: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      status?: number;
+      keyword?: string;
+    }) => get<MpPage<Bundle>>(`${PROMOTION_BASE}/bundles/page`, params),
+    items: (id: number) =>
+      get<BundleItem[]>(`${PROMOTION_BASE}/bundles/${id}/items`),
+    create: (payload: { bundle: Partial<Bundle>; items: Partial<BundleItem>[] }) =>
+      post<Bundle>(`${PROMOTION_BASE}/bundles`, payload),
+    update: (id: number, payload: Partial<Bundle>) =>
+      put<Bundle>(`${PROMOTION_BASE}/bundles/${id}`, payload),
+    replaceItems: (id: number, items: Partial<BundleItem>[]) =>
+      put<BundleItem[]>(`${PROMOTION_BASE}/bundles/${id}/items`, items),
+    remove: (id: number) => del<boolean>(`${PROMOTION_BASE}/bundles/${id}`),
+  },
+
+  tieredPricing: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      activityId?: number;
+      productId?: number;
+    }) =>
+      get<MpPage<TieredPricing>>(`${PROMOTION_BASE}/tiered-pricing/page`, params),
+    byProduct: (productId: number) =>
+      get<TieredPricing[]>(`${PROMOTION_BASE}/tiered-pricing/product/${productId}`),
+    quote: (params: { productId: number; quantity: number; fallbackPrice?: number }) =>
+      get<Record<string, unknown>>(`${PROMOTION_BASE}/tiered-pricing/quote`, params),
+    create: (payload: Partial<TieredPricing>) =>
+      post<TieredPricing>(`${PROMOTION_BASE}/tiered-pricing`, payload),
+    update: (id: number, payload: Partial<TieredPricing>) =>
+      put<TieredPricing>(`${PROMOTION_BASE}/tiered-pricing/${id}`, payload),
+    remove: (id: number) =>
+      del<boolean>(`${PROMOTION_BASE}/tiered-pricing/${id}`),
+  },
+
+  abTests: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      status?: number;
+      keyword?: string;
+    }) => get<MpPage<AbTest>>(`${PROMOTION_BASE}/ab-tests/page`, params),
+    create: (payload: Partial<AbTest>) =>
+      post<AbTest>(`${PROMOTION_BASE}/ab-tests`, payload),
+    update: (id: number, payload: Partial<AbTest>) =>
+      put<AbTest>(`${PROMOTION_BASE}/ab-tests/${id}`, payload),
+    updateStatus: (id: number, status: number) =>
+      put<AbTest>(`${PROMOTION_BASE}/ab-tests/${id}/status`, null, { status }),
+    assign: (id: number) =>
+      post<AbTestAssignment>(`${PROMOTION_BASE}/ab-tests/${id}/assign`),
+    assignment: (id: number, userId: string) =>
+      get<AbTestAssignment>(
+        `${PROMOTION_BASE}/ab-tests/${id}/assignments/${encodeURIComponent(userId)}`
+      ),
+  },
+
+  recommendations: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      userId?: string;
+      productId?: number;
+      clicked?: boolean;
+    }) =>
+      get<MpPage<RecommendationLog>>(`${PROMOTION_BASE}/recommendations/page`, params),
+    log: (payload: {
+      productId: number;
+      recommendationType?: string;
+      score?: number;
+      position?: number;
+    }) => post<RecommendationLog>(`${PROMOTION_BASE}/recommendations`, payload),
+    markClicked: (logId: number) =>
+      post<boolean>(`${PROMOTION_BASE}/recommendations/${logId}/click`),
+    top: (limit = 10) =>
+      get<number[]>(`${PROMOTION_BASE}/recommendations/top`, { limit }),
+  },
+};
+
+export const paymentConfigApi = {
+  channels: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      channelName?: string;
+      status?: number;
+    }) => get<MpPage<ChannelConfig>>(`${PAYMENT_CHANNEL_BASE}/page`, params),
+    detail: (id: number) =>
+      get<ChannelConfig>(`${PAYMENT_CHANNEL_BASE}/detail/${id}`),
+    create: (payload: Partial<ChannelConfig> & { appSecret?: string }) =>
+      post<ChannelConfig>(`${PAYMENT_CHANNEL_BASE}`, payload),
+    update: (id: number, payload: Partial<ChannelConfig> & { appSecret?: string }) =>
+      put<ChannelConfig>(`${PAYMENT_CHANNEL_BASE}/${id}`, payload),
+    remove: (id: number) => del<boolean>(`${PAYMENT_CHANNEL_BASE}/${id}`),
+  },
+
+  reconciliations: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      channel?: string;
+      from?: string;
+      to?: string;
+    }) => get<MpPage<Reconciliation>>(`${PAYMENT_RECON_BASE}/page`, params),
+    byDate: (reconDate: string) =>
+      get<Reconciliation[]>(`${PAYMENT_RECON_BASE}/date/${reconDate}`),
+    save: (payload: Partial<Reconciliation>) =>
+      post<Reconciliation>(PAYMENT_RECON_BASE, payload),
+    remove: (id: number) => del<boolean>(`${PAYMENT_RECON_BASE}/${id}`),
+  },
+};
+
+export const orderSubResourceApi = {
+  payments: {
+    list: (orderNo: string) =>
+      get<OcOrderPaymentRecord[]>(
+        `${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/payments`
+      ),
+    record: (orderNo: string, payload: Partial<OcOrderPaymentRecord>) =>
+      post<OcOrderPaymentRecord>(
+        `${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/payments`,
+        payload
+      ),
+  },
+
+  logistics: {
+    list: (orderNo: string) =>
+      get<OcOrderLogistics[]>(
+        `${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/logistics`
+      ),
+    record: (orderNo: string, payload: Partial<OcOrderLogistics>) =>
+      post<OcOrderLogistics>(
+        `${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/logistics`,
+        payload
+      ),
+  },
+
+  history: {
+    list: (orderNo: string) =>
+      get<OcOrderStateHistory[]>(
+        `${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/history`
+      ),
+    append: (
+      orderNo: string,
+      payload: {
+        fromState?: string;
+        toState: string;
+        operator?: string;
+        reason?: string;
+      }
+    ) =>
+      post<OcOrderStateHistory>(
+        `${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/history`,
+        payload
+      ),
+  },
+
+  events: {
+    list: (orderNo: string) =>
+      get<OcOrderEvent[]>(
+        `${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/events`
+      ),
+    page: (params: {
+      page?: number;
+      size?: number;
+      orderNo?: string;
+      eventType?: string;
+    }) => get<MpPage<OcOrderEvent>>(`${ORDER_CENTER_BASE}/events/page`, params),
+    append: (
+      orderNo: string,
+      payload: { eventId?: string; eventType: string; data?: Record<string, unknown> }
+    ) =>
+      post<OcOrderEvent>(
+        `${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/events`,
+        payload
+      ),
+  },
+
+  splits: {
+    list: (orderNo: string) =>
+      get<OcOrderSplit[]>(
+        `${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/splits`
+      ),
+    page: (params: {
+      page?: number;
+      size?: number;
+      parentOrderNo?: string;
+      splitType?: string;
+    }) => get<MpPage<OcOrderSplit>>(`${ORDER_CENTER_BASE}/splits/page`, params),
+    create: (
+      orderNo: string,
+      payload: { childOrderNo: string; splitType?: string; splitReason?: string }
+    ) =>
+      post<OcOrderSplit>(
+        `${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/splits`,
+        payload
+      ),
+  },
+};
+
+export const fulfillmentConfigApi = {
+  threePl: {
+    pageConfigs: (params: {
+      page?: number;
+      size?: number;
+      providerName?: string;
+      status?: number;
+    }) => get<MpPage<ThreePlConfig>>(`${FULFILLMENT_BASE}/3pl/configs/page`, params),
+    createConfig: (payload: Partial<ThreePlConfig> & { apiSecret?: string }) =>
+      post<ThreePlConfig>(`${FULFILLMENT_BASE}/3pl/configs`, payload),
+    updateConfig: (
+      id: number,
+      payload: Partial<ThreePlConfig> & { apiSecret?: string }
+    ) => put<ThreePlConfig>(`${FULFILLMENT_BASE}/3pl/configs/${id}`, payload),
+    removeConfig: (id: number) =>
+      del<boolean>(`${FULFILLMENT_BASE}/3pl/configs/${id}`),
+    pageOrders: (params: {
+      page?: number;
+      size?: number;
+      fulfillmentNo?: string;
+      status?: number;
+    }) => get<MpPage<ThreePlOrder>>(`${FULFILLMENT_BASE}/3pl/orders/page`, params),
+    createOrder: (payload: Partial<ThreePlOrder>) =>
+      post<ThreePlOrder>(`${FULFILLMENT_BASE}/3pl/orders`, payload),
+    updateOrder: (id: number, payload: Partial<ThreePlOrder>) =>
+      put<ThreePlOrder>(`${FULFILLMENT_BASE}/3pl/orders/${id}`, payload),
+    removeOrder: (id: number) =>
+      del<boolean>(`${FULFILLMENT_BASE}/3pl/orders/${id}`),
+  },
+
+  dropship: {
+    pageConfigs: (params: {
+      page?: number;
+      size?: number;
+      supplierId?: number;
+      productId?: number;
+      status?: number;
+    }) =>
+      get<MpPage<DropshipConfig>>(
+        `${FULFILLMENT_BASE}/dropship/configs/page`,
+        params
+      ),
+    createConfig: (payload: Partial<DropshipConfig>) =>
+      post<DropshipConfig>(`${FULFILLMENT_BASE}/dropship/configs`, payload),
+    updateConfig: (id: number, payload: Partial<DropshipConfig>) =>
+      put<DropshipConfig>(`${FULFILLMENT_BASE}/dropship/configs/${id}`, payload),
+    removeConfig: (id: number) =>
+      del<boolean>(`${FULFILLMENT_BASE}/dropship/configs/${id}`),
+    pageOrders: (params: {
+      page?: number;
+      size?: number;
+      fulfillmentNo?: string;
+      status?: number;
+    }) =>
+      get<MpPage<DropshipOrder>>(
+        `${FULFILLMENT_BASE}/dropship/orders/page`,
+        params
+      ),
+    createOrder: (payload: Partial<DropshipOrder>) =>
+      post<DropshipOrder>(`${FULFILLMENT_BASE}/dropship/orders`, payload),
+    updateOrder: (id: number, payload: Partial<DropshipOrder>) =>
+      put<DropshipOrder>(`${FULFILLMENT_BASE}/dropship/orders/${id}`, payload),
+    removeOrder: (id: number) =>
+      del<boolean>(`${FULFILLMENT_BASE}/dropship/orders/${id}`),
+  },
+
+  routingRules: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      ruleType?: string;
+      status?: number;
+    }) => get<MpPage<RoutingRule>>(`${FULFILLMENT_BASE}/routing-rules/page`, params),
+    active: () => get<RoutingRule[]>(`${FULFILLMENT_BASE}/routing-rules/active`),
+    create: (payload: Partial<RoutingRule>) =>
+      post<RoutingRule>(`${FULFILLMENT_BASE}/routing-rules`, payload),
+    update: (id: number, payload: Partial<RoutingRule>) =>
+      put<RoutingRule>(`${FULFILLMENT_BASE}/routing-rules/${id}`, payload),
+    remove: (id: number) =>
+      del<boolean>(`${FULFILLMENT_BASE}/routing-rules/${id}`),
+    resolve: (context: Record<string, unknown> = {}) =>
+      post<Record<string, unknown>>(
+        `${FULFILLMENT_BASE}/routing-rules/resolve`,
+        context
+      ),
+  },
 };
