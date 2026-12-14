@@ -21,6 +21,7 @@ import type {
   BrowserTaskSummary,
   CreateBrowserTaskRequest,
   CreateKnowledgeDocumentRequest,
+  CreateKnowledgeImportRequest,
   KnowledgeDocumentQuery,
   KnowledgeSearchQuery,
   OpsActionRequest,
@@ -46,6 +47,10 @@ export const platformAgentKeys = {
   assistanceDashboard: [...["platform-agent"], "assistance", "dashboard"] as const,
   knowledgeDocuments: (query: KnowledgeDocumentQuery) =>
     [...["platform-agent"], "knowledge", "documents", query] as const,
+  knowledgeDocument: (documentId: string, version: string) =>
+    [...["platform-agent"], "knowledge", "document", documentId, version] as const,
+  knowledgeImport: (jobId: string) =>
+    [...["platform-agent"], "knowledge", "import", jobId] as const,
   ops: [...["platform-agent"], "ops"] as const,
   opsStatus: (profile: OpsProfile) =>
     [...["platform-agent"], "ops", "status", profile] as const,
@@ -360,6 +365,88 @@ export function useCreateKnowledgeDocument() {
       platformAgentApiService.createKnowledgeDocument(request),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: platformAgentKeys.knowledge });
+    },
+  });
+}
+
+/** 只算分片、不写库；用于入库前确认切分结果。 */
+export function usePreviewKnowledgeDocument() {
+  return useMutation({
+    mutationFn: (request: { text: string; limit?: number }) =>
+      platformAgentApiService.previewKnowledgeDocument(
+        request.text,
+        request.limit,
+      ),
+  });
+}
+
+/** 批量上传 → 解析 → 暂存，返回逐文件预览；不写库。 */
+export function useUploadKnowledgeDocuments() {
+  return useMutation({
+    mutationFn: (files: File[]) => platformAgentApiService.uploadKnowledgeDocuments(files),
+  });
+}
+
+/** 确认导入：提交后立刻拿到 jobId，进度靠 useKnowledgeImportStatus 轮询。 */
+export function useCreateKnowledgeImport() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (request: CreateKnowledgeImportRequest) =>
+      platformAgentApiService.createKnowledgeImport(request),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: platformAgentKeys.knowledge });
+    },
+  });
+}
+
+export function useKnowledgeImportStatus(jobId: string | null) {
+  return useQuery({
+    queryKey: platformAgentKeys.knowledgeImport(jobId ?? "pending"),
+    queryFn: () => platformAgentApiService.getKnowledgeImport(jobId as string),
+    enabled: Boolean(jobId),
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      return status === "queued" || status === "running" ? 800 : false;
+    },
+  });
+}
+
+export function useKnowledgeDocument(
+  target: { documentId: string; version: string } | null,
+  options: { enabled?: boolean } = {},
+) {
+  return useQuery({
+    queryKey: platformAgentKeys.knowledgeDocument(
+      target?.documentId ?? "",
+      target?.version ?? "",
+    ),
+    queryFn: () =>
+      platformAgentApiService.getKnowledgeDocument(
+        target?.documentId ?? "",
+        target?.version ?? "",
+      ),
+    enabled: (options.enabled ?? true) && target !== null,
+  });
+}
+
+export function useDeleteKnowledgeDocument() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (target: { documentId: string; version: string }) =>
+      platformAgentApiService.deleteKnowledgeDocument(
+        target.documentId,
+        target.version,
+      ),
+    onSuccess: (_data, target) => {
+      queryClient.removeQueries({
+        queryKey: platformAgentKeys.knowledgeDocument(
+          target.documentId,
+          target.version,
+        ),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: platformAgentKeys.knowledge,
+      });
     },
   });
 }

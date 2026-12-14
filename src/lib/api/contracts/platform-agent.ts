@@ -283,6 +283,20 @@ export interface KnowledgeDocument {
   created_at: string;
 }
 
+export interface KnowledgeDocumentChunk {
+  chunk_id: number;
+  char_count: number;
+  text: string;
+}
+
+/** One document version plus its stored chunks, for the read-only preview. */
+export interface KnowledgeDocumentDetail extends KnowledgeDocument {
+  tenant_id?: string;
+  char_count: number;
+  text: string;
+  chunks: KnowledgeDocumentChunk[];
+}
+
 export interface CreateKnowledgeDocumentRequest {
   documentId: string;
   text: string;
@@ -504,6 +518,84 @@ export interface AssistanceDashboardData {
   };
 }
 
+export interface KnowledgeChunkPreview {
+  chunk_id: number;
+  characters: number;
+  text: string;
+}
+
+/** 粘贴文本的分片预览：不写库、不向量化，只回答会切成几段。 */
+export interface KnowledgePreviewResult {
+  chunk_count: number;
+  characters: number;
+  chunks: KnowledgeChunkPreview[];
+}
+
+/** 上传后单个文件的解析结果；解析失败时只有 error_code / message。 */
+export interface KnowledgeUploadItem {
+  staged_id?: string;
+  filename: string;
+  format?: string;
+  characters?: number;
+  truncated?: boolean;
+  suggested_document_id?: string;
+  chunk_count?: number;
+  chunks?: KnowledgeChunkPreview[];
+  expires_in?: number;
+  error_code?: string;
+  message?: string;
+}
+
+/** 批量上传：单个文件失败不影响其余文件，accepted/rejected 给出汇总。 */
+export interface KnowledgeUploadBatchResult {
+  items: KnowledgeUploadItem[];
+  accepted: number;
+  rejected: number;
+}
+
+/** 批量导入里的单个来源；documentId 省略时由运行时按文件名派生。 */
+export interface KnowledgeImportDocumentRef {
+  stagedId: string;
+  documentId?: string;
+}
+
+export interface CreateKnowledgeImportRequest {
+  stagedId?: string;
+  text?: string;
+  documentId?: string;
+  documents?: KnowledgeImportDocumentRef[];
+  version?: string;
+  department?: string;
+  permission?: string;
+}
+
+export interface KnowledgeImportItem {
+  filename: string;
+  document_id: string;
+  version: string;
+  department: string;
+  permission: string;
+  status: "pending" | "succeeded" | "failed";
+  chunk_count: number;
+  characters: number;
+  error_code?: string | null;
+  error?: string | null;
+}
+
+export type KnowledgeImportStatus = "queued" | "running" | "succeeded" | "partial" | "failed";
+
+export interface KnowledgeImportJob {
+  job_id: string;
+  status: KnowledgeImportStatus;
+  total: number;
+  completed: number;
+  failed: number;
+  durable: boolean;
+  created_at: number;
+  updated_at: number;
+  items: KnowledgeImportItem[];
+}
+
 export const PLATFORM_AGENT_PERMISSIONS = {
   capabilities: "agent:capabilities:view",
   chat: "agent:chat:run",
@@ -529,6 +621,7 @@ export const PLATFORM_AGENT_PERMISSIONS = {
   knowledgeView: "agent:knowledge:view",
   knowledgeManage: "agent:knowledge:manage",
   knowledgeSearch: "agent:knowledge:search",
+  knowledgeDelete: "agent:knowledge:delete",
   browserList: "agent:browser:tasks:list",
   browserCreate: "agent:browser:tasks:create",
   browserApprove: "agent:browser:approve",
