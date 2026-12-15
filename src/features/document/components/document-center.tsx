@@ -36,7 +36,7 @@ export function DocumentCenter() {
             type="button"
             onClick={() => setTab(item.key)}
             className={cn(
-              "rounded-md px-3 py-1.5 text-[12px] transition-colors",
+              "rounded-md px-3 py-1.5 text-xs transition-colors",
               tab === item.key
                 ? "bg-[var(--color-primary-soft)] font-medium text-[var(--color-primary-text)]"
                 : "text-muted-foreground hover:bg-sunken",

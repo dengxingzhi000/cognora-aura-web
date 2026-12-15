@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 
 import type {
   DocDocumentDTO,
@@ -18,7 +18,7 @@ import type {
 import { toApiError } from "@/lib/api/envelope";
 import { documentApiService } from "@/lib/api/services/document";
 
-const fail = (error: unknown) => message.error(toApiError(error).message);
+const fail = (error: unknown) => toast.error(toApiError(error).message);
 
 export function useTemplatePage(query: TemplateQuery) {
   return useQuery({
@@ -80,7 +80,7 @@ export function useCreateTemplate() {
     mutationFn: (template: Partial<DocTemplateDTO>) =>
       documentApiService.createTemplate(template),
     onSuccess: () => {
-      message.success("模板已创建");
+      toast.success("模板已创建");
       qc.invalidateQueries({ queryKey: ["document", "templates"] });
     },
     onError: fail,
@@ -98,7 +98,7 @@ export function useCreateTemplateVersion() {
       version: Partial<DocTemplateVersionDTO>;
     }) => documentApiService.createTemplateVersion(templateId, version),
     onSuccess: (_, { templateId }) => {
-      message.success("模板版本已创建");
+      toast.success("模板版本已创建");
       qc.invalidateQueries({
         queryKey: ["document", "template-versions", templateId],
       });
@@ -118,7 +118,7 @@ export function usePublishTemplateVersion() {
       versionId: string;
     }) => documentApiService.publishTemplateVersion(templateId, versionId),
     onSuccess: (_, { templateId }) => {
-      message.success("模板版本已发布");
+      toast.success("模板版本已发布");
       qc.invalidateQueries({
         queryKey: ["document", "template-versions", templateId],
       });
@@ -139,7 +139,7 @@ export function useSaveTemplateSchema() {
       schema: Partial<DocTemplateSchemaDTO>;
     }) => documentApiService.saveTemplateSchema(templateId, schema),
     onSuccess: (_, { templateId }) => {
-      message.success("变量 Schema 已保存");
+      toast.success("变量 Schema 已保存");
       qc.invalidateQueries({
         queryKey: ["document", "template-schemas", templateId],
       });
@@ -153,7 +153,7 @@ export function useRenderTemplate() {
   return useMutation({
     mutationFn: (request: RenderRequest) => documentApiService.render(request),
     onSuccess: () => {
-      message.success("模板渲染成功");
+      toast.success("模板渲染成功");
       qc.invalidateQueries({ queryKey: ["document", "documents"] });
     },
     onError: fail,
@@ -166,7 +166,7 @@ export function useCreateDocument() {
     mutationFn: (document: Partial<DocDocumentDTO>) =>
       documentApiService.createDocument(document),
     onSuccess: () => {
-      message.success("文档已创建");
+      toast.success("文档已创建");
       qc.invalidateQueries({ queryKey: ["document", "documents"] });
     },
     onError: fail,
@@ -184,7 +184,7 @@ export function useChangeDocumentStatus() {
       request: DocumentStatusChangeRequest;
     }) => documentApiService.changeDocumentStatus(documentId, request),
     onSuccess: (_, { documentId }) => {
-      message.success("文档状态已更新");
+      toast.success("文档状态已更新");
       qc.invalidateQueries({ queryKey: ["document", "documents"] });
       qc.invalidateQueries({
         queryKey: ["document", "document-audits", documentId],
@@ -211,7 +211,7 @@ export function useDeleteDocumentFile() {
   return useMutation({
     mutationFn: (id: string) => documentApiService.deleteDocumentFile(id),
     onSuccess: () => {
-      message.success("文档文件已删除");
+      toast.success("文档文件已删除");
       qc.invalidateQueries({ queryKey: ["document", "files"] });
     },
     onError: fail,

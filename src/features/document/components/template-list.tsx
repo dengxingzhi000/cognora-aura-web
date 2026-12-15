@@ -183,7 +183,7 @@ export function TemplateList() {
             重置
           </Button>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">共 {total} 个模板</span>
+            <span className="text-muted-foreground text-xs">共 {total} 个模板</span>
             <Button size="sm" onClick={() => setCreateOpen(true)}>
               新建模板
             </Button>
@@ -214,16 +214,16 @@ export function TemplateList() {
                 return (
                   <TableRow key={row.id}>
                     <TableCell>
-                      <div className="text-[12px] font-medium">
+                      <div className="text-xs font-medium">
                         {row.templateName ?? "-"}
                       </div>
-                      <div className="text-muted-foreground font-mono text-[10px]">
+                      <div className="text-muted-foreground font-mono text-xs">
                         {row.templateCode ?? "-"}
                       </div>
                     </TableCell>
                     <TableCell>
                       <div>{row.templateType ?? "-"}</div>
-                      <div className="text-muted-foreground text-[10px]">
+                      <div className="text-muted-foreground text-xs">
                         {row.category ?? "未分类"}
                       </div>
                     </TableCell>
@@ -279,7 +279,7 @@ export function TemplateList() {
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label className="mb-1.5 text-[12px]">模板编码</Label>
+              <Label className="mb-1.5 text-xs">模板编码</Label>
               <Input
                 value={createForm.templateCode}
                 placeholder="例如 TPL-CONTRACT-001"
@@ -289,7 +289,7 @@ export function TemplateList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">模板名称</Label>
+              <Label className="mb-1.5 text-xs">模板名称</Label>
               <Input
                 value={createForm.templateName}
                 onChange={(event) =>
@@ -298,7 +298,7 @@ export function TemplateList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">模板类型</Label>
+              <Label className="mb-1.5 text-xs">模板类型</Label>
               <Select
                 value={createForm.templateType}
                 onValueChange={(value) =>
@@ -318,7 +318,7 @@ export function TemplateList() {
               </Select>
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">文件格式</Label>
+              <Label className="mb-1.5 text-xs">文件格式</Label>
               <Select
                 value={createForm.fileFormat}
                 onValueChange={(value) =>
@@ -338,7 +338,7 @@ export function TemplateList() {
               </Select>
             </div>
             <div className="sm:col-span-2">
-              <Label className="mb-1.5 text-[12px]">分类</Label>
+              <Label className="mb-1.5 text-xs">分类</Label>
               <Input
                 value={createForm.category}
                 placeholder="例如 采购合同"
@@ -348,7 +348,7 @@ export function TemplateList() {
               />
             </div>
             <div className="sm:col-span-2">
-              <Label className="mb-1.5 text-[12px]">描述</Label>
+              <Label className="mb-1.5 text-xs">描述</Label>
               <Textarea
                 rows={2}
                 value={createForm.description}

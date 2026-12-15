@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { Badge } from "@/components/ui/badge";
@@ -129,9 +129,9 @@ export function TemplateManageDialog({
       });
       setVersionForm((prev) => ({ ...prev, fileId: catalog.id }));
       qc.invalidateQueries({ queryKey: ["document", "files"] });
-      message.success(`已上传模板源文件 ${file.name}`);
+      toast.success(`已上传模板源文件 ${file.name}`);
     } catch (error) {
-      message.error(toApiError(error).message);
+      toast.error(toApiError(error).message);
     } finally {
       setUploading(false);
     }
@@ -140,7 +140,7 @@ export function TemplateManageDialog({
   const submitVersion = async () => {
     if (!template) return;
     if (!versionForm.fileId) {
-      message.warning("请先选择或上传模板源文件");
+      toast.warning("请先选择或上传模板源文件");
       return;
     }
     try {
@@ -225,7 +225,7 @@ export function TemplateManageDialog({
               type="button"
               onClick={() => setTab(item.key)}
               className={cn(
-                "rounded-md px-3 py-1.5 text-[12px] transition-colors",
+                "rounded-md px-3 py-1.5 text-xs transition-colors",
                 tab === item.key
                   ? "bg-[var(--color-primary-soft)] font-medium text-[var(--color-primary-text)]"
                   : "text-muted-foreground hover:bg-sunken",
@@ -239,10 +239,10 @@ export function TemplateManageDialog({
         {tab === "versions" && (
           <div className="space-y-3">
             <div className="space-y-2 rounded-md border border-[var(--color-border-secondary)] p-3">
-              <div className="text-[12px] font-medium">新建版本</div>
+              <div className="text-xs font-medium">新建版本</div>
               <div className="grid gap-2 sm:grid-cols-2">
                 <div>
-                  <Label className="mb-1 text-[11px]">模板源文件</Label>
+                  <Label className="mb-1 text-xs">模板源文件</Label>
                   <Select
                     value={versionForm.fileId}
                     onValueChange={(value) =>
@@ -268,7 +268,7 @@ export function TemplateManageDialog({
                   </Select>
                 </div>
                 <div>
-                  <Label className="mb-1 text-[11px]">变量 Schema</Label>
+                  <Label className="mb-1 text-xs">变量 Schema</Label>
                   <Select
                     value={versionForm.schemaId || "__none__"}
                     onValueChange={(value) =>
@@ -321,18 +321,18 @@ export function TemplateManageDialog({
                 >
                   创建版本
                 </Button>
-                <span className="text-muted-foreground text-[11px]">
+                <span className="text-muted-foreground text-xs">
                   新版本自动递增版本号，状态为草稿。
                 </span>
               </div>
             </div>
 
             {versionsQuery.isLoading ? (
-              <div className="text-muted-foreground py-6 text-center text-[12px]">
+              <div className="text-muted-foreground py-6 text-center text-xs">
                 版本加载中…
               </div>
             ) : versions.length === 0 ? (
-              <div className="text-muted-foreground py-6 text-center text-[12px]">
+              <div className="text-muted-foreground py-6 text-center text-xs">
                 暂无版本，请先上传模板源文件并创建版本。
               </div>
             ) : (
@@ -394,7 +394,7 @@ export function TemplateManageDialog({
         {tab === "schemas" && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-muted-foreground text-[11px]">
+              <span className="text-muted-foreground text-xs">
                 变量 Schema 驱动渲染时的字段校验与表单生成。
               </span>
               <Button size="sm" onClick={() => openSchemaEditor()}>
@@ -402,11 +402,11 @@ export function TemplateManageDialog({
               </Button>
             </div>
             {schemasQuery.isLoading ? (
-              <div className="text-muted-foreground py-6 text-center text-[12px]">
+              <div className="text-muted-foreground py-6 text-center text-xs">
                 Schema 加载中…
               </div>
             ) : schemas.length === 0 ? (
-              <div className="text-muted-foreground py-6 text-center text-[12px]">
+              <div className="text-muted-foreground py-6 text-center text-xs">
                 暂无变量 Schema
               </div>
             ) : (
@@ -424,14 +424,14 @@ export function TemplateManageDialog({
                   {schemas.map((schema) => (
                     <TableRow key={schema.id ?? schema.schemaCode ?? ""}>
                       <TableCell>
-                        <div className="text-[12px] font-medium">
+                        <div className="text-xs font-medium">
                           {schema.name || "-"}
                         </div>
-                        <div className="text-muted-foreground font-mono text-[10px]">
+                        <div className="text-muted-foreground font-mono text-xs">
                           {schema.schemaCode ?? "-"}
                         </div>
                       </TableCell>
-                      <TableCell className="max-w-[220px] truncate text-[11px]">
+                      <TableCell className="max-w-[220px] truncate text-xs">
                         {schema.description ?? "-"}
                       </TableCell>
                       <TableCell className="text-center tabular-nums">
@@ -481,7 +481,7 @@ export function TemplateManageDialog({
             <div className="space-y-3">
               <div className="grid gap-2 sm:grid-cols-2">
                 <div>
-                  <Label className="mb-1 text-[11px]">Schema 编码</Label>
+                  <Label className="mb-1 text-xs">Schema 编码</Label>
                   <Input
                     value={editingSchema?.schemaCode ?? ""}
                     placeholder="例如 SCHEMA-CONTRACT"
@@ -494,7 +494,7 @@ export function TemplateManageDialog({
                   />
                 </div>
                 <div>
-                  <Label className="mb-1 text-[11px]">名称</Label>
+                  <Label className="mb-1 text-xs">名称</Label>
                   <Input
                     value={editingSchema?.name ?? ""}
                     onChange={(event) =>
@@ -507,7 +507,7 @@ export function TemplateManageDialog({
                 </div>
               </div>
               <div>
-                <Label className="mb-1 text-[11px]">说明</Label>
+                <Label className="mb-1 text-xs">说明</Label>
                 <Input
                   value={editingSchema?.description ?? ""}
                   onChange={(event) =>
@@ -520,11 +520,11 @@ export function TemplateManageDialog({
               </div>
               <div>
                 <div className="mb-1 flex items-center justify-between">
-                  <Label className="text-[11px]">变量定义（JSON）</Label>
+                  <Label className="text-xs">变量定义（JSON）</Label>
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-6 px-2 text-[11px]"
+                    className="h-6 px-2 text-xs"
                     onClick={() =>
                       setEditingSchema({
                         ...editingSchema,
@@ -537,7 +537,7 @@ export function TemplateManageDialog({
                 </div>
                 <Textarea
                   rows={9}
-                  className="font-mono text-[11px]"
+                  className="font-mono text-xs"
                   value={editingSchema?.variables ?? ""}
                   onChange={(event) => {
                     setVariablesError(null);
@@ -548,7 +548,7 @@ export function TemplateManageDialog({
                   }}
                 />
                 {variablesError && (
-                  <div className="mt-1 text-[11px] text-[var(--color-error-text)]">
+                  <div className="mt-1 text-xs text-[var(--color-error-text)]">
                     {variablesError}
                   </div>
                 )}

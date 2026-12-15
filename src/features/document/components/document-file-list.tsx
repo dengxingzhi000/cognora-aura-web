@@ -132,7 +132,7 @@ export function DocumentFileList() {
             重置
           </Button>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">共 {total} 个文件</span>
+            <span className="text-muted-foreground text-xs">共 {total} 个文件</span>
           </TableToolbarEnd>
         </TableToolbar>
 
@@ -156,10 +156,10 @@ export function DocumentFileList() {
               {rows.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell>
-                    <div className="text-[12px] font-medium">
+                    <div className="text-xs font-medium">
                       {row.originalName ?? "-"}
                     </div>
-                    <div className="text-muted-foreground font-mono text-[10px]">
+                    <div className="text-muted-foreground font-mono text-xs">
                       {row.id}
                     </div>
                   </TableCell>
@@ -168,10 +168,10 @@ export function DocumentFileList() {
                       {SOURCE_TYPES[row.sourceType ?? ""] ?? row.sourceType ?? "-"}
                     </Badge>
                   </TableCell>
-                  <TableCell className="font-mono text-[10px]">
+                  <TableCell className="font-mono text-xs">
                     {row.refId ?? "-"}
                   </TableCell>
-                  <TableCell className="font-mono text-[10px]">
+                  <TableCell className="font-mono text-xs">
                     {row.fileRef ?? "-"}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
@@ -223,12 +223,12 @@ export function DocumentFileList() {
               href={urlDialog.url}
               target="_blank"
               rel="noreferrer"
-              className="break-all text-[12px] text-[var(--color-primary-text)] underline"
+              className="break-all text-xs text-[var(--color-primary-text)] underline"
             >
               {urlDialog.url}
             </a>
           ) : (
-            <div className="text-muted-foreground text-[12px]">
+            <div className="text-muted-foreground text-xs">
               未获取到访问地址，可能文件尚未同步到 scm-file。
             </div>
           )}

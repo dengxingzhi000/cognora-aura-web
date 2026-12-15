@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -108,10 +108,10 @@ function OcrResultPanel({
   if (mode === "recognize") {
     return (
       <div className="rounded-lg border border-[var(--color-border-secondary)] bg-card p-4">
-        <div className="text-muted-foreground mb-2 text-[10px] uppercase tracking-wide">
+        <div className="text-muted-foreground mb-2 text-xs uppercase tracking-wide">
           识别文本
         </div>
-        <pre className="bg-sunken max-h-[420px] overflow-auto rounded-md p-3 text-[12px] whitespace-pre-wrap break-all">
+        <pre className="bg-sunken max-h-[420px] overflow-auto rounded-md p-3 text-xs whitespace-pre-wrap break-all">
           {text ?? "暂无识别结果"}
         </pre>
       </div>
@@ -132,18 +132,18 @@ function OcrResultPanel({
 
   return (
     <div className="rounded-lg border border-[var(--color-border-secondary)] bg-card p-4">
-      <div className="text-muted-foreground mb-2 text-[10px] uppercase tracking-wide">
+      <div className="text-muted-foreground mb-2 text-xs uppercase tracking-wide">
         {mode === "invoice" ? "发票信息" : "合同信息"}
       </div>
       {entries.length === 0 ? (
-        <div className="text-muted-foreground text-[12px]">
+        <div className="text-muted-foreground text-xs">
           未提取到结构化字段
         </div>
       ) : (
-        <div className="grid gap-2 text-[12px] sm:grid-cols-2">
+        <div className="grid gap-2 text-xs sm:grid-cols-2">
           {entries.map(([key, value]) => (
             <div key={key}>
-              <div className="text-muted-foreground text-[10px] uppercase tracking-wide">
+              <div className="text-muted-foreground text-xs uppercase tracking-wide">
                 {key}
               </div>
               <div>{String(value)}</div>
@@ -153,10 +153,10 @@ function OcrResultPanel({
       )}
       {rawText && (
         <details className="mt-3">
-          <summary className="text-muted-foreground cursor-pointer text-[11px]">
+          <summary className="text-muted-foreground cursor-pointer text-xs">
             原始识别文本
           </summary>
-          <pre className="bg-sunken mt-1 max-h-64 overflow-auto rounded-md p-2 text-[11px] whitespace-pre-wrap break-all">
+          <pre className="bg-sunken mt-1 max-h-64 overflow-auto rounded-md p-2 text-xs whitespace-pre-wrap break-all">
             {rawText}
           </pre>
         </details>
@@ -350,7 +350,7 @@ export function FileCenter() {
       link.click();
       URL.revokeObjectURL(url);
     } catch (error) {
-      message.error(toApiError(error).message);
+      toast.error(toApiError(error).message);
     }
   };
 
@@ -393,13 +393,13 @@ export function FileCenter() {
             key={item.label}
             className="rounded-lg border border-[var(--color-border-secondary)] bg-card px-4 py-3"
           >
-            <div className="text-muted-foreground text-[10px] uppercase tracking-wide">
+            <div className="text-muted-foreground text-xs uppercase tracking-wide">
               {item.label}
             </div>
-            <div className="mt-1 text-[18px] font-semibold tabular-nums">
+            <div className="mt-1 text-lg font-semibold tabular-nums">
               {item.value}
             </div>
-            <div className="text-muted-foreground mt-0.5 text-[11px]">
+            <div className="text-muted-foreground mt-0.5 text-xs">
               {item.hint}
             </div>
           </div>
@@ -416,7 +416,7 @@ export function FileCenter() {
             type="button"
             onClick={() => setTab(item.key)}
             className={cn(
-              "rounded-md px-3 py-1.5 text-[12px] transition-colors",
+              "rounded-md px-3 py-1.5 text-xs transition-colors",
               tab === item.key
                 ? "bg-[var(--color-primary-soft)] font-medium text-[var(--color-primary-text)]"
                 : "text-muted-foreground hover:bg-sunken",
@@ -465,7 +465,7 @@ export function FileCenter() {
             </Button>
             {selectedIds.length > 0 && (
               <>
-                <span className="text-muted-foreground text-[11px]">
+                <span className="text-muted-foreground text-xs">
                   已选 {selectedIds.length} 项
                 </span>
                 <Button
@@ -479,7 +479,7 @@ export function FileCenter() {
               </>
             )}
             <TableToolbarEnd>
-              <span className="text-muted-foreground text-[11px]">
+              <span className="text-muted-foreground text-xs">
                 共 {total} 个文件
               </span>
             </TableToolbarEnd>
@@ -522,10 +522,10 @@ export function FileCenter() {
                       />
                     </TableCell>
                     <TableCell>
-                      <div className="text-[12px] font-medium">
+                      <div className="text-xs font-medium">
                         {row.originalName ?? "-"}
                       </div>
-                      <div className="text-muted-foreground font-mono text-[10px]">
+                      <div className="text-muted-foreground font-mono text-xs">
                         {row.id}
                       </div>
                     </TableCell>
@@ -535,7 +535,7 @@ export function FileCenter() {
                     <TableCell numeric>{formatBytes(row.fileSize)}</TableCell>
                     <TableCell>
                       <div>{row.bizType ?? "-"}</div>
-                      <div className="text-muted-foreground font-mono text-[10px]">
+                      <div className="text-muted-foreground font-mono text-xs">
                         {row.bizId ?? ""}
                       </div>
                     </TableCell>
@@ -622,7 +622,7 @@ export function FileCenter() {
               >
                 选择图片
               </Button>
-              <span className="text-muted-foreground text-[11px]">
+              <span className="text-muted-foreground text-xs">
                 {ocrFile?.name ?? "未选择图片"}
               </span>
               <Button
@@ -633,7 +633,7 @@ export function FileCenter() {
                 开始识别
               </Button>
             </div>
-            <p className="text-muted-foreground mt-2 text-[11px]">
+            <p className="text-muted-foreground mt-2 text-xs">
               识别依赖服务端 Tesseract 语言包，发票/合同提取为启发式规则，结果仅供参考。
             </p>
           </div>
@@ -673,7 +673,7 @@ export function FileCenter() {
               {uploadFile ? uploadFile.name : "选择文件"}
             </Button>
             <div>
-              <Label className="mb-1.5 text-[12px]">业务类型</Label>
+              <Label className="mb-1.5 text-xs">业务类型</Label>
               <Input
                 value={uploadBizType}
                 placeholder="例如 CONTRACT / INVOICE"
@@ -681,7 +681,7 @@ export function FileCenter() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">业务 ID</Label>
+              <Label className="mb-1.5 text-xs">业务 ID</Label>
               <Input
                 value={uploadBizId}
                 onChange={(event) => setUploadBizId(event.target.value)}
@@ -715,7 +715,7 @@ export function FileCenter() {
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label className="mb-1.5 text-[12px]">文件名</Label>
+              <Label className="mb-1.5 text-xs">文件名</Label>
               <Input
                 value={editDraft.originalName}
                 onChange={(event) =>
@@ -724,7 +724,7 @@ export function FileCenter() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">业务类型</Label>
+              <Label className="mb-1.5 text-xs">业务类型</Label>
               <Input
                 value={editDraft.bizType}
                 placeholder="留空表示解除关联"
@@ -734,7 +734,7 @@ export function FileCenter() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">业务 ID</Label>
+              <Label className="mb-1.5 text-xs">业务 ID</Label>
               <Input
                 value={editDraft.bizId}
                 placeholder="留空表示解除关联"
@@ -777,12 +777,12 @@ export function FileCenter() {
               href={urlDialog.url}
               target="_blank"
               rel="noreferrer"
-              className="break-all text-[12px] text-[var(--color-primary-text)] underline"
+              className="break-all text-xs text-[var(--color-primary-text)] underline"
             >
               {urlDialog.url}
             </a>
           ) : (
-            <div className="text-muted-foreground text-[12px]">
+            <div className="text-muted-foreground text-xs">
               未获取到预签名地址。
             </div>
           )}

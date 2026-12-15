@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -139,19 +139,19 @@ export function DocumentList() {
 
   const downloadVersion = async (fileId?: string | null, versionId?: string) => {
     if (!fileId) {
-      message.warning("该版本尚未关联产物文件");
+      toast.warning("该版本尚未关联产物文件");
       return;
     }
     setDownloading(versionId ?? fileId);
     try {
       const result = await documentApiService.getDocumentFileUrl(fileId);
       if (!result?.url) {
-        message.warning("未获取到文件访问地址");
+        toast.warning("未获取到文件访问地址");
         return;
       }
       window.open(result.url, "_blank", "noopener,noreferrer");
     } catch (error) {
-      message.error(toApiError(error).message);
+      toast.error(toApiError(error).message);
     } finally {
       setDownloading(null);
     }
@@ -219,7 +219,7 @@ export function DocumentList() {
             重置
           </Button>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">共 {total} 份文档</span>
+            <span className="text-muted-foreground text-xs">共 {total} 份文档</span>
             <Button size="sm" onClick={() => setCreateOpen(true)}>
               新建文档
             </Button>
@@ -250,14 +250,14 @@ export function DocumentList() {
                 return (
                   <TableRow key={row.id}>
                     <TableCell>
-                      <div className="text-[12px] font-medium">{row.docName ?? "-"}</div>
-                      <div className="text-muted-foreground font-mono text-[10px]">
+                      <div className="text-xs font-medium">{row.docName ?? "-"}</div>
+                      <div className="text-muted-foreground font-mono text-xs">
                         {row.docCode ?? "-"}
                       </div>
                     </TableCell>
                     <TableCell>
                       <div>{row.businessType ?? "-"}</div>
-                      <div className="text-muted-foreground text-[10px]">
+                      <div className="text-muted-foreground text-xs">
                         {row.businessId ?? ""}
                       </div>
                     </TableCell>
@@ -301,7 +301,7 @@ export function DocumentList() {
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label className="mb-1.5 text-[12px]">文档编码</Label>
+              <Label className="mb-1.5 text-xs">文档编码</Label>
               <Input
                 value={form.docCode}
                 placeholder="例如 DOC-2026-001"
@@ -309,14 +309,14 @@ export function DocumentList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">文档名称</Label>
+              <Label className="mb-1.5 text-xs">文档名称</Label>
               <Input
                 value={form.docName}
                 onChange={(event) => setForm({ ...form, docName: event.target.value })}
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">来源模板 ID</Label>
+              <Label className="mb-1.5 text-xs">来源模板 ID</Label>
               <Input
                 value={form.templateId}
                 onChange={(event) =>
@@ -325,7 +325,7 @@ export function DocumentList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">业务类型</Label>
+              <Label className="mb-1.5 text-xs">业务类型</Label>
               <Input
                 value={form.businessType}
                 placeholder="例如 PURCHASE_CONTRACT"
@@ -335,7 +335,7 @@ export function DocumentList() {
               />
             </div>
             <div className="sm:col-span-2">
-              <Label className="mb-1.5 text-[12px]">业务 ID</Label>
+              <Label className="mb-1.5 text-xs">业务 ID</Label>
               <Input
                 value={form.businessId}
                 onChange={(event) =>
@@ -375,7 +375,7 @@ export function DocumentList() {
 
           {selected && (
             <div className="space-y-4">
-              <div className="grid gap-2 text-[12px] sm:grid-cols-3">
+              <div className="grid gap-2 text-xs sm:grid-cols-3">
                 <InfoItem label="业务类型" value={selected.businessType} />
                 <InfoItem label="业务 ID" value={selected.businessId} />
                 <InfoItem label="创建人" value={selected.createdBy} />
@@ -397,15 +397,15 @@ export function DocumentList() {
 
               <section className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-[12px] font-medium">版本历史</h4>
-                  <span className="text-muted-foreground text-[11px]">
+                  <h4 className="text-xs font-medium">版本历史</h4>
+                  <span className="text-muted-foreground text-xs">
                     共 {versions.length} 个版本
                   </span>
                 </div>
                 {versionsQuery.isLoading ? (
-                  <div className="text-muted-foreground text-[12px]">版本加载中…</div>
+                  <div className="text-muted-foreground text-xs">版本加载中…</div>
                 ) : versions.length === 0 ? (
-                  <div className="text-muted-foreground text-[12px]">
+                  <div className="text-muted-foreground text-xs">
                     暂无版本记录（手工登记的文档没有渲染产物）
                   </div>
                 ) : (
@@ -413,19 +413,19 @@ export function DocumentList() {
                     {versions.map((version) => (
                       <div
                         key={version.id}
-                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]"
+                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
                       >
                         <div>
                           <span className="font-medium tabular-nums">
                             v{version.version ?? "-"}
                           </span>
-                          <span className="text-muted-foreground ml-2 font-mono text-[10px]">
+                          <span className="text-muted-foreground ml-2 font-mono text-xs">
                             {version.renderParamsChecksum
                               ? `checksum ${version.renderParamsChecksum}`
                               : "-"}
                           </span>
                         </div>
-                        <div className="text-muted-foreground text-[11px]">
+                        <div className="text-muted-foreground text-xs">
                           {formatDateTime(version.createTime)}
                         </div>
                         <Button
@@ -446,21 +446,21 @@ export function DocumentList() {
 
               <section className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-[12px] font-medium">审计轨迹</h4>
-                  <span className="text-muted-foreground text-[11px]">
+                  <h4 className="text-xs font-medium">审计轨迹</h4>
+                  <span className="text-muted-foreground text-xs">
                     共 {audits.length} 条记录
                   </span>
                 </div>
                 {auditsQuery.isLoading ? (
-                  <div className="text-muted-foreground text-[12px]">轨迹加载中…</div>
+                  <div className="text-muted-foreground text-xs">轨迹加载中…</div>
                 ) : audits.length === 0 ? (
-                  <div className="text-muted-foreground text-[12px]">暂无审计记录</div>
+                  <div className="text-muted-foreground text-xs">暂无审计记录</div>
                 ) : (
                   <ol className="space-y-2">
                     {audits.map((audit) => (
                       <li
                         key={audit.id}
-                        className="flex flex-wrap items-center gap-2 rounded-md bg-sunken px-3 py-2 text-[12px]"
+                        className="flex flex-wrap items-center gap-2 rounded-md bg-sunken px-3 py-2 text-xs"
                       >
                         <Badge variant="secondary">
                           {DOC_DOCUMENT_OPERATION[audit.operation ?? ""] ??
@@ -468,10 +468,10 @@ export function DocumentList() {
                             "-"}
                         </Badge>
                         <span>{audit.operatorName || audit.operatorId || "系统"}</span>
-                        <span className="text-muted-foreground text-[11px]">
+                        <span className="text-muted-foreground text-xs">
                           v{audit.beforeVersion ?? 0} → v{audit.afterVersion ?? 0}
                         </span>
-                        <span className="text-muted-foreground ml-auto text-[11px]">
+                        <span className="text-muted-foreground ml-auto text-xs">
                           {formatDateTime(audit.createTime)}
                         </span>
                       </li>
@@ -532,10 +532,10 @@ function InfoItem({
 }) {
   return (
     <div>
-      <div className="text-muted-foreground text-[10px] uppercase tracking-wide">
+      <div className="text-muted-foreground text-xs uppercase tracking-wide">
         {label}
       </div>
-      <div className={mono ? "font-mono text-[11px] break-all" : "break-all"}>
+      <div className={mono ? "font-mono text-xs break-all" : "break-all"}>
         {value || "-"}
       </div>
     </div>
