@@ -195,7 +195,7 @@ export default function NotificationList() {
               placeholder="搜索标题或内容"
               className="h-8 w-52 text-xs"
             />
-            <Button type="submit" variant="outline" size="sm" className="h-8 text-[11px]">
+            <Button type="submit" variant="outline" size="sm" className="h-8 text-xs">
               <Search />
               搜索
             </Button>
@@ -247,7 +247,7 @@ export default function NotificationList() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 text-[11px]"
+                className="h-8 text-xs"
                 onClick={() => applyRange("", "")}
               >
                 清除时间
@@ -256,7 +256,7 @@ export default function NotificationList() {
             <Button
               variant="outline"
               size="sm"
-              className="h-8 text-[11px]"
+              className="h-8 text-xs"
               disabled={!selected.length || deleteMany.isPending}
               onClick={() =>
                 setPendingDelete({ ids: selected, title: `删除选中的 ${selected.length} 条通知？` })
@@ -265,7 +265,7 @@ export default function NotificationList() {
               <Trash2 />
               批量删除
             </Button>
-            <span className="text-muted-foreground text-[11px]">共 {total} 条通知</span>
+            <span className="text-muted-foreground text-xs">共 {total} 条通知</span>
           </TableToolbarEnd>
         </TableToolbar>
 
@@ -319,13 +319,13 @@ export default function NotificationList() {
                       <div
                         className={
                           item.isRead
-                            ? "max-w-[420px] truncate text-[12px]"
-                            : "max-w-[420px] truncate text-[12px] font-semibold"
+                            ? "max-w-[420px] truncate text-xs"
+                            : "max-w-[420px] truncate text-xs font-semibold"
                         }
                       >
                         {item.title}
                       </div>
-                      <div className="text-muted-foreground mt-0.5 max-w-[520px] truncate text-[10px]">
+                      <div className="text-muted-foreground mt-0.5 max-w-[520px] truncate text-xs">
                         {item.content}
                       </div>
                     </div>
@@ -347,7 +347,7 @@ export default function NotificationList() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-7 text-[11px]"
+                          className="h-7 text-xs"
                           onClick={(event) => {
                             event.stopPropagation();
                             markAsRead.mutate(item.id);
@@ -359,7 +359,7 @@ export default function NotificationList() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 text-[11px]"
+                        className="h-7 text-xs"
                         onClick={(event) => {
                           event.stopPropagation();
                           setPendingDelete({ ids: [item.id], title: `删除「${item.title}」？` });
