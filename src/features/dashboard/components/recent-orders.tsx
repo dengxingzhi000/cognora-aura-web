@@ -1,5 +1,6 @@
 "use client";
 
+import { PackageOpen } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useRouter } from "next/navigation";
 
@@ -12,7 +13,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { TableLoading } from "@/components/ui/table-shell";
 import {
   Table,
   TableBody,
@@ -65,13 +68,22 @@ export default function RecentOrders({ orders, loading }: RecentOrdersProps) {
       </CardHeader>
       <CardContent className="px-0">
         {loading ? (
-          <div className="px-6">
-            <Skeleton className="h-64 w-full" />
-          </div>
+          <TableLoading className="p-4" rows={5} />
         ) : orders.length === 0 ? (
-          <div className="text-muted-foreground px-6 py-10 text-center text-[13px]">
-            暂无订单
-          </div>
+          <EmptyState
+            icon={<PackageOpen />}
+            title="暂无订单"
+            description="新订单产生后会出现在这里，点击单号即可查看履约详情。"
+            action={
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => router.push(`/${locale}/order`)}
+              >
+                前往订单列表
+              </Button>
+            }
+          />
         ) : (
           <Table>
             <TableHeader>

@@ -67,16 +67,16 @@ export default function KPICards({ kpis, loading }: KPICardsProps) {
             <CardContent className="px-5 pt-4 pb-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-muted-foreground text-[11px] font-medium tracking-[0.04em]">
+                  <p className="text-muted-foreground text-xs font-medium tracking-[0.04em]">
                     {kpi.title}
                   </p>
-                  <p className="mt-1.5 flex items-baseline gap-1 text-[30px] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+                  <p className="mt-1.5 flex items-baseline gap-1 text-3xl leading-none font-semibold tracking-[-0.03em] tabular-nums">
                     <span className="truncate">
                       {kpi.prefix}
                       {kpi.value}
                     </span>
                     {kpi.suffix && (
-                      <span className="text-muted-foreground text-[12px] font-medium">
+                      <span className="text-muted-foreground text-xs font-medium">
                         {kpi.suffix}
                       </span>
                     )}
@@ -90,11 +90,11 @@ export default function KPICards({ kpis, loading }: KPICardsProps) {
                 </span>
               </div>
 
-              <div className="mt-2.5 flex min-h-[18px] flex-wrap items-center gap-1.5 text-[11px]">
+              <div className="mt-2.5 flex min-h-[18px] flex-wrap items-center gap-1.5 text-xs">
                 {kpi.trend && (
                   <span
                     className={cn(
-                      "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums",
+                      "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums",
                       TREND_CLASS[direction],
                     )}
                   >
@@ -110,12 +110,12 @@ export default function KPICards({ kpis, loading }: KPICardsProps) {
                   </span>
                 )}
                 {kpi.trend && (
-                  <span className="text-muted-foreground text-[10px]">
+                  <span className="text-muted-foreground text-xs">
                     {kpi.trend.period}
                   </span>
                 )}
                 {kpi.hint && (
-                  <span className="text-muted-foreground truncate text-[10px]">
+                  <span className="text-muted-foreground truncate text-xs">
                     {kpi.trend ? "· " : ""}
                     {kpi.hint}
                   </span>

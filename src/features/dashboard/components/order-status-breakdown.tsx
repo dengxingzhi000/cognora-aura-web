@@ -142,18 +142,18 @@ export default function OrderStatusBreakdown({
         {loading ? (
           <Skeleton className="h-[260px] w-full" />
         ) : rows.length === 0 ? (
-          <div className="text-muted-foreground flex h-[260px] items-center justify-center text-[13px]">
+          <div className="text-muted-foreground flex h-[260px] items-center justify-center text-sm">
             暂无订单数据
           </div>
         ) : (
           <>
             <div className="mb-4 flex items-baseline justify-between gap-2 border-b border-[var(--color-border-secondary)] pb-3">
-              <span className="text-muted-foreground text-[11px]">
+              <span className="text-muted-foreground text-xs">
                 履约完成率
               </span>
-              <span className="text-[20px] leading-none font-semibold tabular-nums">
+              <span className="text-xl leading-none font-semibold tabular-nums">
                 {fulfilmentRate}
-                <span className="text-muted-foreground ml-0.5 text-[12px] font-medium">
+                <span className="text-muted-foreground ml-0.5 text-xs font-medium">
                   %
                 </span>
               </span>
@@ -163,7 +163,7 @@ export default function OrderStatusBreakdown({
                 const percent = percents[index] ?? 0;
                 const content = (
                   <>
-                    <div className="flex items-center justify-between gap-2 text-[12px]">
+                    <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="flex items-center gap-1.5">
                         <span
                           className="size-1.5 shrink-0 rounded-full"
@@ -173,7 +173,7 @@ export default function OrderStatusBreakdown({
                       </span>
                       <span className="tabular-nums">
                         <span className="font-semibold">{item.count}</span>
-                        <span className="text-muted-foreground ml-1 text-[10px]">
+                        <span className="text-muted-foreground ml-1 text-xs">
                           {percent}%
                         </span>
                       </span>
@@ -212,7 +212,7 @@ export default function OrderStatusBreakdown({
       <CardFooter className="border-t border-[var(--color-border-secondary)] pt-3">
         <Link
           href={`/${locale}/order`}
-          className="text-primary inline-flex items-center gap-1 text-[12px] hover:underline"
+          className="text-primary inline-flex items-center gap-1 text-xs hover:underline"
         >
           查看全部订单
           <ArrowRight className="size-3.5" />

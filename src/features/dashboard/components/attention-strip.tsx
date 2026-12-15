@@ -112,21 +112,21 @@ export default function AttentionStrip({
       className="flex flex-col overflow-hidden rounded-lg border border-[var(--color-border-secondary)] bg-card lg:flex-row"
     >
       <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border-secondary)] px-4 py-2.5 lg:w-36 lg:flex-col lg:items-start lg:justify-center lg:border-r lg:border-b-0">
-        <span className="flex items-center gap-2 text-[12px] font-semibold">
+        <span className="flex items-center gap-2 text-xs font-semibold">
           <Zap className="size-4 text-[var(--color-primary)]" />
           待处理
         </span>
         {anyUnavailable ? (
-          <span className="text-[10px] text-[var(--color-warning-text)]">
+          <span className="text-xs text-[var(--color-warning-text)]">
             部分数据不可用
           </span>
         ) : total === 0 ? (
-          <span className="flex items-center gap-1 text-[10px] text-[var(--color-success-text)]">
+          <span className="flex items-center gap-1 text-xs text-[var(--color-success-text)]">
             <CheckCircle2 className="size-3" />
             全部处理完毕
           </span>
         ) : (
-          <span className="text-muted-foreground text-[10px] tabular-nums">
+          <span className="text-muted-foreground text-xs tabular-nums">
             共 {total} 项
           </span>
         )}
@@ -155,12 +155,12 @@ export default function AttentionStrip({
                 <Icon className="size-4" />
               </span>
               <span className="min-w-0">
-                <span className="text-muted-foreground block text-[10px]">
+                <span className="text-muted-foreground block text-xs">
                   {item.label}
                 </span>
                 <span
                   className={cn(
-                    "block text-[18px] leading-tight font-semibold tabular-nums",
+                    "block text-lg leading-tight font-semibold tabular-nums",
                     !unavailable && value > 0
                       ? tone.value
                       : "text-muted-foreground",
@@ -168,7 +168,7 @@ export default function AttentionStrip({
                 >
                   {unavailable ? "—" : value}
                 </span>
-                <span className="text-muted-foreground block truncate text-[10px]">
+                <span className="text-muted-foreground block truncate text-xs">
                   {unavailable ? "数据不可用" : item.sub}
                 </span>
               </span>

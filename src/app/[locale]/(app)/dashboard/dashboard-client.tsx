@@ -94,7 +94,7 @@ export default function DashboardClient() {
                   aria-pressed={range === item.value}
                   onClick={() => setRange(item.value)}
                   className={cn(
-                    "rounded px-2.5 py-1 text-[12px] transition-colors",
+                    "rounded px-2.5 py-1 text-xs transition-colors",
                     range === item.value
                       ? "bg-[var(--color-primary-soft)] font-medium text-[var(--color-primary-text)]"
                       : "text-muted-foreground hover:bg-sunken"
@@ -123,7 +123,7 @@ export default function DashboardClient() {
               </SelectContent>
             </Select>
 
-            <span className="text-muted-foreground text-[11px] tabular-nums">
+            <span className="text-muted-foreground text-xs tabular-nums">
               {dataUpdatedAt
                 ? `更新于 ${dayjs(dataUpdatedAt).format("HH:mm:ss")}`
                 : "尚未更新"}
@@ -147,10 +147,10 @@ export default function DashboardClient() {
           className="flex flex-col items-center gap-2 rounded-lg border border-[var(--color-error)]/30 bg-[var(--color-error-soft)] px-4 py-10 text-center"
         >
           <AlertTriangle className="size-6 text-[var(--color-error-text)]" />
-          <p className="text-[14px] font-medium text-[var(--color-error-text)]">
+          <p className="text-sm font-medium text-[var(--color-error-text)]">
             仪表盘数据加载失败
           </p>
-          <p className="text-[12px] text-[var(--color-error-text)]/80">
+          <p className="text-xs text-[var(--color-error-text)]/80">
             请检查网络连接或稍后重试
           </p>
           <Button size="sm" variant="outline" onClick={() => void refetch()}>
@@ -162,7 +162,7 @@ export default function DashboardClient() {
           {data && data.dataIssues.length > 0 && (
             <div
               role="status"
-              className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--color-warning)]/30 bg-[var(--color-warning-soft)] px-3 py-2 text-[12px] text-[var(--color-warning-text)]"
+              className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--color-warning)]/30 bg-[var(--color-warning-soft)] px-3 py-2 text-xs text-[var(--color-warning-text)]"
             >
               <AlertTriangle className="size-4 shrink-0" />
               <span>
