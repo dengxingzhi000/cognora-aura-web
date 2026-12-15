@@ -66,7 +66,7 @@ export default function NotificationBell() {
           {unreadCount > 0 && (
             <Badge
               variant="destructive"
-              className="absolute -top-0.5 -right-1 h-4 min-w-4 justify-center px-1 text-[10px] font-semibold"
+              className="absolute -top-0.5 -right-1 h-4 min-w-4 justify-center px-1 text-xs font-semibold"
             >
               {unreadCount > 99 ? "99+" : unreadCount}
             </Badge>
@@ -76,7 +76,7 @@ export default function NotificationBell() {
 
       <PopoverContent align="end" className="w-96 p-0">
         <div className="flex items-center justify-between gap-2 border-b px-4 py-2.5">
-          <span className="text-[13px] font-medium">
+          <span className="text-sm font-medium">
             通知
             {unreadCount > 0 && (
               <span className="text-muted-foreground"> · {unreadCount} 条未读</span>
@@ -85,7 +85,7 @@ export default function NotificationBell() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-[11px]"
+            className="h-7 text-xs"
             disabled={!unreadCount || markAllAsRead.isPending}
             onClick={() => markAllAsRead.mutate()}
           >
@@ -122,15 +122,15 @@ export default function NotificationBell() {
                   <div className="flex items-center gap-2">
                     <Badge
                       variant={TYPE_VARIANT[item.type]}
-                      className="shrink-0 px-1.5 py-0 text-[10px]"
+                      className="shrink-0 px-1.5 py-0 text-xs"
                     >
                       {item.typeLabel}
                     </Badge>
-                    <span className="truncate text-[13px] font-medium">{item.title}</span>
+                    <span className="truncate text-sm font-medium">{item.title}</span>
                   </div>
-                  <p className="text-muted-foreground truncate text-[11px]">{item.content}</p>
+                  <p className="text-muted-foreground truncate text-xs">{item.content}</p>
                   <span
-                    className="text-muted-foreground text-[10px]"
+                    className="text-muted-foreground text-xs"
                     title={item.createdAt}
                   >
                     {formatRelativeTime(item.createTime)}
@@ -144,7 +144,7 @@ export default function NotificationBell() {
         <Button
           variant="ghost"
           size="sm"
-          className="text-muted-foreground h-9 w-full justify-center rounded-none border-t text-[11px] hover:text-foreground"
+          className="text-muted-foreground h-9 w-full justify-center rounded-none border-t text-xs hover:text-foreground"
           onClick={goToList}
         >
           查看全部通知
