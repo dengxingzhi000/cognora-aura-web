@@ -92,10 +92,10 @@ export default function InvoiceList() {
                           borderLeftColor: statusAccent[invoice.status],
                         }}
                       >
-                        <div className="font-mono text-[12px] font-semibold">
+                        <div className="font-mono text-xs font-semibold">
                           {invoice.invoiceNo}
                         </div>
-                        <div className="text-muted-foreground mt-0.5 text-[10px]">
+                        <div className="text-muted-foreground mt-0.5 text-xs">
                           结算单 {invoice.settlementNo}
                         </div>
                       </div>

@@ -40,8 +40,8 @@ function Field({
 }) {
   return (
     <div className="min-w-0">
-      <dt className="text-muted-foreground text-[11px]">{label}</dt>
-      <dd className={mono ? "mt-0.5 font-mono text-[12px]" : "mt-0.5 text-[13px]"}>
+      <dt className="text-muted-foreground text-xs">{label}</dt>
+      <dd className={mono ? "mt-0.5 font-mono text-xs" : "mt-0.5 text-sm"}>
         {children}
       </dd>
     </div>
@@ -72,7 +72,7 @@ export function SettlementDetailDialog({
         {isLoading ? (
           <Skeleton className="h-64 w-full rounded-lg" />
         ) : isError || !settlement ? (
-          <div className="text-muted-foreground py-10 text-center text-[13px]">
+          <div className="text-muted-foreground py-10 text-center text-sm">
             结算单加载失败或不存在
           </div>
         ) : (
@@ -95,7 +95,7 @@ export function SettlementDetailDialog({
             </div>
 
             <div className="rounded-lg border border-[var(--color-border-secondary)] p-4">
-              <div className="mb-3 text-[12px] font-medium">金额明细</div>
+              <div className="mb-3 text-xs font-medium">金额明细</div>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 <Field label="结算总额" mono>
                   {formatMoney(settlement.totalAmount)}

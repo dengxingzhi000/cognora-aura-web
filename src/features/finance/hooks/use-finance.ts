@@ -1,6 +1,6 @@
 'use client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 
 import { toApiError } from '@/lib/api/envelope'
 import { financeApiService } from '@/lib/api/services/finance'
@@ -39,7 +39,7 @@ export function useInvoiceList(query: { page: number; size: number }) {
   })
 }
 
-const fail = (error: unknown) => message.error(toApiError(error).message)
+const fail = (error: unknown) => toast.error(toApiError(error).message)
 
 export function useReconciliation(id: string) {
   return useQuery({
@@ -62,7 +62,7 @@ export function useCreateReconciliation() {
     mutationFn: (entity: Partial<ReconciliationRecordDTO>) =>
       financeApiService.createReconciliation(entity),
     onSuccess: () => {
-      message.success('对账记录已创建')
+      toast.success('对账记录已创建')
       qc.invalidateQueries({ queryKey: ['finance'] })
     },
     onError: fail,
@@ -80,7 +80,7 @@ export function useUpdateReconciliation() {
       entity: Partial<ReconciliationRecordDTO>
     }) => financeApiService.updateReconciliation(id, entity),
     onSuccess: () => {
-      message.success('对账记录已更新')
+      toast.success('对账记录已更新')
       qc.invalidateQueries({ queryKey: ['finance'] })
     },
     onError: fail,
@@ -92,7 +92,7 @@ export function useDeleteReconciliation() {
   return useMutation({
     mutationFn: (id: string) => financeApiService.deleteReconciliation(id),
     onSuccess: () => {
-      message.success('对账记录已删除')
+      toast.success('对账记录已删除')
       qc.invalidateQueries({ queryKey: ['finance'] })
     },
     onError: fail,
@@ -126,7 +126,7 @@ export function useReconcileAction() {
       return financeApiService.markReconciliationDiff(id, diffReason ?? '')
     },
     onSuccess: (_data, variables) => {
-      message.success(
+      toast.success(
         variables.action === 'reconcile'
           ? '对账已完成'
           : variables.action === 'confirm'

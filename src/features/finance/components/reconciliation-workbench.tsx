@@ -315,7 +315,7 @@ export function ReconciliationWorkbench() {
             重置
           </Button>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {listTotal} 条对账记录
             </span>
           </TableToolbarEnd>
@@ -344,12 +344,12 @@ export function ReconciliationWorkbench() {
                 const status = STATUS[row.status ?? 0] ?? STATUS[0];
                 return (
                   <TableRow key={row.id}>
-                    <TableCell className="font-mono text-[11px] font-semibold">
+                    <TableCell className="font-mono text-xs font-semibold">
                       {row.reconciliationNo ?? "-"}
                     </TableCell>
                     <TableCell>
                       <div>{row.partyName ?? "-"}</div>
-                      <div className="text-muted-foreground text-[10px]">
+                      <div className="text-muted-foreground text-xs">
                         {PARTY_TYPE[row.partyType ?? ""] ?? row.partyType ?? ""}
                       </div>
                     </TableCell>
@@ -401,13 +401,13 @@ export function ReconciliationWorkbench() {
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[14px] font-semibold">
+                <span className="font-mono text-sm font-semibold">
                   {record.reconciliationNo}
                 </span>
                 <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
                 {record.hasDiff && <Badge variant="destructive">存在差异</Badge>}
               </div>
-              <div className="text-muted-foreground mt-1 text-[12px]">
+              <div className="text-muted-foreground mt-1 text-xs">
                 {PARTY_TYPE[record.partyType ?? ""] ?? record.partyType} ·{" "}
                 {record.partyName ?? record.partyId ?? "-"} · 期间{" "}
                 {record.reconciliationPeriod ?? "-"}（{record.startDate ?? "-"} ~{" "}
@@ -481,7 +481,7 @@ export function ReconciliationWorkbench() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-[12px]">
+            <table className="w-full text-xs">
               <thead>
                 <tr className="text-muted-foreground border-b border-[var(--color-border-secondary)] text-left">
                   <th className="py-1.5 pr-4 font-medium">金额项</th>
@@ -527,7 +527,7 @@ export function ReconciliationWorkbench() {
             </table>
           </div>
 
-          <div className="text-muted-foreground grid gap-1 text-[11px] sm:grid-cols-2">
+          <div className="text-muted-foreground grid gap-1 text-xs sm:grid-cols-2">
             <span>对账人：{record.reconcilerName ?? "-"}（{formatDateTime(record.reconciledAt)}）</span>
             <span>确认人：{record.confirmerName ?? "-"}（{formatDateTime(record.confirmedAt)}）</span>
             <span className="sm:col-span-2">
@@ -550,7 +550,7 @@ export function ReconciliationWorkbench() {
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label className="mb-1.5 text-[12px]">对账单号</Label>
+              <Label className="mb-1.5 text-xs">对账单号</Label>
               <Input
                 value={form.reconciliationNo}
                 onChange={(event) =>
@@ -559,7 +559,7 @@ export function ReconciliationWorkbench() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">往来方类型</Label>
+              <Label className="mb-1.5 text-xs">往来方类型</Label>
               <Select
                 value={form.partyType}
                 onValueChange={(value) => setForm({ ...form, partyType: value })}
@@ -577,7 +577,7 @@ export function ReconciliationWorkbench() {
               </Select>
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">往来方 ID</Label>
+              <Label className="mb-1.5 text-xs">往来方 ID</Label>
               <Input
                 value={form.partyId}
                 onChange={(event) =>
@@ -586,7 +586,7 @@ export function ReconciliationWorkbench() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">往来方名称</Label>
+              <Label className="mb-1.5 text-xs">往来方名称</Label>
               <Input
                 value={form.partyName}
                 onChange={(event) =>
@@ -595,7 +595,7 @@ export function ReconciliationWorkbench() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">对账期间</Label>
+              <Label className="mb-1.5 text-xs">对账期间</Label>
               <Input
                 value={form.reconciliationPeriod}
                 placeholder="例如 2026-09"
@@ -606,7 +606,7 @@ export function ReconciliationWorkbench() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="mb-1.5 text-[12px]">开始日期</Label>
+                <Label className="mb-1.5 text-xs">开始日期</Label>
                 <Input
                   type="date"
                   value={form.startDate}
@@ -616,7 +616,7 @@ export function ReconciliationWorkbench() {
                 />
               </div>
               <div>
-                <Label className="mb-1.5 text-[12px]">结束日期</Label>
+                <Label className="mb-1.5 text-xs">结束日期</Label>
                 <Input
                   type="date"
                   value={form.endDate}
@@ -627,7 +627,7 @@ export function ReconciliationWorkbench() {
               </div>
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">我方应结总额</Label>
+              <Label className="mb-1.5 text-xs">我方应结总额</Label>
               <Input
                 type="number"
                 min={0}
@@ -638,7 +638,7 @@ export function ReconciliationWorkbench() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">我方已付</Label>
+              <Label className="mb-1.5 text-xs">我方已付</Label>
               <Input
                 type="number"
                 min={0}
@@ -649,7 +649,7 @@ export function ReconciliationWorkbench() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">对方应结总额</Label>
+              <Label className="mb-1.5 text-xs">对方应结总额</Label>
               <Input
                 type="number"
                 min={0}
@@ -660,7 +660,7 @@ export function ReconciliationWorkbench() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">对方已付</Label>
+              <Label className="mb-1.5 text-xs">对方已付</Label>
               <Input
                 type="number"
                 min={0}
@@ -671,7 +671,7 @@ export function ReconciliationWorkbench() {
               />
             </div>
             <div className="sm:col-span-2">
-              <Label className="mb-1.5 text-[12px]">备注</Label>
+              <Label className="mb-1.5 text-xs">备注</Label>
               <Textarea
                 rows={2}
                 value={form.remark}

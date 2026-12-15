@@ -111,7 +111,7 @@ export default function SettlementList() {
               ))}
             </SelectContent>
           </Select>
-          <span className="text-muted-foreground text-[11px]">
+          <span className="text-muted-foreground text-xs">
             结算单按租户上下文隔离
           </span>
         </TableToolbar>
@@ -145,10 +145,10 @@ export default function SettlementList() {
                           borderLeftColor: statusAccent[settlement.status],
                         }}
                       >
-                        <div className="font-mono text-[12px] font-semibold">
+                        <div className="font-mono text-xs font-semibold">
                           {settlement.settlementNo}
                         </div>
-                        <div className="text-muted-foreground mt-0.5 text-[10px]">
+                        <div className="text-muted-foreground mt-0.5 text-xs">
                           {settlement.supplierName}
                         </div>
                       </div>
