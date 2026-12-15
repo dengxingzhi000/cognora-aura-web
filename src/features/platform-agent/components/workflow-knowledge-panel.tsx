@@ -317,8 +317,8 @@ export function WorkflowKnowledgePanel() {
           <Workflow className="size-4" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-semibold">{t("workflowKnowledge.panelTitle")}</span>
-          <span className="text-muted-foreground mt-0.5 block text-[10px]">{t("workflowKnowledge.panelDescription")}</span>
+          <span className="block text-sm font-semibold">{t("workflowKnowledge.panelTitle")}</span>
+          <span className="text-muted-foreground mt-0.5 block text-xs">{t("workflowKnowledge.panelDescription")}</span>
         </span>
         {open ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
       </button>
@@ -328,17 +328,17 @@ export function WorkflowKnowledgePanel() {
           <section className="space-y-3">
             <div className="flex items-center gap-2">
               <Workflow className="text-muted-foreground size-4" />
-              <h3 className="text-[12px] font-semibold">{t("workflowKnowledge.workflowsTitle")}</h3>
+              <h3 className="text-xs font-semibold">{t("workflowKnowledge.workflowsTitle")}</h3>
             </div>
             {!canViewWorkflows ? (
-              <p className="text-muted-foreground bg-sunken rounded-md px-3 py-2 text-[10px]">{t("permissions.workflowsViewRequired")}</p>
+              <p className="text-muted-foreground bg-sunken rounded-md px-3 py-2 text-xs">{t("permissions.workflowsViewRequired")}</p>
             ) : null}
             {canViewWorkflows && workflows.isLoading ? <AgentLoading rows={3} /> : null}
             {canViewWorkflows && workflows.isError ? (
               <AgentError error={workflows.error} onRetry={() => void workflows.refetch()} />
             ) : null}
             {canViewWorkflows && !workflows.isLoading && !workflows.isError && workflowCatalog.length === 0 ? (
-              <p className="text-muted-foreground rounded-md border border-dashed border-[var(--color-border-strong)] px-3 py-5 text-center text-[11px]">{t("workflowKnowledge.noWorkflows")}</p>
+              <p className="text-muted-foreground rounded-md border border-dashed border-[var(--color-border-strong)] px-3 py-5 text-center text-xs">{t("workflowKnowledge.noWorkflows")}</p>
             ) : null}
             {workflowCatalog.length ? (
               <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
@@ -357,12 +357,12 @@ export function WorkflowKnowledgePanel() {
                     )}
                   >
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11px] font-medium">{workflow.name}</span>
+                      <span className="font-mono text-xs font-medium">{workflow.name}</span>
                       <Badge variant={workflow.runnable ? "success" : "secondary"}>
                         {workflow.runnable ? t("workflowKnowledge.runnable") : t("workflowKnowledge.notRunnable")}
                       </Badge>
                     </span>
-                    <span className="text-muted-foreground mt-1 block text-[10px] leading-4">{workflow.description}</span>
+                    <span className="text-muted-foreground mt-1 block text-xs leading-4">{workflow.description}</span>
                   </button>
                 ))}
               </div>
@@ -374,21 +374,21 @@ export function WorkflowKnowledgePanel() {
                   <AgentJson label={t("workflowKnowledge.inputSchema")} value={activeWorkflow.inputSchema} />
                 ) : null}
                 <div>
-                  <Label htmlFor="agent-workflow-input" className="mb-1.5 text-[11px]">{t("workflowKnowledge.inputLabel")}</Label>
+                  <Label htmlFor="agent-workflow-input" className="mb-1.5 text-xs">{t("workflowKnowledge.inputLabel")}</Label>
                   <Textarea
                     id="agent-workflow-input"
                     value={workflowInput}
                     rows={5}
                     spellCheck={false}
                     disabled={!canRunWorkflow}
-                    className="font-mono text-[11px] leading-5"
+                    className="font-mono text-xs leading-5"
                     onChange={(event) => setWorkflowInput(event.target.value)}
                   />
                 </div>
                 {!canRunWorkflow ? (
-                  <p className="text-muted-foreground text-[10px]">{t("permissions.workflowsRunRequired")}</p>
+                  <p className="text-muted-foreground text-xs">{t("permissions.workflowsRunRequired")}</p>
                 ) : null}
-                {workflowFormError ? <p role="alert" className="text-[var(--color-error-text)] text-[11px]">{workflowFormError}</p> : null}
+                {workflowFormError ? <p role="alert" className="text-[var(--color-error-text)] text-xs">{workflowFormError}</p> : null}
                 {runWorkflow.error ? <AgentError error={runWorkflow.error} /> : null}
                 <Button
                   type="submit"
@@ -400,7 +400,7 @@ export function WorkflowKnowledgePanel() {
                 </Button>
                 {runWorkflow.data ? (
                   <div className="space-y-2 rounded-md border border-[var(--color-border-secondary)] p-3">
-                    <div className="flex flex-wrap items-center gap-2 text-[10px]">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="font-mono">{runWorkflow.data.run_id}</span>
                       <Badge variant="secondary">{runWorkflow.data.status}</Badge>
                     </div>
@@ -414,13 +414,13 @@ export function WorkflowKnowledgePanel() {
           <section className="space-y-4">
             <div className="flex items-center gap-2">
               <Database className="text-muted-foreground size-4" />
-              <h3 className="text-[12px] font-semibold">{t("workflowKnowledge.knowledgeTitle")}</h3>
+              <h3 className="text-xs font-semibold">{t("workflowKnowledge.knowledgeTitle")}</h3>
               {canManageKnowledge ? (
                 <Button
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="ml-auto h-7 px-2 text-[11px]"
+                  className="ml-auto h-7 px-2 text-xs"
                   onClick={() => setImportOpen(true)}
                 >
                   <Upload className="mr-1 size-3" />
@@ -437,20 +437,20 @@ export function WorkflowKnowledgePanel() {
                 <form className="space-y-3 rounded-md border border-[var(--color-border-secondary)] p-3" onSubmit={(event) => void submitDocument(event)}>
                   <div className="flex items-center gap-2">
                     <Upload className="text-muted-foreground size-3.5" />
-                    <h4 className="text-[11px] font-semibold">
+                    <h4 className="text-xs font-semibold">
                       {editing ? t("workflowKnowledge.updateTitle") : t("workflowKnowledge.ingestTitle")}
                     </h4>
                   </div>
                   {editing ? (
                     <div className="border-[var(--color-warning)]/25 bg-[var(--color-warning-soft)] rounded-md border px-3 py-2">
-                      <p className="text-[var(--color-warning-text)] text-[10px] leading-4">
+                      <p className="text-[var(--color-warning-text)] text-xs leading-4">
                         {t("workflowKnowledge.editingBanner", { documentId: editing.documentId, version: editing.version })}
                       </p>
                       <Button
                         type="button"
                         size="sm"
                         variant="ghost"
-                        className="mt-1 h-6 px-2 text-[10px]"
+                        className="mt-1 h-6 px-2 text-xs"
                         onClick={cancelEditing}
                       >
                         {t("workflowKnowledge.cancelEdit")}
@@ -459,40 +459,40 @@ export function WorkflowKnowledgePanel() {
                   ) : null}
                   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
                     <div>
-                      <Label htmlFor="agent-document-id" className="mb-1.5 text-[10px]">{t("workflowKnowledge.documentId")}</Label>
-                      <Input id="agent-document-id" value={document.documentId} disabled={editing !== null} className="text-[11px]" onChange={(event) => setDocument((value) => ({ ...value, documentId: event.target.value }))} />
+                      <Label htmlFor="agent-document-id" className="mb-1.5 text-xs">{t("workflowKnowledge.documentId")}</Label>
+                      <Input id="agent-document-id" value={document.documentId} disabled={editing !== null} className="text-xs" onChange={(event) => setDocument((value) => ({ ...value, documentId: event.target.value }))} />
                     </div>
                     <div>
-                      <Label htmlFor="agent-document-department" className="mb-1.5 text-[10px]">{t("workflowKnowledge.department")}</Label>
-                      <Input id="agent-document-department" value={document.department} className="text-[11px]" onChange={(event) => setDocument((value) => ({ ...value, department: event.target.value }))} />
+                      <Label htmlFor="agent-document-department" className="mb-1.5 text-xs">{t("workflowKnowledge.department")}</Label>
+                      <Input id="agent-document-department" value={document.department} className="text-xs" onChange={(event) => setDocument((value) => ({ ...value, department: event.target.value }))} />
                     </div>
                     <div>
-                      <Label htmlFor="agent-document-permission" className="mb-1.5 text-[10px]">{t("workflowKnowledge.permission")}</Label>
-                      <Input id="agent-document-permission" value={document.permission} className="text-[11px]" onChange={(event) => setDocument((value) => ({ ...value, permission: event.target.value }))} />
+                      <Label htmlFor="agent-document-permission" className="mb-1.5 text-xs">{t("workflowKnowledge.permission")}</Label>
+                      <Input id="agent-document-permission" value={document.permission} className="text-xs" onChange={(event) => setDocument((value) => ({ ...value, permission: event.target.value }))} />
                     </div>
                     <div>
-                      <Label htmlFor="agent-document-version" className="mb-1.5 text-[10px]">{t("workflowKnowledge.version")}</Label>
-                      <Input id="agent-document-version" value={document.version} disabled={editing !== null} className="text-[11px]" onChange={(event) => setDocument((value) => ({ ...value, version: event.target.value }))} />
+                      <Label htmlFor="agent-document-version" className="mb-1.5 text-xs">{t("workflowKnowledge.version")}</Label>
+                      <Input id="agent-document-version" value={document.version} disabled={editing !== null} className="text-xs" onChange={(event) => setDocument((value) => ({ ...value, version: event.target.value }))} />
                     </div>
                   </div>
                   <div>
-                    <Label htmlFor="agent-document-text" className="mb-1.5 text-[10px]">{t("workflowKnowledge.documentText")}</Label>
-                    <Textarea id="agent-document-text" value={document.text} rows={editing ? 8 : 4} className="text-[11px]" onChange={(event) => updateDocumentText(event.target.value)} />
+                    <Label htmlFor="agent-document-text" className="mb-1.5 text-xs">{t("workflowKnowledge.documentText")}</Label>
+                    <Textarea id="agent-document-text" value={document.text} rows={editing ? 8 : 4} className="text-xs" onChange={(event) => updateDocumentText(event.target.value)} />
                   </div>
                   {editing ? (
-                    <p className="text-muted-foreground text-[10px]">{t("workflowKnowledge.lockedKeyHint")}</p>
+                    <p className="text-muted-foreground text-xs">{t("workflowKnowledge.lockedKeyHint")}</p>
                   ) : null}
-                  {documentFormError ? <p role="alert" className="text-[var(--color-error-text)] text-[11px]">{documentFormError}</p> : null}
+                  {documentFormError ? <p role="alert" className="text-[var(--color-error-text)] text-xs">{documentFormError}</p> : null}
                   {createDocument.error ? <AgentError error={createDocument.error} /> : null}
                   {documentSaved ? (
-                    <p role="status" className="text-[var(--color-success-text)] text-[11px]">
+                    <p role="status" className="text-[var(--color-success-text)] text-xs">
                       {documentSaved === "updated" ? t("workflowKnowledge.documentUpdated") : t("workflowKnowledge.documentCreated")}
                     </p>
                   ) : null}
                   {chunkPreview.error ? <AgentError error={chunkPreview.error} /> : null}
                   {chunkPreview.data ? (
                     <div className="space-y-1.5 rounded-md border border-[var(--color-border-secondary)] px-3 py-2">
-                      <p className="text-[10px] font-medium">
+                      <p className="text-xs font-medium">
                         {t("workflowKnowledge.chunkPreviewSummary", {
                           count: chunkPreview.data.chunk_count,
                           characters: chunkPreview.data.characters,
@@ -500,13 +500,13 @@ export function WorkflowKnowledgePanel() {
                       </p>
                       <ul className="space-y-1">
                         {chunkPreview.data.chunks.map((chunk) => (
-                          <li key={chunk.chunk_id} className="bg-sunken text-muted-foreground rounded px-2 py-1 text-[10px] leading-4 break-words whitespace-pre-wrap">
-                            <span className="mr-1.5 font-mono text-[9px] opacity-70">#{chunk.chunk_id}</span>
+                          <li key={chunk.chunk_id} className="bg-sunken text-muted-foreground rounded px-2 py-1 text-xs leading-4 break-words whitespace-pre-wrap">
+                            <span className="mr-1.5 font-mono text-xs opacity-70">#{chunk.chunk_id}</span>
                             {chunk.text}
                           </li>
                         ))}
                       </ul>
-                      <p className="text-muted-foreground text-[10px]">{t("workflowKnowledge.chunkPreviewHint")}</p>
+                      <p className="text-muted-foreground text-xs">{t("workflowKnowledge.chunkPreviewHint")}</p>
                     </div>
                   ) : null}
                   <div className="flex flex-wrap items-center gap-2">
@@ -533,24 +533,24 @@ export function WorkflowKnowledgePanel() {
                   </div>
                 </form>
               ) : (
-                <p className="text-muted-foreground bg-sunken rounded-md px-3 py-2 text-[10px]">{t("permissions.knowledgeManageRequired")}</p>
+                <p className="text-muted-foreground bg-sunken rounded-md px-3 py-2 text-xs">{t("permissions.knowledgeManageRequired")}</p>
               )}
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-[11px] font-semibold">{t("workflowKnowledge.documentsTitle")}</h4>
+                <h4 className="text-xs font-semibold">{t("workflowKnowledge.documentsTitle")}</h4>
                 <Badge variant="secondary">{documentTotal}</Badge>
               </div>
               {!canViewKnowledge ? (
-                <p className="text-muted-foreground bg-sunken rounded-md px-3 py-2 text-[10px]">{t("permissions.knowledgeViewRequired")}</p>
+                <p className="text-muted-foreground bg-sunken rounded-md px-3 py-2 text-xs">{t("permissions.knowledgeViewRequired")}</p>
               ) : null}
               {canViewKnowledge && documents.isLoading ? <AgentLoading rows={2} /> : null}
               {canViewKnowledge && documents.isError ? (
                 <AgentError error={documents.error} onRetry={() => void documents.refetch()} />
               ) : null}
               {canViewKnowledge && !documents.isLoading && !documents.isError && documentRecords.length === 0 ? (
-                <p className="text-muted-foreground rounded-md border border-dashed border-[var(--color-border-strong)] px-3 py-4 text-center text-[11px]">{t("workflowKnowledge.noDocuments")}</p>
+                <p className="text-muted-foreground rounded-md border border-dashed border-[var(--color-border-strong)] px-3 py-4 text-center text-xs">{t("workflowKnowledge.noDocuments")}</p>
               ) : null}
               {documentRecords.map((item) => {
                 const target = documentKeyOf(item);
@@ -566,11 +566,11 @@ export function WorkflowKnowledgePanel() {
                       className="hover:bg-sunken/60 min-w-0 flex-1 rounded-l-md px-3 py-2 text-left transition-colors disabled:cursor-not-allowed"
                     >
                       <span className="flex items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate text-[11px] font-medium">{item.document_id}</span>
+                        <span className="min-w-0 flex-1 truncate text-xs font-medium">{item.document_id}</span>
                         <Eye className="text-muted-foreground size-3 shrink-0" />
                       </span>
-                      <span className="text-muted-foreground mt-0.5 block font-mono text-[9px] break-all">{item.version}</span>
-                      <span className="text-muted-foreground mt-1 block text-[10px]">
+                      <span className="text-muted-foreground mt-0.5 block font-mono text-xs break-all">{item.version}</span>
+                      <span className="text-muted-foreground mt-1 block text-xs">
                         {[item.department, item.permission, item.chunk_count, formatAgentTime(item.created_at)].filter((value) => value !== undefined && value !== null && value !== "" && value !== "-").join(" · ") || "-"}
                       </span>
                     </button>
@@ -599,7 +599,7 @@ export function WorkflowKnowledgePanel() {
                   <Button size="icon" variant="ghost" className="size-7" aria-label={t("common.previous")} disabled={documentPage <= 1 || documents.isFetching} onClick={() => setDocumentPage((value) => value - 1)}>
                     <ChevronDown className="size-3 rotate-90" />
                   </Button>
-                  <span className="text-muted-foreground text-[10px]">{t("tasks.page", { page: documentPage, pages: documentPageCount })}</span>
+                  <span className="text-muted-foreground text-xs">{t("tasks.page", { page: documentPage, pages: documentPageCount })}</span>
                   <Button size="icon" variant="ghost" className="size-7" aria-label={t("common.next")} disabled={documentPage >= documentPageCount || documents.isFetching} onClick={() => setDocumentPage((value) => value + 1)}>
                     <ChevronDown className="size-3 -rotate-90" />
                   </Button>
@@ -610,10 +610,10 @@ export function WorkflowKnowledgePanel() {
             <form className="space-y-3 border-t border-[var(--color-border-secondary)] pt-3" onSubmit={(event) => void submitSearch(event)}>
               <div className="flex items-center gap-2">
                 <BookOpen className="text-muted-foreground size-3.5" />
-                <h4 className="text-[11px] font-semibold">{t("workflowKnowledge.searchTitle")}</h4>
+                <h4 className="text-xs font-semibold">{t("workflowKnowledge.searchTitle")}</h4>
               </div>
               {!canSearchKnowledge ? (
-                <p className="text-muted-foreground bg-sunken rounded-md px-3 py-2 text-[10px]">{t("permissions.knowledgeSearchRequired")}</p>
+                <p className="text-muted-foreground bg-sunken rounded-md px-3 py-2 text-xs">{t("permissions.knowledgeSearchRequired")}</p>
               ) : null}
               <div className="flex items-end gap-2">
                 <div className="min-w-0 flex-1">
@@ -623,12 +623,12 @@ export function WorkflowKnowledgePanel() {
                     value={searchQuery}
                     disabled={!canSearchKnowledge}
                     placeholder={t("workflowKnowledge.searchPlaceholder")}
-                    className="text-[11px]"
+                    className="text-xs"
                     onChange={(event) => setSearchQuery(event.target.value)}
                   />
                 </div>
                 <div className="w-20">
-                  <Label htmlFor="agent-knowledge-top-k" className="mb-1.5 text-[9px]">{t("workflowKnowledge.topK")}</Label>
+                  <Label htmlFor="agent-knowledge-top-k" className="mb-1.5 text-xs">{t("workflowKnowledge.topK")}</Label>
                   <Input
                     id="agent-knowledge-top-k"
                     type="number"
@@ -636,7 +636,7 @@ export function WorkflowKnowledgePanel() {
                     max={20}
                     value={topK}
                     disabled={!canSearchKnowledge}
-                    className="text-[11px]"
+                    className="text-xs"
                     onChange={(event) => setTopK(event.target.value)}
                   />
                 </div>
@@ -644,24 +644,24 @@ export function WorkflowKnowledgePanel() {
                   {searchKnowledge.isPending ? <LoaderCircle className="motion-safe:animate-spin" /> : <Search />}
                 </Button>
               </div>
-              {searchFormError ? <p role="alert" className="text-[var(--color-error-text)] text-[11px]">{searchFormError}</p> : null}
+              {searchFormError ? <p role="alert" className="text-[var(--color-error-text)] text-xs">{searchFormError}</p> : null}
               {searchKnowledge.error ? <AgentError error={searchKnowledge.error} /> : null}
               {searchKnowledge.data ? (
                 <div className="space-y-2">
-                  <p className="text-muted-foreground text-[10px]">{t("workflowKnowledge.resultCount", { count: searchResults.length })}</p>
+                  <p className="text-muted-foreground text-xs">{t("workflowKnowledge.resultCount", { count: searchResults.length })}</p>
                   {searchResults.length === 0 ? (
-                    <p className="text-muted-foreground rounded-md border border-dashed border-[var(--color-border-strong)] px-3 py-4 text-center text-[11px]">{t("workflowKnowledge.noResults")}</p>
+                    <p className="text-muted-foreground rounded-md border border-dashed border-[var(--color-border-strong)] px-3 py-4 text-center text-xs">{t("workflowKnowledge.noResults")}</p>
                   ) : searchResults.map((hit, index) => (
                     <div key={`${hit.documentId ?? "hit"}-${index}`} className="rounded-md border border-[var(--color-border-secondary)] px-3 py-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-[11px] font-medium">{hit.title || hit.documentId || `${t("workflowKnowledge.result")} ${index + 1}`}</p>
+                        <p className="text-xs font-medium">{hit.title || hit.documentId || `${t("workflowKnowledge.result")} ${index + 1}`}</p>
                         {hit.score !== undefined ? <Badge variant="secondary">{hit.score}</Badge> : null}
                         {canViewKnowledge && typeof hit.documentId === "string" && typeof hit.version === "string" ? (
                           <Button
                             type="button"
                             size="sm"
                             variant="ghost"
-                            className="ml-auto h-6 px-2 text-[10px]"
+                            className="ml-auto h-6 px-2 text-xs"
                             onClick={() => openPreview({ documentId: hit.documentId as string, version: hit.version as string })}
                           >
                             <Eye className="size-3" />
@@ -669,11 +669,11 @@ export function WorkflowKnowledgePanel() {
                           </Button>
                         ) : null}
                       </div>
-                      {hit.documentId ? <p className="text-muted-foreground mt-0.5 font-mono text-[9px] break-all">{hit.documentId}</p> : null}
+                      {hit.documentId ? <p className="text-muted-foreground mt-0.5 font-mono text-xs break-all">{hit.documentId}</p> : null}
                       {hit.text || hit.content ? (
-                        <p className="text-muted-foreground mt-1 text-[10px] leading-4 whitespace-pre-wrap">{hit.text || hit.content}</p>
+                        <p className="text-muted-foreground mt-1 text-xs leading-4 whitespace-pre-wrap">{hit.text || hit.content}</p>
                       ) : (
-                        <pre className="bg-sunken mt-1 max-h-32 overflow-auto rounded p-2 text-[10px] whitespace-pre-wrap break-all">{formatAgentValue(hit)}</pre>
+                        <pre className="bg-sunken mt-1 max-h-32 overflow-auto rounded p-2 text-xs whitespace-pre-wrap break-all">{formatAgentValue(hit)}</pre>
                       )}
                     </div>
                   ))}
@@ -692,7 +692,7 @@ export function WorkflowKnowledgePanel() {
       >
         <DialogContent className="flex max-h-[85vh] flex-col gap-3 sm:max-w-3xl">
           <DialogHeader className="gap-1.5">
-            <DialogTitle className="flex items-center gap-2 font-mono text-[13px]">
+            <DialogTitle className="flex items-center gap-2 font-mono text-sm">
               <FileText className="size-4 shrink-0" />
               <span className="min-w-0 break-all">{previewTarget?.documentId}</span>
             </DialogTitle>
@@ -704,17 +704,17 @@ export function WorkflowKnowledgePanel() {
               {previewDocument?.permission ? <Badge variant="info">{previewDocument.permission}</Badge> : null}
               {previewDocument?.department ? <Badge variant="secondary">{previewDocument.department}</Badge> : null}
               {previewDocument ? (
-                <span className="text-muted-foreground text-[10px]">
+                <span className="text-muted-foreground text-xs">
                   {t("workflowKnowledge.charCount", { count: previewDocument.char_count })}
                 </span>
               ) : null}
               {previewDocument ? (
-                <span className="text-muted-foreground text-[10px]">
+                <span className="text-muted-foreground text-xs">
                   {t("workflowKnowledge.chunkCount", { count: previewDocument.chunk_count })}
                 </span>
               ) : null}
               {previewDocument?.created_at ? (
-                <span className="text-muted-foreground font-mono text-[10px]">{formatAgentTime(previewDocument.created_at)}</span>
+                <span className="text-muted-foreground font-mono text-xs">{formatAgentTime(previewDocument.created_at)}</span>
               ) : null}
             </div>
           </DialogHeader>
@@ -735,7 +735,7 @@ export function WorkflowKnowledgePanel() {
                     id="agent-knowledge-preview-filter"
                     value={previewFilter}
                     placeholder={t("workflowKnowledge.previewFilterPlaceholder")}
-                    className="text-[11px]"
+                    className="text-xs"
                     onChange={(event) => setPreviewFilter(event.target.value)}
                   />
                 </div>
@@ -762,7 +762,7 @@ export function WorkflowKnowledgePanel() {
 
               {deleteArmed ? (
                 <div className="border-[var(--color-error)]/25 bg-[var(--color-error-soft)] space-y-2 rounded-md border px-3 py-2">
-                  <p className="text-[var(--color-error-text)] text-[11px] leading-4">
+                  <p className="text-[var(--color-error-text)] text-xs leading-4">
                     {t("workflowKnowledge.deleteWarning", {
                       documentId: previewDocument.document_id,
                       version: previewDocument.version,
@@ -784,24 +784,24 @@ export function WorkflowKnowledgePanel() {
 
               <div className="min-h-24 flex-1 space-y-2 overflow-y-auto pr-1">
                 {previewDocument.chunks.length === 0 ? (
-                  <p className="text-muted-foreground rounded-md border border-dashed border-[var(--color-border-strong)] px-3 py-4 text-center text-[11px]">
+                  <p className="text-muted-foreground rounded-md border border-dashed border-[var(--color-border-strong)] px-3 py-4 text-center text-xs">
                     {t("workflowKnowledge.previewEmpty")}
                   </p>
                 ) : filteredChunks.length === 0 ? (
-                  <p className="text-muted-foreground rounded-md border border-dashed border-[var(--color-border-strong)] px-3 py-4 text-center text-[11px]">
+                  <p className="text-muted-foreground rounded-md border border-dashed border-[var(--color-border-strong)] px-3 py-4 text-center text-xs">
                     {t("workflowKnowledge.previewNoMatch")}
                   </p>
                 ) : filteredChunks.map((chunk) => (
                   <article key={chunk.chunk_id} className="rounded-md border border-[var(--color-border-secondary)] px-3 py-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-muted-foreground font-mono text-[9px]">
+                      <span className="text-muted-foreground font-mono text-xs">
                         {t("workflowKnowledge.chunkLabel", { index: chunk.chunk_id })}
                       </span>
-                      <span className="text-muted-foreground text-[9px]">
+                      <span className="text-muted-foreground text-xs">
                         {t("workflowKnowledge.chunkChars", { count: chunk.char_count })}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] leading-5 break-words whitespace-pre-wrap">
+                    <p className="mt-1 text-xs leading-5 break-words whitespace-pre-wrap">
                       {highlightKeyword(chunk.text, previewFilter)}
                     </p>
                   </article>
@@ -809,7 +809,7 @@ export function WorkflowKnowledgePanel() {
               </div>
 
               <DialogFooter className="items-center justify-between gap-2 sm:justify-between">
-                <p className="text-muted-foreground text-[10px]">
+                <p className="text-muted-foreground text-xs">
                   {t("workflowKnowledge.chunkMatch", { matched: filteredChunks.length, total: previewDocument.chunk_count })}
                 </p>
                 <Button type="button" size="sm" variant="ghost" onClick={closePreview}>

@@ -70,8 +70,8 @@ export function AssistancePredictionPanel({
         <div className="flex min-w-0 items-start gap-2">
           <Sparkles className="text-[var(--color-primary-text)] mt-0.5 size-4 shrink-0" />
           <div>
-            <h3 className="text-[12px] font-semibold">{t("assistance.title")}</h3>
-            <p className="text-muted-foreground mt-0.5 text-[10px]">
+            <h3 className="text-xs font-semibold">{t("assistance.title")}</h3>
+            <p className="text-muted-foreground mt-0.5 text-xs">
               {t("assistance.probability", {
                 value: Math.round(prediction.probability * 100),
               })}
@@ -90,7 +90,7 @@ export function AssistancePredictionPanel({
       {prediction.requires_human_confirmation ? (
         <div className="border-[var(--color-warning)]/25 bg-[var(--color-warning-soft)] flex items-start gap-2 rounded-md px-3 py-2">
           <ShieldAlert className="text-[var(--color-warning-text)] mt-0.5 size-3.5 shrink-0" />
-          <p className="text-[var(--color-warning-text)] text-[10px] leading-4">
+          <p className="text-[var(--color-warning-text)] text-xs leading-4">
             {t("assistance.humanConfirmation")}
           </p>
         </div>
@@ -108,14 +108,14 @@ export function AssistancePredictionPanel({
                 <div className="flex items-start gap-2">
                   <BookOpen className="text-muted-foreground mt-0.5 size-3.5 shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <h4 className="text-[11px] font-semibold">{article.title}</h4>
-                    <p className="text-muted-foreground mt-1 text-[10px] leading-4">
+                    <h4 className="text-xs font-semibold">{article.title}</h4>
+                    <p className="text-muted-foreground mt-1 text-xs leading-4">
                       {article.summary}
                     </p>
                   </div>
                   <Badge variant="outline">{article.permission}</Badge>
                 </div>
-                <ol className="text-muted-foreground mt-2 space-y-1 pl-5 text-[10px] leading-4">
+                <ol className="text-muted-foreground mt-2 space-y-1 pl-5 text-xs leading-4">
                   {article.steps.map((step, index) => (
                     <li key={`${article.article_id}-${index}`} className="list-decimal">
                       {step}
@@ -123,7 +123,7 @@ export function AssistancePredictionPanel({
                   ))}
                 </ol>
                 {article.approval_hint ? (
-                  <p className="text-[var(--color-warning-text)] mt-2 text-[10px]">
+                  <p className="text-[var(--color-warning-text)] mt-2 text-xs">
                     {t("assistance.approvalHint")}: {article.approval_hint}
                   </p>
                 ) : null}
@@ -152,7 +152,7 @@ export function AssistancePredictionPanel({
                     {t("assistance.notHelpful")}
                   </Button>
                   {articleSubmitted && feedback.isSuccess ? (
-                    <span className="text-[var(--color-success-text)] inline-flex items-center gap-1 text-[10px]">
+                    <span className="text-[var(--color-success-text)] inline-flex items-center gap-1 text-xs">
                       <Check className="size-3" />
                       {t("assistance.feedbackRecorded")}
                     </span>
@@ -163,7 +163,7 @@ export function AssistancePredictionPanel({
           })}
         </div>
       ) : (
-        <p className="text-muted-foreground text-[10px]">{t("assistance.noKnowledge")}</p>
+        <p className="text-muted-foreground text-xs">{t("assistance.noKnowledge")}</p>
       )}
 
       {feedback.error ? <AgentError error={feedback.error} /> : null}

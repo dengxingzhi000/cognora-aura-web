@@ -23,10 +23,10 @@ export function AgentError({
     >
       <AlertTriangle className="text-[var(--color-error-text)] mt-0.5 size-4 shrink-0" />
       <div className="min-w-0 flex-1">
-        <p className="text-[var(--color-error-text)] text-[13px] font-medium">
+        <p className="text-[var(--color-error-text)] text-sm font-medium">
           {t("errors.requestFailed")}
         </p>
-        <p className="text-muted-foreground mt-0.5 break-words text-[11px]">
+        <p className="text-muted-foreground mt-0.5 break-words text-xs">
           {toApiError(error).message}
         </p>
       </div>
@@ -56,7 +56,7 @@ export function AgentAccessDenied() {
         <LockKeyhole className="size-5" />
       </span>
       <h2 className="text-sm font-semibold">{t("permissions.denied")}</h2>
-      <p className="text-muted-foreground mt-2 max-w-md text-[12px] leading-5">
+      <p className="text-muted-foreground mt-2 max-w-md text-xs leading-5">
         {t("permissions.deniedDescription")}
       </p>
     </div>
@@ -80,10 +80,10 @@ export function AgentJson({ label, value }: { label: string; value: unknown }) {
   const text = formatAgentValue(value);
   return (
     <div>
-      <p className="text-muted-foreground text-[10px] font-medium tracking-[0.08em] uppercase">
+      <p className="text-muted-foreground text-xs font-medium tracking-[0.08em] uppercase">
         {label}
       </p>
-      <pre className="bg-sunken mt-1.5 max-h-52 overflow-auto rounded-md p-3 font-mono text-[11px] leading-5 whitespace-pre-wrap break-all">
+      <pre className="bg-sunken mt-1.5 max-h-52 overflow-auto rounded-md p-3 font-mono text-xs leading-5 whitespace-pre-wrap break-all">
         {text}
       </pre>
       {text === "-" ? (

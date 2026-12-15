@@ -328,7 +328,7 @@ export function EnterpriseAgentChat() {
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold">{t("chat.title")}</h2>
-              <p className="text-muted-foreground mt-0.5 text-[11px]">{t("chat.description")}</p>
+              <p className="text-muted-foreground mt-0.5 text-xs">{t("chat.description")}</p>
             </div>
             {canPredict ? (
               <Button
@@ -373,15 +373,15 @@ export function EnterpriseAgentChat() {
                 <Bot className="size-6" />
               </span>
               <h3 className="text-sm font-semibold">{t("chat.emptyTitle")}</h3>
-              <p className="text-muted-foreground mt-2 max-w-sm text-[12px] leading-5">{t("chat.emptyDescription")}</p>
+              <p className="text-muted-foreground mt-2 max-w-sm text-xs leading-5">{t("chat.emptyDescription")}</p>
               <div className="mt-6 w-full max-w-lg">
-                <p className="text-muted-foreground mb-2 text-[9px] font-medium tracking-[0.08em] uppercase">{t("chat.suggestionsTitle")}</p>
+                <p className="text-muted-foreground mb-2 text-xs font-medium tracking-[0.08em] uppercase">{t("chat.suggestionsTitle")}</p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {suggestions.map((suggestion) => (
                     <button
                       key={suggestion}
                       type="button"
-                      className="bg-card hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary-soft)] rounded-full border border-[var(--color-border-secondary)] px-3 py-1.5 text-[10px] transition-colors"
+                      className="bg-card hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary-soft)] rounded-full border border-[var(--color-border-secondary)] px-3 py-1.5 text-xs transition-colors"
                       onClick={() => {
                         setMessage(suggestion);
                         inputRef.current?.focus();
@@ -407,7 +407,7 @@ export function EnterpriseAgentChat() {
               </span>
               <div className={cn("min-w-0 max-w-[85%]", entry.role === "user" && "text-right")}>
                 <div className={cn(
-                  "rounded-lg px-3.5 py-3 text-[12px] leading-5 whitespace-pre-wrap break-words",
+                  "rounded-lg px-3.5 py-3 text-xs leading-5 whitespace-pre-wrap break-words",
                   entry.role === "user"
                     ? "bg-[var(--color-primary-soft)] text-foreground"
                     : "bg-sunken text-foreground",
@@ -422,9 +422,9 @@ export function EnterpriseAgentChat() {
                           ? t(`statuses.${entry.response.status.toUpperCase()}`)
                           : entry.response.status}
                       </Badge>
-                      <span className="text-muted-foreground font-mono text-[9px]">{entry.response.trace_id}</span>
+                      <span className="text-muted-foreground font-mono text-xs">{entry.response.trace_id}</span>
                     </div>
-                    <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 font-mono text-[9px]">
+                    <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">
                       <span>{t("chat.task")}: {entry.response.task_id}</span>
                       {entry.response.token_usage !== undefined ? (
                         <span>{t("chat.tokens")}: {formatAgentValue(entry.response.token_usage)}</span>
@@ -440,7 +440,7 @@ export function EnterpriseAgentChat() {
           ))}
 
           {chat.isPending ? (
-            <div role="status" className="text-muted-foreground flex items-center gap-2 text-[11px]">
+            <div role="status" className="text-muted-foreground flex items-center gap-2 text-xs">
               <LoaderCircle className="motion-safe:animate-spin size-4" />
               {t("chat.sending")}
             </div>
@@ -452,10 +452,10 @@ export function EnterpriseAgentChat() {
             <div className="flex items-start gap-2">
               <ShieldCheck className="text-[var(--color-warning-text)] mt-0.5 size-4 shrink-0" />
               <div className="min-w-0 flex-1">
-                <h3 className="text-[var(--color-warning-text)] text-[12px] font-semibold">{t("chat.pausedTitle")}</h3>
-                <p className="text-muted-foreground mt-0.5 text-[11px] leading-5">{t("chat.pausedDescription")}</p>
+                <h3 className="text-[var(--color-warning-text)] text-xs font-semibold">{t("chat.pausedTitle")}</h3>
+                <p className="text-muted-foreground mt-0.5 text-xs leading-5">{t("chat.pausedDescription")}</p>
                 {latest.approval_tool ? (
-                  <p className="mt-2 font-mono text-[11px]"><span className="text-muted-foreground">{t("chat.approvalTool")}: </span>{latest.approval_tool}</p>
+                  <p className="mt-2 font-mono text-xs"><span className="text-muted-foreground">{t("chat.approvalTool")}: </span>{latest.approval_tool}</p>
                 ) : null}
                 {latest.approval_args ? <AgentJson label={t("chat.approvalArgs")} value={latest.approval_args} /> : null}
                 {decisionError || resumeError || decide.error || resume.error ? (
@@ -463,10 +463,10 @@ export function EnterpriseAgentChat() {
                 ) : null}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {!canDecide && latest.approval_id ? (
-                    <p className="text-muted-foreground text-[10px]">{t("permissions.enterpriseDecideRequired")}</p>
+                    <p className="text-muted-foreground text-xs">{t("permissions.enterpriseDecideRequired")}</p>
                   ) : null}
                   {!canResume && !latest.approval_id ? (
-                    <p className="text-muted-foreground text-[10px]">{t("permissions.enterpriseResumeRequired")}</p>
+                    <p className="text-muted-foreground text-xs">{t("permissions.enterpriseResumeRequired")}</p>
                   ) : null}
                   {latest.approval_id ? (
                     <>
@@ -491,7 +491,7 @@ export function EnterpriseAgentChat() {
         ) : null}
 
         <div className="bg-card border-t border-[var(--color-border-secondary)] p-3 sm:p-4">
-          {!canChat ? <p className="text-muted-foreground mb-2 text-[10px]">{t("permissions.chatRequired")}</p> : null}
+          {!canChat ? <p className="text-muted-foreground mb-2 text-xs">{t("permissions.chatRequired")}</p> : null}
           {chatError || chat.error ? <div className="mb-2"><AgentError error={chatError ?? chat.error} /></div> : null}
           <div className="bg-sunken/60 flex items-end gap-2 rounded-lg border border-[var(--color-border-secondary)] p-2">
             <Textarea
@@ -502,7 +502,7 @@ export function EnterpriseAgentChat() {
               disabled={!canChat}
               aria-label={t("chat.inputLabel")}
               placeholder={t("chat.placeholder")}
-              className="max-h-36 min-h-16 flex-1 resize-y text-[12px]"
+              className="max-h-36 min-h-16 flex-1 resize-y text-xs"
               onChange={(event) => {
                 setMessage(event.target.value);
                 behavior.setCompletion(Math.min(1, event.target.value.length / 80));
@@ -526,7 +526,7 @@ export function EnterpriseAgentChat() {
               {chat.isPending ? <LoaderCircle className="motion-safe:animate-spin" /> : <Send />}
             </Button>
           </div>
-          <p className="text-muted-foreground mt-1.5 px-1 text-[9px]">{t("chat.hint")}</p>
+          <p className="text-muted-foreground mt-1.5 px-1 text-xs">{t("chat.hint")}</p>
         </div>
       </div>
       </section>

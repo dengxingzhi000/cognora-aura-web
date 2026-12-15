@@ -46,12 +46,12 @@ function CapabilityContent({ canRead, enterprise, isLoading, isError, error, onR
             <Workflow className="size-4" />
           </span>
           <div>
-            <h2 className="text-[12px] font-semibold">{t("capabilities.title")}</h2>
-            <p className="text-muted-foreground text-[9px]">{t("capabilities.runtime")}</p>
+            <h2 className="text-xs font-semibold">{t("capabilities.title")}</h2>
+            <p className="text-muted-foreground text-xs">{t("capabilities.runtime")}</p>
           </div>
         </div>
         {enterprise ? (
-          <span className="flex items-center gap-1.5 text-[9px] text-[var(--color-success-text)]">
+          <span className="flex items-center gap-1.5 text-xs text-[var(--color-success-text)]">
             <span className="size-1.5 rounded-full bg-[var(--color-success)]" />
             {t("overview.online")}
           </span>
@@ -59,7 +59,7 @@ function CapabilityContent({ canRead, enterprise, isLoading, isError, error, onR
       </div>
       ) : null}
 
-      {!canRead ? <p className="text-muted-foreground mt-3 text-[10px]">{t("permissions.capabilitiesRequired")}</p> : null}
+      {!canRead ? <p className="text-muted-foreground mt-3 text-xs">{t("permissions.capabilitiesRequired")}</p> : null}
       {isLoading ? <AgentLoading rows={3} /> : null}
       {isError ? <div className="mt-3"><AgentError error={error} onRetry={onRetry} /></div> : null}
 
@@ -67,7 +67,7 @@ function CapabilityContent({ canRead, enterprise, isLoading, isError, error, onR
         <div className="mt-4 space-y-4">
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-muted-foreground flex items-center gap-1.5 text-[9px] font-medium tracking-[0.08em] uppercase">
+              <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium tracking-[0.08em] uppercase">
                 <Wrench className="size-3" />
                 {t("capabilities.tools")}
               </span>
@@ -75,15 +75,15 @@ function CapabilityContent({ canRead, enterprise, isLoading, isError, error, onR
             </div>
             <div className="max-h-36 space-y-1 overflow-auto pr-1 xl:max-h-40">
               {enterprise.tools.length ? enterprise.tools.map((tool) => (
-                <div key={tool} className="bg-card rounded border border-[var(--color-border-secondary)] px-2 py-1.5 font-mono text-[10px]">
+                <div key={tool} className="bg-card rounded border border-[var(--color-border-secondary)] px-2 py-1.5 font-mono text-xs">
                   {tool}
                 </div>
-              )) : <p className="text-muted-foreground text-[11px]">{t("capabilities.noTools")}</p>}
+              )) : <p className="text-muted-foreground text-xs">{t("capabilities.noTools")}</p>}
             </div>
           </div>
           <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[var(--color-border-secondary)] pt-3 xl:grid-cols-1">
             {features.map((feature) => (
-              <div key={feature.key} className="flex items-center justify-between gap-2 text-[10px]">
+              <div key={feature.key} className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-muted-foreground flex items-center gap-1.5">
                   <feature.icon className="size-3" />
                   {feature.label}
@@ -111,7 +111,7 @@ export function EnterpriseCapabilities(props: CapabilityProps) {
       </aside>
       <details className="group bg-sunken/40 border-b border-[var(--color-border-secondary)] xl:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
-          <span className="flex items-center gap-2 text-[12px] font-semibold">
+          <span className="flex items-center gap-2 text-xs font-semibold">
             <Workflow className="text-[var(--color-primary-text)] size-4" />
             {t("capabilities.title")}
           </span>

@@ -108,41 +108,41 @@ export function UnifiedTaskDetailDialog({
           <div className="space-y-5">
             <div className="grid gap-3 rounded-lg border border-[var(--color-border-secondary)] bg-sunken/40 p-3 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <p className="text-muted-foreground text-[9px] tracking-[0.08em] uppercase">{t("tasks.id")}</p>
-                <p className="mt-1 font-mono text-[10px] break-all">{task.id}</p>
+                <p className="text-muted-foreground text-xs tracking-[0.08em] uppercase">{t("tasks.id")}</p>
+                <p className="mt-1 font-mono text-xs break-all">{task.id}</p>
               </div>
               <div>
-                <p className="text-muted-foreground text-[9px] tracking-[0.08em] uppercase">{t("tasks.type")}</p>
-                <p className="mt-1 text-[11px]">{t(`agentTypes.${task.agentType}`)}</p>
+                <p className="text-muted-foreground text-xs tracking-[0.08em] uppercase">{t("tasks.type")}</p>
+                <p className="mt-1 text-xs">{t(`agentTypes.${task.agentType}`)}</p>
               </div>
               <div>
-                <p className="text-muted-foreground text-[9px] tracking-[0.08em] uppercase">{t("tasks.externalTaskId")}</p>
-                <p className="mt-1 font-mono text-[10px] break-all">{task.externalTaskId || "-"}</p>
+                <p className="text-muted-foreground text-xs tracking-[0.08em] uppercase">{t("tasks.externalTaskId")}</p>
+                <p className="mt-1 font-mono text-xs break-all">{task.externalTaskId || "-"}</p>
               </div>
               <div>
-                <p className="text-muted-foreground text-[9px] tracking-[0.08em] uppercase">{t("tasks.updatedAt")}</p>
-                <p className="mt-1 font-mono text-[10px]">{formatAgentTime(task.updatedAt ?? task.createdAt)}</p>
+                <p className="text-muted-foreground text-xs tracking-[0.08em] uppercase">{t("tasks.updatedAt")}</p>
+                <p className="mt-1 font-mono text-xs">{formatAgentTime(task.updatedAt ?? task.createdAt)}</p>
               </div>
               <div>
-                <p className="text-muted-foreground text-[9px] tracking-[0.08em] uppercase">{t("tasks.userId")}</p>
-                <p className="mt-1 font-mono text-[10px] break-all">{task.userId}</p>
+                <p className="text-muted-foreground text-xs tracking-[0.08em] uppercase">{t("tasks.userId")}</p>
+                <p className="mt-1 font-mono text-xs break-all">{task.userId}</p>
               </div>
               <div>
-                <p className="text-muted-foreground text-[9px] tracking-[0.08em] uppercase">{t("tasks.tenantId")}</p>
-                <p className="mt-1 font-mono text-[10px] break-all">{task.tenantId}</p>
+                <p className="text-muted-foreground text-xs tracking-[0.08em] uppercase">{t("tasks.tenantId")}</p>
+                <p className="mt-1 font-mono text-xs break-all">{task.tenantId}</p>
               </div>
               <div>
-                <p className="text-muted-foreground text-[9px] tracking-[0.08em] uppercase">{t("tasks.createdAt")}</p>
-                <p className="mt-1 font-mono text-[10px]">{formatAgentTime(task.createdAt)}</p>
+                <p className="text-muted-foreground text-xs tracking-[0.08em] uppercase">{t("tasks.createdAt")}</p>
+                <p className="mt-1 font-mono text-xs">{formatAgentTime(task.createdAt)}</p>
               </div>
               <div>
-                <p className="text-muted-foreground text-[9px] tracking-[0.08em] uppercase">{t("tasks.approvalId")}</p>
-                <p className="mt-1 font-mono text-[10px] break-all">{task.approvalId || "-"}</p>
+                <p className="text-muted-foreground text-xs tracking-[0.08em] uppercase">{t("tasks.approvalId")}</p>
+                <p className="mt-1 font-mono text-xs break-all">{task.approvalId || "-"}</p>
               </div>
             </div>
 
             {task.summary ? (
-              <p className="text-muted-foreground text-[12px] leading-5">{task.summary}</p>
+              <p className="text-muted-foreground text-xs leading-5">{task.summary}</p>
             ) : null}
             {task.payload !== undefined && task.payload !== null ? (
               <AgentJson label={t("tasks.payload")} value={task.payload} />
@@ -153,12 +153,12 @@ export function UnifiedTaskDetailDialog({
 
             {waiting ? (
               <div className="border-[var(--color-warning)]/25 bg-[var(--color-warning-soft)] rounded-lg border p-3">
-                <p className="text-[var(--color-warning-text)] text-[12px] font-semibold">{t("tasks.waitingTitle")}</p>
-                <p className="text-muted-foreground mt-1 text-[11px] leading-5">
+                <p className="text-[var(--color-warning-text)] text-xs font-semibold">{t("tasks.waitingTitle")}</p>
+                <p className="text-muted-foreground mt-1 text-xs leading-5">
                   {task.agentType === "ENTERPRISE" ? t("tasks.enterpriseApprovalHint") : t("tasks.approvalHint")}
                 </p>
                 {!canDecide ? (
-                  <p className="text-muted-foreground mt-2 text-[10px]">{t("permissions.tasksDecideRequired")}</p>
+                  <p className="text-muted-foreground mt-2 text-xs">{t("permissions.tasksDecideRequired")}</p>
                 ) : null}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button
@@ -184,10 +184,10 @@ export function UnifiedTaskDetailDialog({
 
             {approved ? (
               <div className="border-[var(--color-warning)]/25 bg-[var(--color-warning-soft)] rounded-lg border p-3">
-                <p className="text-[var(--color-warning-text)] text-[12px] font-semibold">{t("tasks.approvedTitle")}</p>
-                <p className="text-muted-foreground mt-1 text-[11px] leading-5">{t("tasks.approvedHint")}</p>
+                <p className="text-[var(--color-warning-text)] text-xs font-semibold">{t("tasks.approvedTitle")}</p>
+                <p className="text-muted-foreground mt-1 text-xs leading-5">{t("tasks.approvedHint")}</p>
                 {!canResume ? (
-                  <p className="text-muted-foreground mt-2 text-[10px]">{t("permissions.tasksResumeRequired")}</p>
+                  <p className="text-muted-foreground mt-2 text-xs">{t("permissions.tasksResumeRequired")}</p>
                 ) : null}
                 <Button
                   size="sm"
