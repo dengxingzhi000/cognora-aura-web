@@ -3,13 +3,12 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import { message } from 'antd'
-import { ArrowLeft, Check, Minus, Plus, ShoppingCart } from 'lucide-react'
+import { toast } from "@/lib/toast";
+import { ArrowRight, Check, Minus, Plus, ShoppingCart } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Separator } from '@/components/ui/separator'
+import { cn } from '@/lib/utils'
 import { toApiError } from '@/lib/api/envelope'
 import { mallApi, searchApi } from '@/lib/api/services/ecommerce'
 import { productApiService } from '@/lib/api/services/product'
@@ -19,6 +18,7 @@ import { ProductCard } from './product-card'
 export default function ShopProductDetail({ productId }: { productId: string }) {
   const userId = useAuthStore((state) => state.user?.id ?? null)
   const [selectedSkuId, setSelectedSkuId] = useState<string | null>(null)
+  const [activeImage, setActiveImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
 
   const spuQuery = useQuery({
@@ -59,16 +59,17 @@ export default function ShopProductDetail({ productId }: { productId: string }) 
     return [...new Set(values)]
   }, [spu, selectedSku])
 
+  const mainImage = gallery[activeImage] ?? gallery[0]
   const price = selectedSku?.sellingPrice ?? spu?.minPrice ?? 0
   const stock = selectedSku?.availableStock ?? selectedSku?.stock ?? spu?.totalStock ?? 0
 
   const addToCart = async () => {
     if (!userId) {
-      message.warning('请先登录后再加入购物车')
+      toast.warning('请先登录后再加入购物车')
       return
     }
     if (!spu || !selectedSku) {
-      message.warning('该商品暂无可售 SKU')
+      toast.warning('该商品暂无可售 SKU')
       return
     }
     try {
@@ -78,20 +79,21 @@ export default function ShopProductDetail({ productId }: { productId: string }) 
         skuId: Number(selectedSku.id),
         quantity,
       })
-      message.success('已加入购物车')
+      toast.success('已加入购物车')
     } catch (error) {
-      message.error(toApiError(error).message)
+      toast.error(toApiError(error).message)
     }
   }
 
   if (spuQuery.isLoading) {
     return (
-      <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr]">
-        <div className="aspect-square animate-pulse rounded-2xl bg-[var(--color-bg-sunken)]" />
+      <div className="grid gap-10 lg:grid-cols-[1.05fr_1fr]">
+        <div className="shop-skeleton aspect-square" />
         <div className="space-y-4">
-          <div className="h-8 w-2/3 animate-pulse rounded bg-[var(--color-bg-sunken)]" />
-          <div className="h-5 w-1/3 animate-pulse rounded bg-[var(--color-bg-sunken)]" />
-          <div className="h-24 animate-pulse rounded bg-[var(--color-bg-sunken)]" />
+          <div className="h-3 w-24 bg-[var(--shop-well)]" />
+          <div className="h-9 w-3/4 bg-[var(--shop-well)]" />
+          <div className="h-32 w-full bg-[var(--shop-well)]" />
+          <div className="h-12 w-full bg-[var(--shop-well)]" />
         </div>
       </div>
     )
@@ -99,9 +101,13 @@ export default function ShopProductDetail({ productId }: { productId: string }) 
 
   if (spuQuery.isError || !spu) {
     return (
-      <div className="rounded-xl border border-dashed border-[var(--color-border-secondary)] bg-white px-6 py-20 text-center">
-        <p className="text-sm font-medium">商品不存在或已下架</p>
-        <Button asChild variant="outline" className="mt-4">
+      <div className="shop-empty">
+        <p className="shop-empty__eyebrow">PRODUCT UNAVAILABLE</p>
+        <p className="mt-3 text-[15px] font-medium">商品不存在或已下架</p>
+        <p className="mt-1 text-xs text-[var(--shop-ink-soft)]">
+          换一件商品看看，或回到首页重新挑选。
+        </p>
+        <Button asChild variant="outline" className="mt-5">
           <Link href="/shop">返回商城</Link>
         </Button>
       </div>
@@ -109,74 +115,89 @@ export default function ShopProductDetail({ productId }: { productId: string }) 
   }
 
   return (
-    <div className="space-y-10">
-      <div className="flex items-center gap-2 text-[12px] text-[var(--color-text-secondary)]">
-        <Link href="/shop" className="inline-flex items-center gap-1 hover:text-[var(--color-primary-text)]">
-          <ArrowLeft className="size-3.5" />
+    <div className="space-y-14">
+      <nav
+        className="flex flex-wrap items-center gap-2 text-xs text-[var(--shop-mute)]"
+        aria-label="面包屑"
+      >
+        <Link href="/shop" className="hover:text-[var(--shop-ink)]">
           商城首页
         </Link>
-        <span>/</span>
-        <span className="truncate">{spu.spuName}</span>
-      </div>
+        <span aria-hidden>/</span>
+        <Link href="/shop/search" className="hover:text-[var(--shop-ink)]">
+          全部商品
+        </Link>
+        <span aria-hidden>/</span>
+        <span className="truncate text-[var(--shop-ink)]">{spu.spuName}</span>
+      </nav>
 
-      <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr]">
+      <div className="grid gap-10 lg:grid-cols-[1.05fr_1fr]">
         <div className="space-y-3">
-          <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl border border-[var(--color-border-secondary)] bg-[var(--color-bg-sunken)]">
-            {gallery[0] ? (
-              <img src={gallery[0]} alt={spu.spuName ?? '商品'} className="size-full object-cover" />
+          <div className="flex aspect-square items-center justify-center overflow-hidden border border-[var(--shop-rule)] bg-[var(--shop-well)]">
+            {mainImage ? (
+              <img src={mainImage} alt={spu.spuName ?? '商品'} className="size-full object-cover" />
             ) : (
-              <span className="font-serif text-6xl text-[var(--color-primary-text)]/30">
+              <span className="font-serif text-7xl text-[var(--shop-ink)]/15" aria-hidden>
                 {(spu.spuName ?? 'S').slice(0, 1)}
               </span>
             )}
           </div>
+
           {gallery.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto">
-              {gallery.slice(0, 6).map((url) => (
-                <img
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {gallery.slice(0, 6).map((url, index) => (
+                <button
                   key={url}
-                  src={url}
-                  alt=""
-                  className="size-16 shrink-0 rounded-lg border border-[var(--color-border-secondary)] object-cover"
-                />
+                  type="button"
+                  onClick={() => setActiveImage(index)}
+                  aria-label={'查看第 ' + (index + 1) + ' 张图片'}
+                  aria-pressed={index === activeImage}
+                  className={cn(
+                    'size-16 shrink-0 overflow-hidden border bg-[var(--shop-well)] transition-colors',
+                    index === activeImage
+                      ? 'border-[var(--shop-ink)]'
+                      : 'border-[var(--shop-rule)] hover:border-[var(--shop-ink)]/40'
+                  )}
+                >
+                  <img src={url} alt="" className="size-full object-cover" />
+                </button>
               ))}
             </div>
           )}
         </div>
 
-        <div className="space-y-5">
-          <div className="space-y-2">
+        <div className="space-y-6">
+          <div>
             <div className="flex flex-wrap items-center gap-2">
-              {spu.brandId && <Badge variant="secondary">品牌 {spu.brandId}</Badge>}
-              {spu.status === 1 ? (
-                <Badge variant="success">在售</Badge>
-              ) : (
-                <Badge variant="secondary">未上架</Badge>
-              )}
+              <p className="shop-eyebrow">{spu.brandId ? '品牌直供' : 'SCM MALL'}</p>
+              <Badge variant={spu.status === 1 ? 'success' : 'secondary'}>
+                {spu.status === 1 ? '在售' : '未上架'}
+              </Badge>
             </div>
-            <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">
-              {spu.spuName ?? '未命名商品'}
-            </h1>
-            <p className="font-mono text-[11px] text-[var(--color-text-tertiary)]">
-              {spu.spuCode}
-            </p>
+            <h1 className="shop-page-title mt-3 leading-[1.2]">{spu.spuName ?? '未命名商品'}</h1>
+            <div className="mt-3 flex items-center gap-3">
+              <span className="shop-meta">{spu.spuCode}</span>
+              <span className="shop-tag__barcode text-[var(--shop-ink)]" aria-hidden />
+            </div>
           </div>
 
-          <div className="rounded-2xl bg-[var(--color-primary-soft)] px-5 py-4">
-            <p className="text-[10px] font-medium tracking-[0.14em] text-[var(--color-primary-text)] uppercase">
-              PRICE
-            </p>
-            <p className="mt-1 text-[30px] leading-none font-semibold text-[var(--color-primary-text)]">
-              ¥{Number(price ?? 0).toFixed(2)}
-            </p>
-            <p className="mt-1 text-[11px] text-[var(--color-text-secondary)]">
-              库存 {stock} 件 · 累计销量 {spu.totalSales ?? 0}
-            </p>
+          <div className="shop-tag shop-tag--lg">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="shop-eyebrow">PRICE</p>
+                <p className="shop-price shop-price--hero mt-1">
+                  ¥{Number(price ?? 0).toFixed(2)}
+                </p>
+              </div>
+              <p className="shop-meta">
+                库存 {stock} 件 · 已售 {spu.totalSales ?? 0}
+              </p>
+            </div>
           </div>
 
           {skus.length > 0 && (
             <div className="space-y-2">
-              <p className="text-[12px] font-medium">选择规格</p>
+              <p className="shop-eyebrow">规格</p>
               <div className="flex flex-wrap gap-2">
                 {skus.map((sku) => {
                   const active = String(sku.id) === String(selectedSku?.id)
@@ -185,15 +206,16 @@ export default function ShopProductDetail({ productId }: { productId: string }) 
                       key={sku.id}
                       type="button"
                       onClick={() => setSelectedSkuId(String(sku.id))}
-                      className={`rounded-lg border px-3 py-2 text-left text-[11px] transition-colors ${
-                        active
-                          ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]'
-                          : 'border-[var(--color-border-secondary)] bg-white hover:border-[var(--color-primary)]/40'
-                      }`}
+                      aria-pressed={active}
+                      className="shop-choice"
+                      data-active={active}
                     >
-                      <span className="block font-medium">{sku.skuName ?? sku.skuCode}</span>
-                      <span className="mt-0.5 block text-[10px] opacity-70">
-                        ¥{Number(sku.sellingPrice ?? price).toFixed(2)} · 库存 {sku.availableStock ?? sku.stock ?? 0}
+                      <span className="block text-xs font-medium">
+                        {sku.skuName ?? sku.skuCode}
+                      </span>
+                      <span className="shop-meta mt-0.5 block">
+                        ¥{Number(sku.sellingPrice ?? price).toFixed(2)} · 库存{' '}
+                        {sku.availableStock ?? sku.stock ?? 0}
                       </span>
                     </button>
                   )
@@ -202,55 +224,51 @@ export default function ShopProductDetail({ productId }: { productId: string }) 
             </div>
           )}
 
-          <div className="flex items-center gap-3">
-            <span className="text-[12px] text-[var(--color-text-secondary)]">数量</span>
-            <div className="flex items-center rounded-lg border border-[var(--color-border-secondary)] bg-white">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8 rounded-none"
-                aria-label="减少"
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="shop-eyebrow">数量</span>
+            <div className="flex items-center border border-[var(--shop-rule)]">
+              <button
+                type="button"
+                className="flex size-9 items-center justify-center text-[var(--shop-ink)] transition-colors hover:bg-[var(--shop-well)] disabled:opacity-40"
+                aria-label="减少数量"
+                disabled={quantity <= 1}
                 onClick={() => setQuantity((value) => Math.max(1, value - 1))}
               >
-                <Minus className="size-3.5" />
-              </Button>
-              <Input
+                <Minus className="size-3.5" aria-hidden />
+              </button>
+              <input
                 value={quantity}
                 onChange={(event) =>
                   setQuantity(Math.max(1, Number(event.target.value) || 1))
                 }
-                className="h-8 w-14 rounded-none border-0 text-center text-xs shadow-none"
+                inputMode="numeric"
+                aria-label="购买数量"
+                className="h-9 w-12 border-0 bg-transparent text-center text-sm tabular-nums outline-none"
               />
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8 rounded-none"
-                aria-label="增加"
+              <button
+                type="button"
+                className="flex size-9 items-center justify-center text-[var(--shop-ink)] transition-colors hover:bg-[var(--shop-well)] disabled:opacity-40"
+                aria-label="增加数量"
+                disabled={stock > 0 && quantity >= stock}
                 onClick={() =>
-                  setQuantity((value) =>
-                    stock > 0 ? Math.min(stock, value + 1) : value + 1
-                  )
+                  setQuantity((value) => (stock > 0 ? Math.min(stock, value + 1) : value + 1))
                 }
               >
-                <Plus className="size-3.5" />
-              </Button>
+                <Plus className="size-3.5" aria-hidden />
+              </button>
             </div>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <Button
-              className="h-11 flex-1"
+              className="h-12 flex-1"
               disabled={!selectedSku || stock === 0}
               onClick={() => void addToCart()}
             >
               <ShoppingCart />
               {stock === 0 ? '暂时缺货' : '加入购物车'}
             </Button>
-            <Button
-              asChild
-              variant="outline"
-              className="h-11"
-            >
+            <Button asChild variant="outline" className="h-12">
               <Link href="/shop/cart">
                 <Check />
                 去购物车
@@ -259,28 +277,29 @@ export default function ShopProductDetail({ productId }: { productId: string }) 
           </div>
 
           {spu.description && (
-            <>
-              <Separator />
-              <div className="space-y-1">
-                <p className="text-[12px] font-medium">商品描述</p>
-                <p className="text-[12px] leading-6 whitespace-pre-line text-[var(--color-text-secondary)]">
-                  {spu.description}
-                </p>
-              </div>
-            </>
+            <div className="border-t border-[var(--shop-rule)] pt-5">
+              <p className="shop-eyebrow">商品描述</p>
+              <p className="mt-2 whitespace-pre-line text-sm leading-7 text-[var(--shop-ink-soft)]">
+                {spu.description}
+              </p>
+            </div>
           )}
         </div>
       </div>
 
       {(similarQuery.data?.length ?? 0) > 0 && (
-        <section className="space-y-4">
-          <div>
-            <p className="text-[10px] font-medium tracking-[0.16em] text-[var(--color-text-tertiary)] uppercase">
-              YOU MAY ALSO LIKE
-            </p>
-            <h2 className="mt-1 text-[20px] font-semibold">相似商品</h2>
+        <section className="space-y-5">
+          <div className="shop-section__head">
+            <div>
+              <p className="shop-eyebrow">YOU MAY ALSO LIKE</p>
+              <h2 className="shop-title mt-1.5">相似商品</h2>
+            </div>
+            <Link href="/shop/search" className="shop-more">
+              全部商品
+              <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="shop-shelf shop-shelf--4">
             {similarQuery.data!.map((product) => (
               <ProductCard
                 key={product.id ?? product.productId}
@@ -303,4 +322,3 @@ export default function ShopProductDetail({ productId }: { productId: string }) 
     </div>
   )
 }
-

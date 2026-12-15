@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 import { Coins, MapPin, UserRound } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
@@ -86,10 +86,10 @@ export default function ShopMember() {
     mutationFn: () =>
       memberApi.register({ userId: userId!, nickname: registerNickname.trim() }),
     onSuccess: () => {
-      message.success('会员注册成功')
+      toast.success('会员注册成功')
       invalidateMember()
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 
   const updateProfile = useMutation({
@@ -101,17 +101,17 @@ export default function ShopMember() {
         birthday: profileForm.birthday || undefined,
       }),
     onSuccess: () => {
-      message.success('资料已更新')
+      toast.success('资料已更新')
       setProfileOpen(false)
       invalidateMember()
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 
   const createAddress = useMutation({
     mutationFn: () => memberApi.addresses.create(userId!, addressForm),
     onSuccess: () => {
-      message.success('地址已新增')
+      toast.success('地址已新增')
       setAddressOpen(false)
       setAddressForm({
         receiverName: '',
@@ -123,32 +123,34 @@ export default function ShopMember() {
       })
       invalidateMember()
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 
   const removeAddress = useMutation({
     mutationFn: (addressId: number) => memberApi.addresses.remove(userId!, addressId),
     onSuccess: () => {
-      message.success('地址已删除')
+      toast.success('地址已删除')
       invalidateMember()
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 
   const setDefault = useMutation({
     mutationFn: (addressId: number) => memberApi.addresses.setDefault(userId!, addressId),
     onSuccess: () => {
-      message.success('默认地址已更新')
+      toast.success('默认地址已更新')
       invalidateMember()
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 
   if (!userId) {
     return (
-      <div className="rounded-2xl border border-dashed border-[var(--color-border-secondary)] bg-white px-6 py-20 text-center">
-        <h2 className="text-[16px] font-semibold">请先登录</h2>
-        <Button asChild className="mt-4">
+      <div className="shop-empty">
+        <p className="shop-empty__eyebrow">SIGN IN REQUIRED</p>
+        <p className="mt-3 text-[15px] font-medium">请先登录</p>
+        <p className="mt-1 text-xs text-[var(--shop-ink-soft)]">登录后即可查看会员等级、积分与收货地址。</p>
+        <Button asChild className="mt-5">
           <Link href="/login">去登录</Link>
         </Button>
       </div>
@@ -156,19 +158,20 @@ export default function ShopMember() {
   }
 
   if (memberQuery.isLoading) {
-    return <div className="h-64 animate-pulse rounded-2xl bg-[var(--color-bg-sunken)]" />
+    return <div className="shop-skeleton h-64" />
   }
 
   const member = memberQuery.data
 
   if (!member) {
     return (
-      <div className="mx-auto max-w-md rounded-2xl border border-[var(--color-border-secondary)] bg-white p-6 text-center">
-        <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]">
-          <UserRound className="size-6" />
+      <div className="mx-auto max-w-md border border-[var(--shop-rule)] bg-white p-8 text-center">
+        <span className="mx-auto flex size-11 items-center justify-center bg-[var(--shop-violet-wash)] text-[var(--shop-violet)]">
+          <UserRound className="size-5" />
         </span>
-        <h1 className="mt-4 text-[18px] font-semibold">注册会员</h1>
-        <p className="mt-1 text-[12px] text-[var(--color-text-secondary)]">
+        <p className="shop-empty__eyebrow mt-4">NOT A MEMBER YET</p>
+        <h1 className="shop-title mt-2">注册会员</h1>
+        <p className="mt-2 text-xs text-[var(--shop-ink-soft)]">
           当前账号尚未注册会员，注册后可查看积分、地址与等级。
         </p>
         <div className="mt-5 text-left">
@@ -196,13 +199,9 @@ export default function ShopMember() {
 
   return (
     <div className="space-y-5">
-      <section className="relative overflow-hidden rounded-2xl border border-[var(--color-border-secondary)] bg-white p-6">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-16 -right-10 size-52 rounded-full bg-[radial-gradient(circle,var(--color-primary-soft),transparent_70%)]"
-        />
-        <div className="relative flex flex-wrap items-center gap-4">
-          <div className="flex size-16 items-center justify-center overflow-hidden rounded-2xl bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]">
+      <section className="shop-mcard">
+        <div className="flex flex-wrap items-center gap-5">
+          <div className="flex size-16 items-center justify-center overflow-hidden bg-white/10 text-white">
             {member.avatar ? (
               <img src={member.avatar} alt={member.nickname ?? ''} className="size-full object-cover" />
             ) : (
@@ -212,15 +211,18 @@ export default function ShopMember() {
             )}
           </div>
           <div className="flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-[20px] font-semibold">{member.nickname || member.memberNo}</h1>
-              <Badge variant="info">V{member.memberLevel ?? 1}</Badge>
+            <p className="shop-eyebrow text-white/45">MEMBER CARD</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <h1 className="shop-title text-white">{member.nickname || member.memberNo}</h1>
+              <span className="border border-white/25 px-1.5 py-0.5 font-mono text-xs text-white/80">
+                V{member.memberLevel ?? 1}
+              </span>
               <Badge variant={meta.tone}>{meta.label}</Badge>
             </div>
-            <p className="mt-1 font-mono text-[11px] text-[var(--color-text-tertiary)]">
+            <p className="shop-meta mt-2 text-white/50">
               {member.memberNo} · {member.userId}
             </p>
-            <p className="mt-1 text-[11px] text-[var(--color-text-secondary)]">
+            <p className="shop-meta mt-1 text-white/70">
               注册于 {formatDate(member.createdAt)} · 累计消费 ¥{Number(member.totalSpent ?? 0).toFixed(2)}
             </p>
           </div>
@@ -239,27 +241,25 @@ export default function ShopMember() {
       </section>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
-        <section className="rounded-2xl border border-[var(--color-border-secondary)] bg-white p-5">
+        <section className="border border-[var(--shop-rule)] bg-white p-5">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 text-[14px] font-semibold">
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold">
               <Coins className="size-4" />
               我的积分
             </h2>
-            <span className="text-[24px] font-semibold text-[var(--color-primary-text)]">
-              {balance}
-            </span>
+            <span className="shop-price text-2xl">{balance}</span>
           </div>
           <Separator className="my-3" />
           <div className="max-h-64 space-y-1 overflow-y-auto">
             {(pointsLogQuery.data?.length ?? 0) === 0 ? (
-              <p className="py-6 text-center text-[11px] text-[var(--color-text-secondary)]">
+              <p className="py-6 text-center text-xs text-[var(--color-text-secondary)]">
                 暂无积分流水
               </p>
             ) : (
               pointsLogQuery.data!.map((log) => (
                 <div
                   key={log.id}
-                  className="flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-[11px] hover:bg-[var(--color-bg-sunken)]"
+                  className="flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-xs hover:bg-[var(--color-bg-sunken)]"
                 >
                   <span
                     className={
@@ -274,7 +274,7 @@ export default function ShopMember() {
                   <span className="min-w-0 flex-1 truncate text-[var(--color-text-secondary)]">
                     {log.description || log.source || '—'}
                   </span>
-                  <span className="text-[10px] text-[var(--color-text-tertiary)]">
+                  <span className="text-xs text-[var(--color-text-tertiary)]">
                     {formatDate(log.createdAt)}
                   </span>
                 </div>
@@ -283,9 +283,9 @@ export default function ShopMember() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[var(--color-border-secondary)] bg-white p-5">
+        <section className="border border-[var(--shop-rule)] bg-white p-5">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 text-[14px] font-semibold">
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold">
               <MapPin className="size-4" />
               收货地址
             </h2>
@@ -295,7 +295,7 @@ export default function ShopMember() {
           </div>
           <Separator className="my-3" />
           {(addressesQuery.data?.length ?? 0) === 0 ? (
-            <p className="py-6 text-center text-[11px] text-[var(--color-text-secondary)]">
+            <p className="py-6 text-center text-xs text-[var(--color-text-secondary)]">
               暂无收货地址
             </p>
           ) : (
@@ -303,11 +303,11 @@ export default function ShopMember() {
               {addressesQuery.data!.map((address) => (
                 <div
                   key={address.id}
-                  className="flex items-start justify-between gap-3 rounded-lg border border-[var(--color-border-secondary)] px-3 py-2"
+                  className="flex items-start justify-between gap-3 border border-[var(--shop-rule)] px-3 py-2"
                 >
-                  <div className="text-[11px]">
+                  <div className="text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="text-[12px] font-semibold">{address.receiverName}</span>
+                      <span className="text-xs font-semibold">{address.receiverName}</span>
                       <span className="text-[var(--color-text-secondary)]">{address.phone}</span>
                       {address.isDefault && <Badge variant="success">默认</Badge>}
                     </div>
@@ -320,7 +320,7 @@ export default function ShopMember() {
                       {!address.isDefault && (
                         <button
                           type="button"
-                          className="text-[10px] text-[var(--color-primary-text)] hover:underline"
+                          className="text-xs text-[var(--color-primary-text)] hover:underline"
                           onClick={() => setDefault.mutate(address.id)}
                         >
                           设为默认
@@ -328,7 +328,7 @@ export default function ShopMember() {
                       )}
                       <button
                         type="button"
-                        className="text-[10px] text-[var(--color-error-text)] hover:underline"
+                        className="text-xs text-[var(--color-error-text)] hover:underline"
                         onClick={() => removeAddress.mutate(address.id)}
                       >
                         删除

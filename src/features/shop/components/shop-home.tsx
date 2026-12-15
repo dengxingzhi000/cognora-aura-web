@@ -4,14 +4,17 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Search, Sparkles } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Search } from 'lucide-react'
 
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { productApiService } from '@/lib/api/services/product'
 import { ProductCard } from './product-card'
 
 const PAGE_SIZE = 12
+
+function shortPrice(value: number | null | undefined) {
+  if (value === null || value === undefined) return '—'
+  return '¥' + Number(value).toFixed(2)
+}
 
 export default function ShopHome() {
   const router = useRouter()
@@ -33,83 +36,108 @@ export default function ShopHome() {
   })
 
   const categories = useMemo(
-    () => (categoriesQuery.data?.records ?? []).slice(0, 10),
+    () => (categoriesQuery.data?.records ?? []).slice(0, 8),
     [categoriesQuery.data]
   )
 
+  const featured = hotQuery.data?.content?.[0]
+
   return (
-    <div className="space-y-10">
-      <section className="relative overflow-hidden rounded-2xl border border-[var(--color-border-secondary)] bg-white px-8 py-12 sm:px-12">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-24 -right-20 size-72 rounded-full bg-[radial-gradient(circle,var(--color-primary-soft),transparent_70%)]"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-28 left-1/3 size-64 rounded-full bg-[radial-gradient(circle,rgba(136,66,253,0.10),transparent_70%)]"
-        />
-        <div className="relative max-w-2xl">
-          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-primary-soft)] px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-[var(--color-primary-text)] uppercase">
-            <Sparkles className="size-3.5" />
-            SCM Mall
-          </p>
-          <h1 className="font-serif text-[34px] leading-[1.15] font-semibold tracking-[-0.02em] text-foreground sm:text-[42px]">
-            好商品，从这里出发
+    <div className="space-y-14">
+      <section className="shop-hero">
+        <div className="shop-hero__lead">
+          <p className="shop-eyebrow">SCM Mall / 供应链直供</p>
+          <h1 className="shop-display mt-4">
+            把仓库里的好货，
+            <br />
+            摆到货架上
           </h1>
-          <p className="mt-3 max-w-lg text-[13px] leading-6 text-[var(--color-text-secondary)]">
-            商品、库存、购物车与订单实时联动。搜索全站商品，加入购物车，提交订单并创建支付单。
+          <p className="shop-lede mt-4 max-w-[44ch]">
+            商品、库存、购物车与订单实时联动。搜一件商品，加入购物车，提交订单，支付单同步生成。
           </p>
 
           <form
-            className="mt-7 flex max-w-xl items-center gap-2"
+            className="shop-search mt-8 max-w-[420px]"
+            role="search"
             onSubmit={(event) => {
               event.preventDefault()
               const trimmed = keyword.trim()
               router.push(
-                trimmed
-                  ? `/shop/search?keyword=${encodeURIComponent(trimmed)}`
-                  : '/shop/search'
+                trimmed ? '/shop/search?keyword=' + encodeURIComponent(trimmed) : '/shop/search'
               )
             }}
           >
-            <div className="relative flex-1">
-              <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--color-text-tertiary)]" />
-              <Input
-                value={keyword}
-                onChange={(event) => setKeyword(event.target.value)}
-                placeholder="搜索商品名称、编码或品牌"
-                className="h-11 bg-white pl-9 text-sm"
-              />
-            </div>
-            <Button type="submit" className="h-11 px-5">
-              搜索
-            </Button>
+            <Search className="size-4 shrink-0 text-[var(--shop-faint)]" aria-hidden />
+            <input
+              value={keyword}
+              onChange={(event) => setKeyword(event.target.value)}
+              placeholder="搜索商品名称、编码或品牌"
+              aria-label="搜索商品"
+            />
           </form>
 
           {categories.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2.5">
               {categories.map((category) => (
                 <Link
                   key={category.id}
-                  href={`/shop/search?categoryId=${category.id}`}
-                  className="rounded-full border border-[var(--color-border-secondary)] bg-white px-3 py-1 text-[11px] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]/50 hover:text-[var(--color-primary-text)]"
+                  href={'/shop/search?categoryId=' + category.id}
+                  className="shop-catlink"
                 >
                   {category.categoryName}
                 </Link>
               ))}
+              <Link href="/shop/search" className="shop-catlink font-medium">
+                全部商品
+                <ArrowRight className="size-3" aria-hidden />
+              </Link>
             </div>
           )}
+        </div>
+
+        <div className="shop-hero__specimen">
+          <p className="shop-eyebrow text-white/45">NEW THIS WEEK</p>
+
+          <div className="shop-tag shop-tag--lg">
+            <p className="shop-eyebrow">{featured ? '本期主推' : '货架整理中'}</p>
+            <h2 className="shop-tag__name mt-2 line-clamp-2">
+              {featured?.spuName ?? '新一批商品正在上架'}
+            </h2>
+
+            <div className="mt-4 flex items-end justify-between gap-4">
+              <span className="shop-price shop-price--hero">{shortPrice(featured?.minPrice)}</span>
+              <span className="shop-tag__barcode text-[var(--shop-ink)]" aria-hidden />
+            </div>
+
+            <p className="shop-meta mt-2">
+              {featured
+                ? (featured.spuCode ?? 'SKU —') + ' · 已售 ' + (featured.totalSales ?? 0)
+                : '上架后即可直接加购'}
+            </p>
+
+            <Link
+              href={featured ? '/shop/product/' + featured.id : '/shop/search'}
+              className="shop-tag__cta"
+            >
+              {featured ? '查看商品' : '浏览全部商品'}
+              <ArrowUpRight className="size-3.5" aria-hidden />
+            </Link>
+          </div>
         </div>
       </section>
 
       <ProductSection
         eyebrow="NEW ARRIVALS"
         title="最新上架"
-        description="最近发布的商品，按发布时间倒序"
+        description="按发布时间倒序，先看新货"
         products={latestQuery.data?.content ?? []}
         loading={latestQuery.isLoading}
         error={latestQuery.isError}
         actionHref="/shop/search"
+        emptyTitle="还没有上架的商品"
+        emptyHint="商品上架后会出现在这里。"
+        errorTitle="商品暂时取不到"
+        errorHint="刷新页面再试；如果一直这样，联系平台管理员。"
       />
 
       <ProductSection
@@ -120,6 +148,10 @@ export default function ShopHome() {
         loading={hotQuery.isLoading}
         error={hotQuery.isError}
         actionHref="/shop/search"
+        emptyTitle="暂无销量数据"
+        emptyHint="有成交后，热销榜会出现在这里。"
+        errorTitle="商品暂时取不到"
+        errorHint="刷新页面再试；如果一直这样，联系平台管理员。"
       />
     </div>
   )
@@ -133,6 +165,10 @@ function ProductSection({
   loading,
   error,
   actionHref,
+  emptyTitle,
+  emptyHint,
+  errorTitle,
+  errorHint,
 }: {
   eyebrow: string
   title: string
@@ -141,54 +177,50 @@ function ProductSection({
   loading: boolean
   error: boolean
   actionHref: string
+  emptyTitle: string
+  emptyHint: string
+  errorTitle: string
+  errorHint: string
 }) {
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <section className="space-y-5">
+      <div className="shop-section__head">
         <div>
-          <p className="text-[10px] font-medium tracking-[0.16em] text-[var(--color-text-tertiary)] uppercase">
-            {eyebrow}
-          </p>
-          <h2 className="mt-1 text-[20px] font-semibold tracking-[-0.01em]">{title}</h2>
-          <p className="mt-1 text-[12px] text-[var(--color-text-secondary)]">{description}</p>
+          <p className="shop-eyebrow">{eyebrow}</p>
+          <h2 className="shop-title mt-1.5">{title}</h2>
+          <p className="mt-1 text-xs text-[var(--shop-ink-soft)]">{description}</p>
         </div>
-        <Link
-          href={actionHref}
-          className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--color-primary-text)] hover:underline"
-        >
-          查看全部
-          <ArrowRight className="size-3.5" />
+        <Link href={actionHref} className="shop-more">
+          全部商品
+          <ArrowRight className="size-3.5" aria-hidden />
         </Link>
       </div>
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="shop-shelf shop-shelf--4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div
-              key={index}
-              className="h-64 animate-pulse rounded-xl border border-[var(--color-border-secondary)] bg-[var(--color-bg-sunken)]"
-            />
+            <div key={index} className="shop-skeleton" />
           ))}
         </div>
       ) : error ? (
-        <StateBlock text="商品服务暂不可用，请确认 scm-product 已启动。" />
+        <div className="shop-empty">
+          <p className="shop-empty__eyebrow">SHELF UNAVAILABLE</p>
+          <p className="mt-3 text-sm font-medium">{errorTitle}</p>
+          <p className="mt-1 text-xs text-[var(--shop-ink-soft)]">{errorHint}</p>
+        </div>
       ) : products.length === 0 ? (
-        <StateBlock text="暂无商品，请先在运营后台创建并上架商品。" />
+        <div className="shop-empty">
+          <p className="shop-empty__eyebrow">EMPTY SHELF</p>
+          <p className="mt-3 text-sm font-medium">{emptyTitle}</p>
+          <p className="mt-1 text-xs text-[var(--shop-ink-soft)]">{emptyHint}</p>
+        </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="shop-shelf shop-shelf--4">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       )}
     </section>
-  )
-}
-
-function StateBlock({ text }: { text: string }) {
-  return (
-    <div className="rounded-xl border border-dashed border-[var(--color-border-secondary)] bg-white px-6 py-12 text-center text-[12px] text-[var(--color-text-secondary)]">
-      {text}
-    </div>
   )
 }

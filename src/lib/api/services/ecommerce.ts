@@ -348,10 +348,6 @@ export const orderCenterApi = {
     post<boolean>(`${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/cancel`, {
       reason,
     }),
-  pay: (orderNo: string, paymentNo: string) =>
-    post<boolean>(`${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/pay`, {
-      paymentNo,
-    }),
   ship: (orderNo: string, logisticsNo: string) =>
     post<boolean>(`${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/ship`, {
       logisticsNo,

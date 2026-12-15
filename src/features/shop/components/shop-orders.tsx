@@ -3,8 +3,8 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
-import { ChevronLeft, ChevronRight, Package, ReceiptText } from 'lucide-react'
+import { toast } from "@/lib/toast";
+import { ChevronLeft, ChevronRight, ReceiptText } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -17,7 +17,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Separator } from '@/components/ui/separator'
 import {
   Select,
   SelectContent,
@@ -65,48 +64,51 @@ export default function ShopOrders() {
   }
 
   const payOrder = useMutation({
-    mutationFn: async (order: OcOrder) => {
-      const payment = await paymentApi.create({
+    mutationFn: (order: OcOrder) =>
+      paymentApi.create({
         orderNo: order.orderNo,
         userId: order.userId,
         amount: order.payableAmount ?? order.totalAmount ?? 0,
         paymentChannel: 'alipay',
-      })
-      await orderCenterApi.pay(order.orderNo, payment.paymentNo)
-      return payment
-    },
+      }),
     onSuccess: (payment) => {
-      message.success(`支付完成，支付单号 ${payment.paymentNo}`)
+      // 订单置「已支付」只能由支付渠道回调经 ecom-payment 验签后触发；
+      // 这里只创建支付单，等待渠道回调，不做前后端模拟支付。
+      toast.success(
+        '支付单 ' + payment.paymentNo + ' 已创建，请在支付渠道完成付款，回调后订单会自动更新'
+      )
       invalidate()
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 
   const confirmOrder = useMutation({
     mutationFn: (orderNo: string) => orderCenterApi.confirm(orderNo),
     onSuccess: () => {
-      message.success('已确认收货')
+      toast.success('已确认收货')
       invalidate()
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 
   const cancelOrder = useMutation({
     mutationFn: () => orderCenterApi.cancel(cancelTarget!.orderNo, cancelReason),
     onSuccess: () => {
-      message.success('订单已取消')
+      toast.success('订单已取消')
       setCancelTarget(null)
       setCancelReason('')
       invalidate()
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 
   if (!userId) {
     return (
-      <div className="rounded-2xl border border-dashed border-[var(--color-border-secondary)] bg-white px-6 py-20 text-center">
-        <h2 className="text-[16px] font-semibold">请先登录</h2>
-        <Button asChild className="mt-4">
+      <div className="shop-empty">
+        <p className="shop-empty__eyebrow">SIGN IN REQUIRED</p>
+        <p className="mt-3 text-[15px] font-medium">请先登录</p>
+        <p className="mt-1 text-xs text-[var(--shop-ink-soft)]">登录后即可查看订单与支付进度。</p>
+        <Button asChild className="mt-5">
           <Link href="/login">去登录</Link>
         </Button>
       </div>
@@ -118,94 +120,99 @@ export default function ShopOrders() {
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-medium tracking-[0.16em] text-[var(--color-text-tertiary)] uppercase">
-            MY ORDERS
-          </p>
-          <h1 className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">我的订单</h1>
-          <p className="mt-1 text-[12px] text-[var(--color-text-secondary)]">
-            共 {total} 笔订单
-          </p>
+          <p className="shop-eyebrow">MY ORDERS</p>
+          <h1 className="shop-page-title mt-2">我的订单</h1>
         </div>
-        <Select
-          value={status === undefined ? ALL : String(status)}
-          onValueChange={(value) => {
-            setStatus(value === ALL ? undefined : Number(value))
-            setPage(1)
-          }}
-        >
-          <SelectTrigger className="h-9 w-36">
-            <SelectValue placeholder="全部状态" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>全部状态</SelectItem>
-            {Object.entries(orderCenterStatusMap).map(([value, meta]) => (
-              <SelectItem key={value} value={value}>
-                {meta.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+        <div className="flex items-center gap-4">
+          <p className="shop-meta">共 {total} 笔</p>
+          <Select
+            value={status === undefined ? ALL : String(status)}
+            onValueChange={(value) => {
+              setStatus(value === ALL ? undefined : Number(value))
+              setPage(1)
+            }}
+          >
+            <SelectTrigger className="h-9 w-36 text-xs" aria-label="按状态筛选订单">
+              <SelectValue placeholder="全部状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>全部状态</SelectItem>
+              {Object.entries(orderCenterStatusMap).map(([value, meta]) => (
+                <SelectItem key={value} value={value}>
+                  {meta.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </header>
 
       {ordersQuery.isLoading ? (
-        <div className="h-64 animate-pulse rounded-2xl bg-[var(--color-bg-sunken)]" />
-      ) : ordersQuery.isError ? (
-        <State text="订单加载失败，请确认 scm-order-center 服务已启动。" />
-      ) : orders.length === 0 ? (
-        <State text="还没有订单，去商城挑点商品吧。" />
-      ) : (
         <div className="space-y-3">
+          <div className="shop-skeleton h-36" />
+          <div className="shop-skeleton h-36" />
+        </div>
+      ) : ordersQuery.isError ? (
+        <div className="shop-empty">
+          <p className="shop-empty__eyebrow">ORDERS UNAVAILABLE</p>
+          <p className="mt-3 text-sm font-medium">订单暂时取不到</p>
+          <p className="mt-1 text-xs text-[var(--shop-ink-soft)]">
+            刷新页面再试；如果一直这样，联系平台管理员。
+          </p>
+        </div>
+      ) : orders.length === 0 ? (
+        <div className="shop-empty">
+          <p className="shop-empty__eyebrow">NO ORDERS YET</p>
+          <p className="mt-3 text-sm font-medium">还没有订单</p>
+          <p className="mt-1 text-xs text-[var(--shop-ink-soft)]">
+            下单后，订单和支付进度会出现在这里。
+          </p>
+          <Button asChild variant="outline" className="mt-5">
+            <Link href="/shop">去逛逛</Link>
+          </Button>
+        </div>
+      ) : (
+        <div className="space-y-4">
           {orders.map((order) => {
             const meta = statusMeta(orderCenterStatusMap, order.status)
             return (
-              <div
-                key={order.orderNo}
-                className="rounded-2xl border border-[var(--color-border-secondary)] bg-white p-4"
-              >
+              <article key={order.orderNo} className="shop-receipt">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-[12px]">
-                    <span className="font-mono text-[11px] text-[var(--color-text-secondary)]">
-                      {order.orderNo}
-                    </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="shop-meta">{order.orderNo}</span>
                     <Badge variant={meta.tone}>{meta.label}</Badge>
                   </div>
-                  <span className="text-[11px] text-[var(--color-text-tertiary)]">
-                    {formatDateTime(order.createdAt)}
-                  </span>
+                  <span className="shop-meta">{formatDateTime(order.createdAt)}</span>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-4">
-                  <div className="flex-1 min-w-[200px] text-[12px] text-[var(--color-text-secondary)]">
+                <div className="shop-receipt__rule" />
+
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div className="min-w-[200px] flex-1 text-xs leading-6 text-[var(--shop-ink-soft)]">
                     <p>
                       收货人：{order.receiverName || '—'} {order.receiverPhone || ''}
                     </p>
-                    <p className="mt-1 line-clamp-1">{order.receiverAddress || '未填写收货地址'}</p>
+                    <p className="line-clamp-1">{order.receiverAddress || '未填写收货地址'}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] text-[var(--color-text-tertiary)]">应付金额</p>
-                    <p className="text-[16px] font-semibold text-[var(--color-primary-text)]">
+                    <p className="shop-eyebrow">应付金额</p>
+                    <p className="shop-price shop-price--row mt-1">
                       {formatAmount(order.payableAmount)}
                     </p>
                   </div>
                 </div>
 
-                <Separator className="my-3" />
-
-                <div className="flex flex-wrap justify-end gap-2">
+                <div className="mt-4 flex flex-wrap justify-end gap-2">
                   <Button variant="ghost" size="sm" onClick={() => setDetail(order)}>
                     <ReceiptText />
                     详情
                   </Button>
                   {order.status === 1 && (
                     <>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setCancelTarget(order)}
-                      >
+                      <Button variant="outline" size="sm" onClick={() => setCancelTarget(order)}>
                         取消订单
                       </Button>
                       <Button
@@ -227,14 +234,14 @@ export default function ShopOrders() {
                     </Button>
                   )}
                 </div>
-              </div>
+              </article>
             )
           })}
         </div>
       )}
 
       {pageCount > 1 && (
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex items-center justify-center gap-4">
           <Button
             variant="outline"
             size="sm"
@@ -244,7 +251,7 @@ export default function ShopOrders() {
             <ChevronLeft />
             上一页
           </Button>
-          <span className="text-[12px] text-[var(--color-text-secondary)]">
+          <span className="shop-meta">
             第 {page} / {pageCount} 页
           </span>
           <Button
@@ -266,7 +273,7 @@ export default function ShopOrders() {
             <DialogDescription>{detail?.orderNo}</DialogDescription>
           </DialogHeader>
           {detail && (
-            <div className="space-y-2 text-[12px]">
+            <div className="space-y-1.5 text-xs">
               <Row label="状态" value={statusMeta(orderCenterStatusMap, detail.status).label} />
               <Row label="渠道" value={detail.channel || '—'} />
               <Row label="商品总额" value={formatAmount(detail.totalAmount)} />
@@ -288,10 +295,7 @@ export default function ShopOrders() {
         </DialogContent>
       </Dialog>
 
-      <Dialog
-        open={!!cancelTarget}
-        onOpenChange={(open) => !open && setCancelTarget(null)}
-      >
+      <Dialog open={!!cancelTarget} onOpenChange={(open) => !open && setCancelTarget(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>取消订单</DialogTitle>
@@ -325,15 +329,6 @@ function Row({ label, value }: { label: string; value: string }) {
     <div className="flex justify-between gap-4 rounded-md bg-[var(--color-bg-sunken)] px-3 py-2">
       <span className="text-[var(--color-text-secondary)]">{label}</span>
       <span className="text-right font-medium">{value}</span>
-    </div>
-  )
-}
-
-function State({ text }: { text: string }) {
-  return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-[var(--color-border-secondary)] bg-white px-6 py-16 text-center">
-      <Package className="size-8 text-[var(--color-text-tertiary)]" />
-      <p className="mt-3 text-[12px] text-[var(--color-text-secondary)]">{text}</p>
     </div>
   )
 }

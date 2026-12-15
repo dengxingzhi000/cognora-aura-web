@@ -1,0 +1,651 @@
+/* ==========================================================================
+   商城前台视觉层 / Shop storefront skin
+
+   与控制台共用同一套 token（白底、近黑、蓝色强调），但换一套零售语汇：
+   - 唯一记忆点「货架标签」：直角纸卡 + 近黑顶线 + 等宽数字 + 条码刻度，
+     在首屏样本、商品卡、结算小票、会员卡上重复出现。
+   - 商品网格用 1px 货架缝（.shop-shelf）代替卡片间隙，像货架而不是卡片墙。
+   - 标题用 Geist Sans 半粗，正文常规，价格 / SKU / 单号一律等宽 tabular。
+   - 强调只用近黑与蓝色（链接、聚焦），不做整片彩色铺设。
+
+   这些规则只作用于 .shop-root 内部；弹层通过 portal 渲染到 body 之外，
+   因此对话框沿用控制台样式，不要在 portal 内容里使用 .shop-* 类。
+   ========================================================================== */
+
+.shop-root {
+  /* 商城是「纸面」：即便控制台切到暗色，这里也只按白底渲染，
+     所以把 shadcn/Ant Design 会用到的别名固定成浅色值。 */
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #111111;
+  --muted: #f5f5f5;
+  --muted-foreground: #6f6f6f;
+  --accent: #f2f2f2;
+  --accent-foreground: #000000;
+  --border: #eaeaea;
+  --input: #eaeaea;
+  --ring: #0070f3;
+  --color-brand-blue-light: #f2f2f2;
+  --color-primary: #000000;
+  --color-primary-hover: #333333;
+  --color-primary-active: #000000;
+  --color-primary-on: #ffffff;
+
+  --shop-ink: #000000;
+  --shop-ink-soft: #666666;
+  --shop-mute: #666666;
+  --shop-faint: #8f8f8f;
+  --shop-rule: #eaeaea;
+  --shop-rule-ink: #000000;
+  --shop-paper: #ffffff;
+  --shop-well: #f2f2f2;
+  --shop-wash: #fafafa;
+  --shop-violet: #000000;
+  --shop-violet-fill: #000000;
+  --shop-violet-wash: #f2f2f2;
+  --shop-mono: var(--font-family-mono);
+  --shop-serif: var(--font-family-serif);
+  background: var(--shop-paper);
+  color: var(--shop-ink);
+}
+
+/* 主按钮在所有链接形态下都保持反白，避免继承色吃掉底色。 */
+.shop-root [data-slot='button'].bg-primary,
+.shop-root a[data-slot='button'].bg-primary {
+  background-color: var(--shop-violet-fill);
+  color: #fff;
+}
+
+.shop-root [data-slot='button'].bg-primary:hover,
+.shop-root a[data-slot='button'].bg-primary:hover {
+  background-color: var(--color-primary-hover);
+  color: #fff;
+}
+
+.shop-root [data-slot='button'].bg-primary:active,
+.shop-root a[data-slot='button'].bg-primary:active {
+  background-color: var(--color-primary-active);
+}
+
+.shop-root a[data-slot='button']:not(.bg-primary) { color: var(--shop-ink); }
+
+/* 纸面控件：商城沿用控制台的 6px 圆角 */
+.shop-root [data-slot='button'],
+.shop-root [data-slot='input'],
+.shop-root [data-slot='select-trigger'],
+.shop-root textarea,
+.shop-root [data-slot='badge'] {
+  border-radius: 6px;
+}
+
+.shop-root :focus-visible {
+  outline: 2px solid #0070f3;
+  outline-offset: 2px;
+}
+
+.shop-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+@media (max-width: 640px) {
+  .shop-container { padding-inline: 16px; }
+}
+
+/* ---------- 字体角色 ---------- */
+
+.shop-eyebrow {
+  font-family: var(--shop-mono);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--shop-faint);
+}
+
+.shop-display {
+  font-family: var(--shop-serif);
+  font-weight: 600;
+  font-size: clamp(32px, 4.4vw, 52px);
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: var(--shop-ink);
+}
+
+.shop-title {
+  font-family: var(--shop-serif);
+  font-weight: 600;
+  font-size: clamp(21px, 2vw, 26px);
+  line-height: 1.25;
+  color: var(--shop-ink);
+}
+
+.shop-page-title {
+  font-family: var(--shop-serif);
+  font-weight: 600;
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1.15;
+  color: var(--shop-ink);
+}
+
+.shop-lede {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--shop-ink-soft);
+}
+
+.shop-meta {
+  font-family: var(--shop-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--shop-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-price {
+  font-family: var(--shop-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--shop-ink);
+}
+
+.shop-price--card { font-size: 17px; }
+.shop-price--row { font-size: 15px; }
+.shop-price--hero { font-size: clamp(28px, 3vw, 36px); }
+.shop-price--total { font-size: 30px; }
+
+/* ---------- 顶栏 ---------- */
+
+.shop-announce {
+  background: var(--shop-ink);
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+/* 全局锚点色在商城内部归零，再由各构件自己声明颜色 */
+.shop-root a { color: inherit; text-decoration: none; }
+
+.shop-root .shop-announce a { color: #fff; }
+.shop-root .shop-announce a:hover { color: var(--shop-violet-wash); }
+
+.shop-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--shop-paper);
+  border-bottom: 1px solid var(--shop-rule);
+}
+
+.shop-root .shop-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--shop-ink);
+}
+
+.shop-wordmark__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--shop-violet-fill);
+  color: #fff;
+  font-family: var(--shop-serif);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.shop-root .shop-navlink {
+  position: relative;
+  padding-block: 4px;
+  font-size: 14px;
+  color: var(--shop-ink-soft);
+  transition: color 0.16s ease;
+}
+
+.shop-root .shop-navlink:hover { color: var(--shop-ink); }
+
+.shop-root .shop-navlink[data-active='true'] { color: var(--shop-ink); font-weight: 500; }
+
+.shop-navlink[data-active='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--shop-violet-fill);
+}
+
+/* 下划线搜索框：零售站点的手写感，而不是又一根圆角盒子 */
+.shop-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--shop-rule-ink);
+  padding-bottom: 6px;
+  transition: border-color 0.16s ease;
+}
+
+.shop-search:focus-within { border-color: var(--shop-violet); }
+
+.shop-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+  color: var(--shop-ink);
+}
+
+.shop-search input::placeholder { color: var(--shop-faint); }
+
+/* ---------- 首屏 ---------- */
+
+.shop-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  border: 1px solid var(--shop-rule);
+}
+
+.shop-hero__lead {
+  padding: clamp(28px, 4vw, 56px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--shop-paper);
+}
+
+.shop-hero__specimen {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: clamp(20px, 3vw, 36px);
+  background: var(--shop-ink);
+  color: #fff;
+}
+
+/* 背景货架线：暗示仓储，不喧宾夺主 */
+.shop-hero__specimen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.05) 0 1px,
+    transparent 1px 64px
+  );
+  pointer-events: none;
+}
+
+.shop-hero__specimen > * { position: relative; }
+
+.shop-root .shop-catlink {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--shop-ink-soft);
+  border-bottom: 1px solid transparent;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.shop-root .shop-catlink:hover {
+  color: var(--shop-ink);
+  border-bottom-color: var(--shop-ink);
+}
+
+/* ---------- 货架网格 ---------- */
+
+.shop-shelf {
+  display: grid;
+  /* 手机上两列：货架要能一眼看到多件商品，而不是一屏一张大图 */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--shop-rule);
+  border: 1px solid var(--shop-rule);
+}
+
+.shop-shelf > * { background: var(--shop-paper); }
+
+@media (max-width: 380px) {
+  .shop-shelf { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (min-width: 1024px) {
+  .shop-shelf--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shop-shelf--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.shop-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--shop-rule);
+}
+
+.shop-root .shop-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--shop-ink);
+  border-bottom: 1px solid var(--shop-ink);
+  padding-bottom: 2px;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.shop-root .shop-more:hover {
+  color: var(--shop-violet);
+  border-bottom-color: var(--shop-violet);
+  opacity: 0.7;
+}
+
+/* ---------- 商品卡 ---------- */
+
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: background-color 0.18s ease;
+}
+
+.shop-card:hover { background: var(--shop-wash); }
+
+.shop-card__media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--shop-well);
+}
+
+.shop-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.shop-card:hover .shop-card__media img { transform: scale(1.03); }
+
+.shop-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  padding: 14px 16px 16px;
+}
+
+.shop-card__brand {
+  font-family: var(--shop-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--shop-faint);
+}
+
+.shop-card__name {
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--shop-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 42px;
+}
+
+.shop-card:hover .shop-card__name { text-decoration: underline; text-underline-offset: 3px; }
+
+.shop-card__sold {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  background: var(--shop-ink);
+  color: #fff;
+  font-family: var(--shop-mono);
+  font-size: 12px;
+  padding: 3px 7px;
+}
+
+/* ---------- 货架标签（记忆点） ---------- */
+
+.shop-tag {
+  position: relative;
+  background: var(--shop-paper);
+  border: 1px solid var(--shop-rule);
+  padding: 12px 14px;
+}
+
+.shop-tag::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 3px;
+  background: var(--shop-violet-fill);
+}
+
+/* 商品卡里的价格牌：只留一条近黑货架线，避免在网格里嵌套边框 */
+/* 窄屏下价格区间会顶到「已售」，改为上下两行 */
+.shop-card__pricerow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 480px) {
+  .shop-card__pricerow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  /* 两列货架每格只有 ~180px：收紧内边距与字号，价格区间才不会折行 */
+  .shop-card__body { padding: 12px 12px 14px; }
+  .shop-card__name { font-size: 14px; min-height: 40px; }
+  .shop-card__brand { font-size: 12px; }
+  .shop-price--card { font-size: 15px; }
+}
+
+.shop-tag--card {
+  border: 0;
+  padding: 12px 0 0;
+}
+
+.shop-tag--card::before {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+}
+
+.shop-tag--lg { padding: 20px 22px 18px; }
+
+.shop-tag__name {
+  font-family: var(--shop-serif);
+  font-size: 19px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--shop-ink);
+}
+
+.shop-root .shop-tag__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--shop-violet);
+  border-bottom: 1px solid var(--shop-violet);
+  padding-bottom: 2px;
+}
+
+/* 条码刻度：只有样本标签和详情页主标签用，商品卡不铺 */
+.shop-tag__barcode {
+  display: block;
+  height: 12px;
+  width: 66px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    currentColor 0 1px,
+    transparent 1px 2px,
+    currentColor 2px 4px,
+    transparent 4px 7px
+  );
+  opacity: 0.75;
+}
+
+/* ---------- 小票 / 摘要 ---------- */
+
+.shop-receipt {
+  background: var(--shop-paper);
+  border: 1px solid var(--shop-rule);
+  padding: 20px;
+}
+
+.shop-receipt__rule {
+  border-top: 1px dashed var(--shop-rule);
+  margin-block: 14px;
+}
+
+.shop-receipt__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--shop-ink-soft);
+  padding-block: 3px;
+}
+
+/* ---------- 会员卡 ---------- */
+
+.shop-mcard {
+  position: relative;
+  overflow: hidden;
+  background: var(--shop-ink);
+  color: #fff;
+  padding: clamp(20px, 3vw, 32px);
+}
+
+.shop-mcard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.06) 0 1px,
+    transparent 1px 52px
+  );
+  pointer-events: none;
+}
+
+.shop-mcard > * { position: relative; }
+
+/* ---------- 结算步骤 ---------- */
+
+.shop-step {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--shop-rule);
+}
+
+.shop-step__n {
+  font-family: var(--shop-mono);
+  font-size: 12px;
+  color: var(--shop-violet);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 选项按钮（规格 / 支付渠道） ---------- */
+
+.shop-choice {
+  border: 1px solid var(--shop-rule);
+  background: var(--shop-paper);
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 12px;
+  color: var(--shop-ink-soft);
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.shop-choice:hover { border-color: var(--shop-ink); color: var(--shop-ink); }
+
+.shop-choice[data-active='true'] {
+  border-color: var(--shop-ink);
+  color: var(--shop-ink);
+  box-shadow: inset 0 3px 0 var(--shop-violet-fill);
+}
+
+/* ---------- 空态 ---------- */
+
+.shop-empty {
+  border: 1px solid var(--shop-rule);
+  background: var(--shop-paper);
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.shop-empty__eyebrow {
+  font-family: var(--shop-mono);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--shop-faint);
+}
+
+/* ---------- 骨架 ---------- */
+
+.shop-skeleton {
+  height: 100%;
+  min-height: 300px;
+  background: linear-gradient(100deg, #f4f3f1 30%, #faf9f7 50%, #f4f3f1 70%);
+  background-size: 200% 100%;
+  animation: shop-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shop-shimmer {
+  from { background-position: 180% 0; }
+  to { background-position: -60% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-card,
+  .shop-card__media img,
+  .shop-skeleton {
+    transition: none;
+    animation: none;
+  }
+  .shop-card:hover .shop-card__media img { transform: none; }
+}
+
+@media (max-width: 900px) {
+  .shop-hero { grid-template-columns: minmax(0, 1fr); }
+}
