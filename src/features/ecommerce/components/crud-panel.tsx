@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 import { Plus, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -163,31 +163,31 @@ export default function CrudPanel<T>({
   const createMutation = useMutation({
     mutationFn: (payload: Record<string, unknown>) => onCreate!(payload),
     onSuccess: () => {
-      message.success("已保存");
+      toast.success("已保存");
       setCreateOpen(false);
       setForm(initialForm(fields));
       invalidate();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const editMutation = useMutation({
     mutationFn: (payload: Record<string, unknown>) => onEdit!(editTarget as T, payload),
     onSuccess: () => {
-      message.success("已更新");
+      toast.success("已更新");
       setEditTarget(null);
       invalidate();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (row: T) => onDelete!(row),
     onSuccess: () => {
-      message.success("已删除");
+      toast.success("已删除");
       invalidate();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const rows = listQuery.data?.records ?? [];
@@ -198,7 +198,7 @@ export default function CrudPanel<T>({
     try {
       createMutation.mutate(toPayload(fields, form));
     } catch (error) {
-      message.error(error instanceof Error ? error.message : "表单校验失败");
+      toast.error(error instanceof Error ? error.message : "表单校验失败");
     }
   };
 
@@ -206,7 +206,7 @@ export default function CrudPanel<T>({
     try {
       editMutation.mutate(toPayload(fields, form));
     } catch (error) {
-      message.error(error instanceof Error ? error.message : "表单校验失败");
+      toast.error(error instanceof Error ? error.message : "表单校验失败");
     }
   };
 
@@ -229,7 +229,7 @@ export default function CrudPanel<T>({
         <div>
           <h2 className="text-[15px] font-semibold">{title}</h2>
           {description && (
-            <p className="text-muted-foreground mt-0.5 text-[12px]">
+            <p className="text-muted-foreground mt-0.5 text-xs">
               {description}
             </p>
           )}

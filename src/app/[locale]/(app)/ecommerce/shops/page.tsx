@@ -1,5 +1,6 @@
 "use client";
 
+import { TableLoading } from "@/components/ui/table-shell";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -31,7 +32,7 @@ const columns: CrudColumn<SellerShop>[] = [
     key: "description",
     header: "店铺简介",
     render: (row) => (
-      <span className="text-muted-foreground line-clamp-1 text-[12px]">
+      <span className="text-muted-foreground line-clamp-1 text-xs">
         {row.shopDescription || "—"}
       </span>
     ),
@@ -132,7 +133,7 @@ export default function SellerShopPage() {
           </DialogHeader>
 
           {detailQuery.isLoading ? (
-            <p className="text-muted-foreground text-xs">加载中…</p>
+            <TableLoading className="p-0" rows={3} />
           ) : detailQuery.isError ? (
             <p className="text-destructive text-xs">
               加载失败：{toApiError(detailQuery.error).message}
@@ -195,10 +196,10 @@ function Info({
           : "rounded-lg border border-[var(--color-border-secondary)] px-3 py-2"
       }
     >
-      <dt className="text-muted-foreground text-[10px] tracking-[0.08em] uppercase">
+      <dt className="text-muted-foreground text-xs tracking-[0.08em] uppercase">
         {label}
       </dt>
-      <dd className="mt-0.5 text-[12px] break-all">{value}</dd>
+      <dd className="mt-0.5 text-xs break-all">{value}</dd>
     </div>
   );
 }

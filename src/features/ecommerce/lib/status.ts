@@ -98,3 +98,43 @@ export function toNumberOrUndefined(value: string): number | undefined {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : undefined;
 }
+/** 直播域的四个状态字典都按后端返回的字符串取值，不走数字枚举。 */
+export const liveRoomStatusMap: Record<string, StatusMeta> = {
+  PENDING: { label: "待开播", tone: "secondary" },
+  LIVE: { label: "直播中", tone: "success" },
+  ENDED: { label: "已结束", tone: "info" },
+};
+
+export const liveProductStatusMap: Record<string, StatusMeta> = {
+  ON_SHELF: { label: "已上架", tone: "success" },
+  OFF_SHELF: { label: "已下架", tone: "secondary" },
+};
+
+export const liveReviewStatusMap: Record<string, StatusMeta> = {
+  PENDING: { label: "待审核", tone: "warning" },
+  APPROVED: { label: "已通过", tone: "success" },
+  REJECTED: { label: "已驳回", tone: "destructive" },
+};
+
+export const liveTipStatusMap: Record<string, StatusMeta> = {
+  PENDING: { label: "待支付", tone: "warning" },
+  PAID: { label: "已支付", tone: "success" },
+  CANCELLED: { label: "已取消", tone: "secondary" },
+  REFUNDED: { label: "已退款", tone: "info" },
+};
+
+export const liveMessageTypeMap: Record<string, StatusMeta> = {
+  CHAT: { label: "弹幕", tone: "secondary" },
+  GIFT: { label: "礼物", tone: "warning" },
+  SYSTEM: { label: "系统", tone: "info" },
+  PRODUCT: { label: "讲解", tone: "success" },
+};
+
+/** 字符串状态取值；缺省时给出占位而不是静默回落到枚举字典。 */
+export function textStatusMeta(
+  map: Record<string, StatusMeta>,
+  value: string | null | undefined
+): StatusMeta {
+  if (!value) return { label: "—", tone: "secondary" };
+  return map[value] ?? { label: value, tone: "secondary" };
+}

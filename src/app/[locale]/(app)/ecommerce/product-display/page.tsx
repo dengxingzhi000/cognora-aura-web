@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 import { Search } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +31,7 @@ const columns: CrudColumn<ProductDisplay>[] = [
     render: (row) => (
       <div>
         <p className="font-medium">{row.title}</p>
-        <p className="text-muted-foreground text-[11px]">
+        <p className="text-muted-foreground text-xs">
           {row.subtitle || "—"}
         </p>
       </div>
@@ -91,20 +91,20 @@ export default function ProductDisplayPage() {
         salesDelta: toNumberOrUndefined(statsForm.salesDelta) ?? 0,
       }),
     onSuccess: () => {
-      message.success("聚合已刷新");
+      toast.success("聚合已刷新");
       setStatsTarget(null);
       setStatsForm(EMPTY_STATS);
       void queryClient.invalidateQueries({
         queryKey: ["ecommerce", "product-display"],
       });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const lookup = () => {
     const value = toNumberOrUndefined(lookupDraft);
     if (value === undefined || value <= 0) {
-      message.error("请填写有效的商品 ID");
+      toast.error("请填写有效的商品 ID");
       return;
     }
     setLookupId(value);
@@ -337,10 +337,10 @@ function Info({
           : "rounded-lg border border-[var(--color-border-secondary)] px-3 py-2"
       }
     >
-      <dt className="text-muted-foreground text-[10px] tracking-[0.08em] uppercase">
+      <dt className="text-muted-foreground text-xs tracking-[0.08em] uppercase">
         {label}
       </dt>
-      <dd className="mt-0.5 text-[12px] break-all">{value}</dd>
+      <dd className="mt-0.5 text-xs break-all">{value}</dd>
     </div>
   );
 }

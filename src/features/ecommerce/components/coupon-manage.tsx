@@ -7,7 +7,7 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 import { Check, Eye, Plus, RefreshCw, Search } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -48,9 +48,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toApiError } from "@/lib/api/envelope";
-import { promotionApi } from "@/lib/api/services/ecommerce";
-import type { Coupon } from "@/lib/api/contracts/ecommerce";
+import { promotionAdvancedApi, promotionApi } from "@/lib/api/services/ecommerce";
+import type { Coupon, CouponTemplate } from "@/lib/api/contracts/ecommerce";
 import { cn } from "@/lib/utils";
+import CrudPanel, { type CrudColumn } from "./crud-panel";
 import {
   couponStatusMap,
   formatDateTime,
@@ -62,6 +63,43 @@ const ALL = "__all__";
 const features = tableFeatures({});
 const columnHelper = createColumnHelper<typeof features, Coupon>();
 const emptyRows: Coupon[] = [];
+
+const templateColumns: CrudColumn<CouponTemplate>[] = [
+  {
+    key: "templateName",
+    header: "模板名称",
+    render: (row) => <span className="font-medium">{row.templateName}</span>,
+  },
+  { key: "couponType", header: "券类型", render: (row) => row.couponType || "—" },
+  {
+    key: "discount",
+    header: "面额 / 门槛",
+    render: (row) =>
+      `${row.discountValue ?? "—"} / ${row.minAmount ?? "—"}`,
+  },
+  {
+    key: "count",
+    header: "已发 / 总量",
+    render: (row) => `${row.issuedCount ?? 0} / ${row.totalCount ?? 0}`,
+  },
+  {
+    key: "window",
+    header: "有效期",
+    render: (row) =>
+      row.startTime || row.endTime
+        ? `${formatDateTime(row.startTime)} ~ ${formatDateTime(row.endTime)}`
+        : "—",
+  },
+  {
+    key: "status",
+    header: "状态",
+    render: (row) => (
+      <Badge variant={row.status === 1 ? "success" : "secondary"}>
+        {row.status === 1 ? "启用" : "停用"}
+      </Badge>
+    ),
+  },
+];
 
 export default function CouponManage() {
   const queryClient = useQueryClient();
@@ -102,6 +140,24 @@ export default function CouponManage() {
     enabled: !!couponUser,
   });
 
+  const templatesQuery = useQuery({
+    queryKey: ["ecommerce", "coupon-templates", "all"],
+    queryFn: () =>
+      promotionAdvancedApi.couponTemplates.page({ page: 1, size: 100 }),
+  });
+
+  const templates = useMemo(
+    () => templatesQuery.data?.records ?? [],
+    [templatesQuery.data]
+  );
+  const templateNameById = useMemo(
+    () =>
+      Object.fromEntries(
+        templates.map((template) => [template.id, template.templateName])
+      ),
+    [templates]
+  );
+
   const invalidateCoupons = () =>
     queryClient.invalidateQueries({ queryKey: ["ecommerce", "coupons"] });
 
@@ -112,12 +168,12 @@ export default function CouponManage() {
         templateId: Number(issueForm.templateId),
       }),
     onSuccess: (coupon) => {
-      message.success(`优惠券已发放：${coupon.couponCode}`);
+      toast.success(`优惠券已发放：${coupon.couponCode}`);
       setIssueOpen(false);
       setIssueForm({ userId: "", templateId: "" });
       void invalidateCoupons();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const useCoupon = useMutation({
@@ -127,12 +183,12 @@ export default function CouponManage() {
         orderNo: useOrderNo.trim(),
       }),
     onSuccess: () => {
-      message.success("优惠券已核销");
+      toast.success("优惠券已核销");
       setUseTarget(null);
       setUseOrderNo("");
       void invalidateCoupons();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const verifyCoupon = useMutation({
@@ -143,10 +199,10 @@ export default function CouponManage() {
         orderAmount: Number(verifyForm.orderAmount),
       }),
     onSuccess: (coupon) => {
-      message.success("优惠券校验通过");
+      toast.success("优惠券校验通过");
       setVerified(coupon);
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const columns = useMemo(
@@ -155,21 +211,27 @@ export default function CouponManage() {
         columnHelper.accessor("couponCode", {
           header: "优惠券码",
           cell: (info) => (
-            <span className="block max-w-[200px] truncate font-mono text-[11px] font-semibold">
+            <span className="block max-w-[200px] truncate font-mono text-xs font-semibold">
               {info.getValue()}
             </span>
           ),
         }),
         columnHelper.accessor("templateId", {
-          header: "模板 ID",
+          header: "优惠券模板",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="block max-w-[180px] truncate text-xs">
+              {templateNameById[info.getValue()] ?? "—"}
+              <span className="text-muted-foreground font-mono">
+                {" "}
+                #{info.getValue()}
+              </span>
+            </span>
           ),
         }),
         columnHelper.accessor("userId", {
           header: "用户 ID",
           cell: (info) => (
-            <span className="block max-w-[160px] truncate font-mono text-[11px]">
+            <span className="block max-w-[160px] truncate font-mono text-xs">
               {info.getValue()}
             </span>
           ),
@@ -184,13 +246,13 @@ export default function CouponManage() {
         columnHelper.accessor("orderNo", {
           header: "订单号",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue() || "—"}</span>
+            <span className="font-mono text-xs">{info.getValue() || "—"}</span>
           ),
         }),
         columnHelper.accessor("usedAt", {
           header: "使用时间",
           cell: (info) => (
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {formatDateTime(info.getValue())}
             </span>
           ),
@@ -198,7 +260,7 @@ export default function CouponManage() {
         columnHelper.accessor("createdAt", {
           header: "发放时间",
           cell: (info) => (
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {formatDateTime(info.getValue())}
             </span>
           ),
@@ -246,7 +308,7 @@ export default function CouponManage() {
           ),
         }),
       ]),
-    []
+    [templateNameById]
   );
 
   const table = useTable({
@@ -276,6 +338,63 @@ export default function CouponManage() {
             发放优惠券
           </Button>
         }
+      />
+
+      <CrudPanel<CouponTemplate>
+        title="优惠券模板"
+        description="发券前先建模板；已发过券的模板只能停用，不能删除。"
+        queryKey="coupon-templates"
+        load={(page, size) =>
+          promotionAdvancedApi.couponTemplates.page({ page, size })
+        }
+        columns={templateColumns}
+        rowKey={(row) => row.id}
+        createLabel="新建模板"
+        fields={[
+          { name: "templateName", label: "模板名称", required: true },
+          {
+            name: "couponType",
+            label: "券类型",
+            placeholder: "如 FULL_REDUCTION / DISCOUNT",
+          },
+          { name: "discountValue", label: "面额/折扣值", type: "number" },
+          { name: "minAmount", label: "使用门槛", type: "number" },
+          { name: "maxDiscount", label: "最高优惠", type: "number" },
+          { name: "totalCount", label: "发放总量", type: "number", required: true },
+          {
+            name: "startTime",
+            label: "开始时间（ISO）",
+            placeholder: "2026-12-01T00:00:00",
+          },
+          {
+            name: "endTime",
+            label: "结束时间（ISO）",
+            placeholder: "2026-12-31T23:59:59",
+          },
+          {
+            name: "status",
+            label: "状态",
+            type: "select",
+            defaultValue: "0",
+            options: [
+              { value: "0", label: "停用" },
+              { value: "1", label: "启用" },
+            ],
+          },
+        ]}
+        onCreate={(payload) =>
+          promotionAdvancedApi.couponTemplates.create(
+            payload as Partial<CouponTemplate>
+          )
+        }
+        onEdit={(row, payload) =>
+          promotionAdvancedApi.couponTemplates.update(
+            row.id,
+            payload as Partial<CouponTemplate>
+          )
+        }
+        onDelete={(row) => promotionAdvancedApi.couponTemplates.remove(row.id)}
+        emptyHint="还没有优惠券模板，先建一个再发放优惠券。"
       />
 
       <TablePanel>
@@ -413,19 +532,34 @@ export default function CouponManage() {
               />
             </div>
             <div className="space-y-1">
-              <Label>模板 ID</Label>
-              <Input
-                type="number"
-                min={1}
+              <Label>优惠券模板</Label>
+              <Select
                 value={issueForm.templateId}
-                onChange={(event) =>
-                  setIssueForm((prev) => ({
-                    ...prev,
-                    templateId: event.target.value,
-                  }))
+                onValueChange={(value) =>
+                  setIssueForm((prev) => ({ ...prev, templateId: value }))
                 }
-                placeholder="请输入优惠券模板 ID"
-              />
+              >
+                <SelectTrigger size="sm" className="w-full text-xs">
+                  <SelectValue placeholder="选择已启用的模板" />
+                </SelectTrigger>
+                <SelectContent>
+                  {templates.map((template) => (
+                    <SelectItem
+                      key={template.id}
+                      value={String(template.id)}
+                      disabled={template.status !== 1}
+                    >
+                      {template.templateName}（已发 {template.issuedCount ?? 0}/
+                      {template.totalCount ?? 0}）
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {templates.length === 0 && (
+                <p className="text-muted-foreground text-xs">
+                  还没有模板，先在上方「优惠券模板」里新建一个。
+                </p>
+              )}
             </div>
           </div>
           <DialogFooter>
@@ -584,7 +718,7 @@ export default function CouponManage() {
           </DialogHeader>
 
           {userCouponsQuery.isLoading ? (
-            <p className="text-muted-foreground text-xs">加载中…</p>
+            <TableLoading className="p-0" rows={3} />
           ) : (userCouponsQuery.data?.length ?? 0) === 0 ? (
             <p className="text-muted-foreground text-xs">该用户暂无优惠券</p>
           ) : (
@@ -606,7 +740,7 @@ export default function CouponManage() {
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       {coupon.orderNo && (
-                        <span className="text-muted-foreground font-mono text-[10px]">
+                        <span className="text-muted-foreground font-mono text-xs">
                           {coupon.orderNo}
                         </span>
                       )}

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -120,12 +120,12 @@ export default function ExperimentsPage() {
     mutationFn: (log: RecommendationLog) =>
       promotionAdvancedApi.recommendations.markClicked(log.id),
     onSuccess: () => {
-      message.success("已标记为点击");
+      toast.success("已标记为点击");
       void queryClient.invalidateQueries({
         queryKey: ["ecommerce", "recommendations"],
       });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const toggleStatus = useMutation({
@@ -135,10 +135,10 @@ export default function ExperimentsPage() {
         test.status === 1 ? 0 : 1
       ),
     onSuccess: () => {
-      message.success("实验状态已切换");
+      toast.success("实验状态已切换");
       void queryClient.invalidateQueries({ queryKey: ["ecommerce", "ab-tests"] });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   return (
@@ -259,7 +259,7 @@ export default function ExperimentsPage() {
               placeholder="如 019a0aee-0000-7000-8000-000000000101"
             />
             {assignResult && (
-              <p className="text-muted-foreground text-[12px]">{assignResult}</p>
+              <p className="text-muted-foreground text-xs">{assignResult}</p>
             )}
           </div>
 

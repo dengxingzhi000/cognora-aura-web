@@ -1,5 +1,6 @@
 "use client";
 
+import { TableLoading } from "@/components/ui/table-shell";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -36,7 +37,7 @@ const channelColumns: CrudColumn<ChannelConfig>[] = [
     key: "callbackUrl",
     header: "回调地址",
     render: (row) => (
-      <span className="text-muted-foreground line-clamp-1 text-[11px]">
+      <span className="text-muted-foreground line-clamp-1 text-xs">
         {row.callbackUrl || "—"}
       </span>
     ),
@@ -247,13 +248,13 @@ export default function PaymentChannelsPage() {
           </DialogHeader>
 
           {detailQuery.isLoading ? (
-            <p className="text-muted-foreground text-xs">加载中…</p>
+            <TableLoading className="p-0" rows={3} />
           ) : detailQuery.isError ? (
             <p className="text-destructive text-xs">
               加载失败：{toApiError(detailQuery.error).message}
             </p>
           ) : detailQuery.data ? (
-            <dl className="grid gap-2 text-[12px]">
+            <dl className="grid gap-2 text-xs">
               <Row label="渠道名" value={detailQuery.data.channelName} />
               <Row label="渠道类型" value={detailQuery.data.channelType || "—"} />
               <Row label="App ID" value={detailQuery.data.appId || "—"} />

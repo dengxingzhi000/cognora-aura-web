@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { useMemo, useState } from "react";
 import {
   createColumnHelper,
@@ -7,7 +8,7 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 import { Check, Eye, Plus, RefreshCw, Search, XCircle } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -144,34 +145,34 @@ export default function PaymentRefundManage() {
         reason: createForm.reason.trim() || undefined,
       }),
     onSuccess: () => {
-      message.success("退款单已创建");
+      toast.success("退款单已创建");
       setCreateOpen(false);
       setCreateForm(emptyRefundForm);
       void invalidateRefunds();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const approveRefund = useMutation({
     mutationFn: (refundNo: string) => paymentApi.refunds.approve(refundNo),
     onSuccess: () => {
-      message.success("退款已审批通过");
+      toast.success("退款已审批通过");
       setApproveTarget(null);
       void invalidateRefunds();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const rejectRefund = useMutation({
     mutationFn: (refundNo: string) =>
       paymentApi.refunds.reject(refundNo, rejectReason.trim()),
     onSuccess: () => {
-      message.success("退款已驳回");
+      toast.success("退款已驳回");
       setRejectTarget(null);
       setRejectReason("");
       void invalidateRefunds();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const columns = useMemo(
@@ -180,7 +181,7 @@ export default function PaymentRefundManage() {
         columnHelper.accessor("refundNo", {
           header: "退款单号",
           cell: (info) => (
-            <span className="text-foreground font-mono text-[11px] font-semibold">
+            <span className="text-foreground font-mono text-xs font-semibold">
               {info.getValue()}
             </span>
           ),
@@ -188,19 +189,19 @@ export default function PaymentRefundManage() {
         columnHelper.accessor("paymentNo", {
           header: "支付单号",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("orderNo", {
           header: "订单号",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("userId", {
           header: "用户 ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("refundAmount", {
@@ -214,7 +215,7 @@ export default function PaymentRefundManage() {
         columnHelper.accessor("refundReason", {
           header: "退款原因",
           cell: (info) => (
-            <span className="text-muted-foreground block max-w-[200px] truncate text-[11px]">
+            <span className="text-muted-foreground block max-w-[200px] truncate text-xs">
               {info.getValue() || "—"}
             </span>
           ),
@@ -229,7 +230,7 @@ export default function PaymentRefundManage() {
         columnHelper.accessor("refundedAt", {
           header: "退款时间",
           cell: (info) => (
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {formatDateTime(info.getValue())}
             </span>
           ),
@@ -237,7 +238,7 @@ export default function PaymentRefundManage() {
         columnHelper.accessor("createdAt", {
           header: "创建时间",
           cell: (info) => (
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {formatDateTime(info.getValue())}
             </span>
           ),
@@ -477,7 +478,7 @@ export default function PaymentRefundManage() {
           </DialogHeader>
 
           {detailQuery.isLoading ? (
-            <p className="text-muted-foreground text-xs">加载中…</p>
+            <TableLoading className="p-0" rows={3} />
           ) : detailQuery.data ? (
             <div className="grid gap-3 sm:grid-cols-3">
               <Info label="退款单号" value={detailQuery.data.refundNo} />
@@ -506,7 +507,7 @@ export default function PaymentRefundManage() {
               />
             </div>
           ) : (
-            <p className="text-muted-foreground text-xs">暂无详情数据</p>
+            <EmptyState compact title="暂无详情" />
           )}
 
           <DialogFooter>
@@ -662,10 +663,10 @@ export default function PaymentRefundManage() {
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-[var(--color-border-secondary)] px-3 py-2">
-      <p className="text-muted-foreground text-[10px] tracking-[0.08em] uppercase">
+      <p className="text-muted-foreground text-xs tracking-[0.08em] uppercase">
         {label}
       </p>
-      <p className="mt-0.5 truncate text-[12px] font-medium">{value}</p>
+      <p className="mt-0.5 truncate text-xs font-medium">{value}</p>
     </div>
   );
 }

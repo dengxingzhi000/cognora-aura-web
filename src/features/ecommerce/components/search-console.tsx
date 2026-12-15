@@ -7,7 +7,7 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 import { ImageOff, Plus, RefreshCw, Search, Sparkles, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -130,13 +130,13 @@ export default function SearchConsole() {
   const reindex = useMutation({
     mutationFn: () => searchApi.reindexAll(),
     onSuccess: (count) => {
-      message.success(`索引重建完成，共 ${count ?? 0} 条商品`);
+      toast.success(`索引重建完成，共 ${count ?? 0} 条商品`);
       setReindexOpen(false);
       void invalidateProducts();
     },
     onError: (error) => {
       setReindexOpen(false);
-      message.error(toApiError(error).message);
+      toast.error(toApiError(error).message);
     },
   });
 
@@ -144,32 +144,32 @@ export default function SearchConsole() {
     mutationFn: (document: ProductDocument) =>
       searchApi.indexProduct(document),
     onSuccess: () => {
-      message.success("商品已写入索引");
+      toast.success("商品已写入索引");
       setIndexOpen(false);
       setIndexJson(DEFAULT_INDEX_JSON);
       void invalidateProducts();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const removeProduct = useMutation({
     mutationFn: (productId: number) => searchApi.removeProduct(productId),
     onSuccess: () => {
-      message.success("商品索引已删除");
+      toast.success("商品索引已删除");
       void invalidateProducts();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const applyFilters = () => {
     const categoryId = toNumberOrUndefined(categoryDraft);
     const brandId = toNumberOrUndefined(brandDraft);
     if (categoryDraft.trim() && categoryId === undefined) {
-      message.error("类目 ID 必须是数字");
+      toast.error("类目 ID 必须是数字");
       return;
     }
     if (brandDraft.trim() && brandId === undefined) {
-      message.error("品牌 ID 必须是数字");
+      toast.error("品牌 ID 必须是数字");
       return;
     }
     setFilters({ keyword: keywordDraft.trim(), categoryId, brandId });
@@ -181,13 +181,13 @@ export default function SearchConsole() {
     try {
       parsed = JSON.parse(indexJson) as Partial<ProductDocument>;
     } catch (error) {
-      message.error(
+      toast.error(
         `JSON 解析失败：${error instanceof Error ? error.message : "格式错误"}`
       );
       return;
     }
     if (typeof parsed.productId !== "number" || !parsed.title) {
-      message.error("productId（数字）和 title 为必填字段");
+      toast.error("productId（数字）和 title 为必填字段");
       return;
     }
     indexProduct.mutate(parsed as ProductDocument);
@@ -196,7 +196,7 @@ export default function SearchConsole() {
   const submitPersonalized = () => {
     const userId = toNumberOrUndefined(recUserId);
     if (userId === undefined) {
-      message.error("请填写用户 ID");
+      toast.error("请填写用户 ID");
       return;
     }
     setRecParams({
@@ -231,10 +231,10 @@ export default function SearchConsole() {
           header: "商品名称",
           cell: ({ row, getValue }) => (
             <div className="min-w-[200px] max-w-[320px]">
-              <span className="text-foreground block truncate text-[12px] font-semibold">
+              <span className="text-foreground block truncate text-xs font-semibold">
                 {getValue()}
               </span>
-              <span className="text-muted-foreground mt-0.5 block font-mono text-[10px]">
+              <span className="text-muted-foreground mt-0.5 block font-mono text-xs">
                 ID {row.original.productId}
                 {row.original.brandName ? ` · ${row.original.brandName}` : ""}
               </span>
@@ -325,7 +325,7 @@ export default function SearchConsole() {
               applyFilters();
             }}
           >
-            <span className="text-muted-foreground text-[11px]">商品搜索</span>
+            <span className="text-muted-foreground text-xs">商品搜索</span>
             <Input
               value={keywordDraft}
               onChange={(event) => setKeywordDraft(event.target.value)}
@@ -417,7 +417,7 @@ export default function SearchConsole() {
           </Table>
         )}
 
-        <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-secondary)] px-3 py-2 text-[11px]">
+        <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-secondary)] px-3 py-2 text-xs">
           <span className="tabular-nums">
             当前第 {page} 页 · 本页 {rows.length} 条
           </span>
@@ -451,7 +451,7 @@ export default function SearchConsole() {
               <Sparkles className="size-4" />
               个性化推荐
             </h2>
-            <p className="text-muted-foreground mt-1 text-[11px]">
+            <p className="text-muted-foreground mt-1 text-xs">
               根据用户 ID 返回推荐商品列表
             </p>
           </div>
@@ -508,7 +508,7 @@ export default function SearchConsole() {
                 className="flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-xs hover:bg-[var(--color-bg-sunken)]"
               >
                 <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                <span className="font-mono text-[11px]">
+                <span className="font-mono text-xs">
                   {formatAmount(item.price)}
                 </span>
               </div>
@@ -544,7 +544,7 @@ export default function SearchConsole() {
               rows={10}
               value={indexJson}
               spellCheck={false}
-              className="font-mono text-[12px]"
+              className="font-mono text-xs"
               onChange={(event) => setIndexJson(event.target.value)}
             />
           </div>
@@ -593,7 +593,7 @@ export default function SearchConsole() {
                   className="flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-xs hover:bg-[var(--color-bg-sunken)]"
                 >
                   <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                  <span className="font-mono text-[11px]">
+                  <span className="font-mono text-xs">
                     {formatAmount(item.price)}
                   </span>
                 </div>

@@ -40,6 +40,7 @@ import type {
   BundleItem,
   BrowsingHistory,
   ChannelConfig,
+  CouponTemplate,
   DropshipConfig,
   DropshipOrder,
   Favorite,
@@ -57,6 +58,15 @@ import type {
   ThreePlConfig,
   ThreePlOrder,
   TieredPricing,
+  CreateLiveTipPayload,
+  LiveGift,
+  LiveMessage,
+  LiveProductLink,
+  LiveReview,
+  LiveRoom,
+  LiveRoomDetail,
+  LiveTip,
+  LiveTipRankItem,
 } from "../contracts/ecommerce";
 
 /**
@@ -72,6 +82,12 @@ const ORDER_CENTER_BASE = "/scm-order-center/api/v1/orders";
 const FULFILLMENT_BASE = "/scm-fulfillment/api/v1/fulfillments";
 const SEARCH_BASE = "/scm-search/api/v1/search";
 
+/**
+ * 直播域由 ecom-live 提供，网关按服务名原样暴露（`/ecom-live/**`），
+ * 不经过 `scm-*` 兼容别名——那个开关默认关闭。
+ */
+const LIVE_BASE = "/ecom-live/api/v1/live";
+
 const get = <T>(url: string, params?: object) =>
   unwrap<T>(apiClient.get(url, { params }));
 
@@ -83,6 +99,9 @@ const put = <T>(url: string, data?: unknown, params?: object) =>
 
 const del = <T>(url: string, params?: object) =>
   unwrap<T>(apiClient.delete(url, { params }));
+/** POST 但参数在查询串上（如置顶讲解、评价审核），请求体为空。 */
+const postQuery = <T>(url: string, params?: object) =>
+  unwrap<T>(apiClient.post(url, null, { params }));
 
 export interface MemberQuery {
   page?: number;
@@ -228,6 +247,12 @@ export const mallApi = {
   sellers: {
     register: (payload: Partial<Seller>) =>
       post<Seller>(`${MALL_BASE}/sellers`, payload),
+    page: (params: {
+      page?: number;
+      size?: number;
+      keyword?: string;
+      status?: number;
+    }) => get<MpPage<Seller>>(`${MALL_BASE}/sellers/page`, params),
     get: (sellerId: number) => get<Seller>(`${MALL_BASE}/sellers/${sellerId}`),
   },
 };
@@ -315,6 +340,10 @@ export const orderCenterApi = {
     post<OcOrder>(ORDER_CENTER_BASE, { order, items }),
   get: (orderNo: string) =>
     get<OcOrder>(`${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}`),
+  items: (orderNo: string) =>
+    get<OcOrderItem[]>(
+      `${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/items`
+    ),
   cancel: (orderNo: string, reason?: string) =>
     post<boolean>(`${ORDER_CENTER_BASE}/${encodeURIComponent(orderNo)}/cancel`, {
       reason,
@@ -499,20 +528,16 @@ export const mallCatalogApi = {
       post<BrowsingHistory>(`${MALL_BASE}/history`, payload),
     clear: () => del<boolean>(`${MALL_BASE}/history`),
   },
+
   /**
-   * 后台跨用户核对：收藏与足迹的前台接口只返回当前登录用户自己的数据，
-   * 管理端要走 /api/v1/mall/member-activity/** 才能按 userId 查询。
+   * 后台跨用户核对：自助端点强制「仅本人」，管理端走独立命名空间。
    */
   memberActivity: {
     favoritesPage: (params: {
       userId?: string;
       page?: number;
       size?: number;
-    }) =>
-      get<MpPage<Favorite>>(
-        `${MALL_BASE}/member-activity/favorites/page`,
-        params
-      ),
+    }) => get<MpPage<Favorite>>(`${MALL_BASE}/member-activity/favorites/page`, params),
     historyPage: (params: {
       userId?: string;
       page?: number;
@@ -604,6 +629,46 @@ export const promotionAdvancedApi = {
       post<boolean>(`${PROMOTION_BASE}/recommendations/${logId}/click`),
     top: (limit = 10) =>
       get<number[]>(`${PROMOTION_BASE}/recommendations/top`, { limit }),
+  },
+
+  couponTemplates: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      status?: number;
+      keyword?: string;
+    }) =>
+      get<MpPage<CouponTemplate>>(`${PROMOTION_BASE}/coupon-templates/page`, params),
+    get: (id: number) =>
+      get<CouponTemplate>(`${PROMOTION_BASE}/coupon-templates/${id}`),
+    create: (payload: Partial<CouponTemplate>) =>
+      post<CouponTemplate>(`${PROMOTION_BASE}/coupon-templates`, payload),
+    update: (id: number, payload: Partial<CouponTemplate>) =>
+      put<CouponTemplate>(`${PROMOTION_BASE}/coupon-templates/${id}`, payload),
+    remove: (id: number) =>
+      del<boolean>(`${PROMOTION_BASE}/coupon-templates/${id}`),
+  },
+
+  /**
+   * 秒杀场次管理（后台）；买家侧 active/check-stock/purchase 仍在 promotionApi.flashSales。
+   */
+  flashSalesAdmin: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      status?: number;
+      productId?: number;
+    }) => get<MpPage<FlashSale>>(`${PROMOTION_BASE}/flash-sales/page`, params),
+    get: (id: number) => get<FlashSale>(`${PROMOTION_BASE}/flash-sales/${id}`),
+    create: (payload: Partial<FlashSale>) =>
+      post<FlashSale>(`${PROMOTION_BASE}/flash-sales`, payload),
+    update: (id: number, payload: Partial<FlashSale>) =>
+      put<FlashSale>(`${PROMOTION_BASE}/flash-sales/${id}`, payload),
+    updateStatus: (id: number, status: number) =>
+      put<FlashSale>(`${PROMOTION_BASE}/flash-sales/${id}/status`, null, {
+        status,
+      }),
+    remove: (id: number) => del<boolean>(`${PROMOTION_BASE}/flash-sales/${id}`),
   },
 };
 
@@ -813,5 +878,118 @@ export const fulfillmentConfigApi = {
         `${FULFILLMENT_BASE}/routing-rules/resolve`,
         context
       ),
+  },
+};
+
+/**
+ * 直播域：直播间、小黄车商品、礼物目录、互动消息、评价与打赏。
+ * 管理端端点带 `live:*` 权限码，买家自助端点只认登录态与本人所有权。
+ * 主键是字符串形式的雪花 ID，路径拼接原样透传，不做数值转换。
+ */
+export const liveApi = {
+  rooms: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      status?: string;
+      keyword?: string;
+      anchorId?: string;
+    }) => get<MpPage<LiveRoom>>(`${LIVE_BASE}/rooms/page`, params),
+    detail: (id: string) =>
+      get<LiveRoomDetail>(`${LIVE_BASE}/rooms/detail/${id}`),
+    publicDetail: (roomId: string) =>
+      get<LiveRoomDetail>(`${LIVE_BASE}/rooms/${roomId}/detail`),
+    create: (payload: Partial<LiveRoom>) =>
+      post<LiveRoom>(`${LIVE_BASE}/rooms`, payload),
+    update: (id: string, payload: Partial<LiveRoom>) =>
+      put<LiveRoom>(`${LIVE_BASE}/rooms/${id}`, payload),
+    remove: (id: string) => del<boolean>(`${LIVE_BASE}/rooms/${id}`),
+    start: (id: string) => post<LiveRoom>(`${LIVE_BASE}/rooms/${id}/start`),
+    end: (id: string) => post<LiveRoom>(`${LIVE_BASE}/rooms/${id}/end`),
+    view: (roomId: string) =>
+      post<number>(`${LIVE_BASE}/rooms/${roomId}/view`),
+    like: (roomId: string) =>
+      post<number>(`${LIVE_BASE}/rooms/${roomId}/like`),
+  },
+
+  products: {
+    page: (
+      roomId: string,
+      params: { page?: number; size?: number; status?: string }
+    ) =>
+      get<MpPage<LiveProductLink>>(
+        `${LIVE_BASE}/rooms/${roomId}/products/page`,
+        params
+      ),
+    create: (roomId: string, payload: Partial<LiveProductLink>) =>
+      post<LiveProductLink>(`${LIVE_BASE}/rooms/${roomId}/products`, payload),
+    update: (id: string, payload: Partial<LiveProductLink>) =>
+      put<LiveProductLink>(`${LIVE_BASE}/live-products/${id}`, payload),
+    pin: (id: string, pinned: boolean) =>
+      postQuery<LiveProductLink>(`${LIVE_BASE}/live-products/${id}/pin`, {
+        pinned,
+      }),
+    remove: (id: string) => del<boolean>(`${LIVE_BASE}/live-products/${id}`),
+    click: (id: string) =>
+      post<LiveProductLink>(`${LIVE_BASE}/live-products/${id}/click`),
+  },
+
+  gifts: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      enabled?: boolean;
+      keyword?: string;
+    }) => get<MpPage<LiveGift>>(`${LIVE_BASE}/gifts/page`, params),
+    catalog: () => get<LiveGift[]>(`${LIVE_BASE}/gift-catalog`),
+    create: (payload: Partial<LiveGift>) =>
+      post<LiveGift>(`${LIVE_BASE}/gifts`, payload),
+    update: (id: string, payload: Partial<LiveGift>) =>
+      put<LiveGift>(`${LIVE_BASE}/gifts/${id}`, payload),
+    remove: (id: string) => del<boolean>(`${LIVE_BASE}/gifts/${id}`),
+  },
+
+  messages: {
+    list: (roomId: string, params?: { afterId?: string; limit?: number }) =>
+      get<LiveMessage[]>(`${LIVE_BASE}/rooms/${roomId}/messages`, params),
+    post: (roomId: string, payload: { content: string; productId?: string }) =>
+      post<LiveMessage>(`${LIVE_BASE}/rooms/${roomId}/messages`, payload),
+  },
+
+  reviews: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      roomId?: string;
+      status?: string;
+    }) => get<MpPage<LiveReview>>(`${LIVE_BASE}/reviews/page`, params),
+    publicPage: (roomId: string, params: { page?: number; size?: number }) =>
+      get<MpPage<LiveReview>>(`${LIVE_BASE}/rooms/${roomId}/reviews`, params),
+    moderate: (id: string, status: string, reason?: string) =>
+      postQuery<LiveReview>(
+        `${LIVE_BASE}/reviews/${id}/moderate`,
+        reason ? { status, reason } : { status }
+      ),
+    reply: (id: string, content: string) =>
+      post<LiveReview>(`${LIVE_BASE}/reviews/${id}/reply`, { content }),
+    remove: (id: string) => del<boolean>(`${LIVE_BASE}/reviews/${id}`),
+  },
+
+  tips: {
+    page: (params: {
+      page?: number;
+      size?: number;
+      roomId?: string;
+      userId?: string;
+      status?: string;
+    }) => get<MpPage<LiveTip>>(`${LIVE_BASE}/tips/page`, params),
+    byNo: (tipNo: string) =>
+      get<LiveTip>(`${LIVE_BASE}/tips/${encodeURIComponent(tipNo)}`),
+    rank: (roomId: string, limit = 10) =>
+      get<LiveTipRankItem[]>(`${LIVE_BASE}/rooms/${roomId}/tips/rank`, {
+        limit,
+      }),
+    create: (roomId: string, payload: CreateLiveTipPayload) =>
+      post<LiveTip>(`${LIVE_BASE}/rooms/${roomId}/tips`, payload),
   },
 };

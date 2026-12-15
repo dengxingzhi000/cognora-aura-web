@@ -6,8 +6,8 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { message } from "antd";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "@/lib/toast";
 import { Check, RefreshCw, ShoppingCart } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -38,9 +38,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toApiError } from "@/lib/api/envelope";
-import { promotionApi } from "@/lib/api/services/ecommerce";
+import { promotionAdvancedApi, promotionApi } from "@/lib/api/services/ecommerce";
 import type { FlashSale } from "@/lib/api/contracts/ecommerce";
 import { cn } from "@/lib/utils";
+import CrudPanel, { type CrudColumn } from "./crud-panel";
 import {
   flashSaleStatusMap,
   formatAmount,
@@ -52,7 +53,37 @@ const features = tableFeatures({});
 const columnHelper = createColumnHelper<typeof features, FlashSale>();
 const emptyRows: FlashSale[] = [];
 
+const adminColumns: CrudColumn<FlashSale>[] = [
+  { key: "productId", header: "商品 ID", render: (row) => row.productId },
+  { key: "skuId", header: "SKU ID", render: (row) => row.skuId },
+  {
+    key: "price",
+    header: "原价 / 秒杀价",
+    render: (row) => `${formatAmount(row.originalPrice)} / ${formatAmount(row.flashPrice)}`,
+  },
+  {
+    key: "stock",
+    header: "库存 / 已售",
+    render: (row) => `${row.flashStock ?? 0} / ${row.soldCount ?? 0}`,
+  },
+  {
+    key: "window",
+    header: "起止时间",
+    render: (row) =>
+      `${formatDateTime(row.startTime)} ~ ${formatDateTime(row.endTime)}`,
+  },
+  {
+    key: "status",
+    header: "状态",
+    render: (row) => {
+      const meta = statusMeta(flashSaleStatusMap, row.status);
+      return <Badge variant={meta.tone}>{meta.label}</Badge>;
+    },
+  },
+];
+
 export default function FlashSaleManage() {
+  const queryClient = useQueryClient();
   const [purchaseTarget, setPurchaseTarget] = useState<FlashSale | null>(null);
   const [quantity, setQuantity] = useState("");
 
@@ -61,16 +92,32 @@ export default function FlashSaleManage() {
     queryFn: () => promotionApi.flashSales.active(),
   });
 
+  const toggleStatus = useMutation({
+    mutationFn: (row: FlashSale) =>
+      promotionAdvancedApi.flashSalesAdmin.updateStatus(
+        row.id,
+        row.status === 1 ? 0 : 1
+      ),
+    onSuccess: () => {
+      toast.success("秒杀场次状态已切换");
+      void queryClient.invalidateQueries({
+        queryKey: ["ecommerce", "flash-sales-admin"],
+      });
+      void flashQuery.refetch();
+    },
+    onError: (error) => toast.error(toApiError(error).message),
+  });
+
   const checkStock = useMutation({
     mutationFn: (row: FlashSale) =>
       promotionApi.flashSales.checkStock(row.id, row.skuId),
     onSuccess: (available) =>
-      message.success(
+      toast.success(
         available
           ? "库存校验通过，库存充足"
           : "库存校验完成，当前库存不足"
       ),
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const purchase = useMutation({
@@ -81,12 +128,12 @@ export default function FlashSaleManage() {
         Number(quantity)
       ),
     onSuccess: () => {
-      message.success("秒杀下单成功");
+      toast.success("秒杀下单成功");
       setPurchaseTarget(null);
       setQuantity("");
       void flashQuery.refetch();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const columns = useMemo(
@@ -95,25 +142,25 @@ export default function FlashSaleManage() {
         columnHelper.accessor("id", {
           header: "秒杀 ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("activityId", {
           header: "活动 ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("productId", {
           header: "商品 ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("skuId", {
           header: "SKU ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("originalPrice", {
@@ -141,7 +188,7 @@ export default function FlashSaleManage() {
         columnHelper.accessor("startTime", {
           header: "开始时间",
           cell: (info) => (
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {formatDateTime(info.getValue())}
             </span>
           ),
@@ -149,7 +196,7 @@ export default function FlashSaleManage() {
         columnHelper.accessor("endTime", {
           header: "结束时间",
           cell: (info) => (
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {formatDateTime(info.getValue())}
             </span>
           ),
@@ -227,6 +274,70 @@ export default function FlashSaleManage() {
             刷新
           </Button>
         }
+      />
+
+      <CrudPanel<FlashSale>
+        title="秒杀场次管理"
+        description="新建后默认停用；库存不得小于已售数量，启动后才会出现在下方「进行中」。"
+        queryKey="flash-sales-admin"
+        load={(page, size) =>
+          promotionAdvancedApi.flashSalesAdmin.page({ page, size })
+        }
+        columns={adminColumns}
+        rowKey={(row) => row.id}
+        createLabel="新建场次"
+        fields={[
+          { name: "productId", label: "商品 ID", type: "number", required: true },
+          { name: "skuId", label: "SKU ID", type: "number", required: true },
+          { name: "activityId", label: "活动 ID", type: "number" },
+          { name: "originalPrice", label: "原价", type: "number" },
+          { name: "flashPrice", label: "秒杀价", type: "number", required: true },
+          { name: "flashStock", label: "秒杀库存", type: "number", required: true },
+          {
+            name: "startTime",
+            label: "开始时间（ISO）",
+            placeholder: "2026-12-01T00:00:00",
+            required: true,
+          },
+          {
+            name: "endTime",
+            label: "结束时间（ISO）",
+            placeholder: "2026-12-01T02:00:00",
+            required: true,
+          },
+          {
+            name: "status",
+            label: "状态",
+            type: "select",
+            defaultValue: "0",
+            options: [
+              { value: "0", label: "停用" },
+              { value: "1", label: "启用" },
+            ],
+          },
+        ]}
+        onCreate={(payload) =>
+          promotionAdvancedApi.flashSalesAdmin.create(payload as Partial<FlashSale>)
+        }
+        onEdit={(row, payload) =>
+          promotionAdvancedApi.flashSalesAdmin.update(
+            row.id,
+            payload as Partial<FlashSale>
+          )
+        }
+        onDelete={(row) => promotionAdvancedApi.flashSalesAdmin.remove(row.id)}
+        rowActions={(row) => (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-xs"
+            disabled={toggleStatus.isPending}
+            onClick={() => toggleStatus.mutate(row)}
+          >
+            {row.status === 1 ? "停用" : "启用"}
+          </Button>
+        )}
+        emptyHint="还没有秒杀场次，点击「新建场次」登记。"
       />
 
       <TablePanel>

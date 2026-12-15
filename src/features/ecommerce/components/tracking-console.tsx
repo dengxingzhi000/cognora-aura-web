@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 import { MapPin, Plus, Search } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -84,7 +84,7 @@ export default function TrackingConsole() {
       setResults(data ?? []);
       setSearchedNo(vars.no);
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const record = useMutation({
@@ -99,17 +99,17 @@ export default function TrackingConsole() {
         eventTime: recordForm.eventTime || undefined,
       }),
     onSuccess: () => {
-      message.success("轨迹事件已登记");
+      toast.success("轨迹事件已登记");
       setRecordOpen(false);
       setRecordForm(emptyTrackingForm);
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const runSearch = (latest = false) => {
     const no = input.trim();
     if (!no) {
-      message.warning("请输入单号");
+      toast.warning("请输入单号");
       return;
     }
     search.mutate({ mode, no, latest });
@@ -198,15 +198,15 @@ export default function TrackingConsole() {
 
       <TablePanel>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-secondary)] px-3 py-2">
-          <span className="text-[12px] font-semibold">轨迹记录</span>
-          <span className="text-muted-foreground text-[11px]">
+          <span className="text-xs font-semibold">轨迹记录</span>
+          <span className="text-muted-foreground text-xs">
             {results === null ? "尚未查询" : `共 ${results.length} 条`}
             {searchedNo ? ` · ${searchedNo}` : ""}
           </span>
         </div>
 
         {search.isPending ? (
-          <div className="text-muted-foreground py-16 text-center text-[13px]">
+          <div className="text-muted-foreground py-16 text-center text-sm">
             查询中…
           </div>
         ) : results === null ? (
@@ -238,12 +238,12 @@ export default function TrackingConsole() {
                     <Badge variant={index === 0 ? "info" : "secondary"}>
                       {item.status || "状态未知"}
                     </Badge>
-                    <span className="text-muted-foreground text-[11px]">
+                    <span className="text-muted-foreground text-xs">
                       {formatDateTime(item.eventTime ?? item.createdAt)}
                     </span>
                   </div>
                   {item.location && (
-                    <p className="text-muted-foreground mt-1 flex items-center gap-1 text-[11px]">
+                    <p className="text-muted-foreground mt-1 flex items-center gap-1 text-xs">
                       <MapPin className="size-3" />
                       {item.location}
                     </p>
@@ -252,7 +252,7 @@ export default function TrackingConsole() {
                     <p className="mt-1 text-xs">{item.description}</p>
                   )}
                   {(item.carrier || item.trackingNo) && (
-                    <p className="text-muted-foreground mt-1 font-mono text-[10px]">
+                    <p className="text-muted-foreground mt-1 font-mono text-xs">
                       {[item.carrier, item.trackingNo]
                         .filter(Boolean)
                         .join(" · ")}
