@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 
 import { QUERY_KEYS } from "@/constants/query-keys";
 import { toApiError } from "@/lib/api/envelope";
@@ -61,12 +61,12 @@ export function useSaveNotificationPreference() {
       return notificationApiService.preferences.create(payload);
     },
     onSuccess: (_, variables) => {
-      message.success("通知偏好已保存");
+      toast.success("通知偏好已保存");
       void queryClient.invalidateQueries({
         queryKey: QUERY_KEYS.NOTIFICATION.PREFERENCES(variables.userId),
       });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }
 
@@ -78,11 +78,11 @@ export function useResetNotificationPreference() {
     mutationFn: ({ id }: { id: string; userId: string }) =>
       notificationApiService.preferences.remove(id),
     onSuccess: (_, variables) => {
-      message.success("已恢复默认设置");
+      toast.success("已恢复默认设置");
       void queryClient.invalidateQueries({
         queryKey: QUERY_KEYS.NOTIFICATION.PREFERENCES(variables.userId),
       });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }

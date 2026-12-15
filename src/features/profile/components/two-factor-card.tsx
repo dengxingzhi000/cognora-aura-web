@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 import { Copy, RefreshCw, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -34,13 +34,13 @@ import {
 
 const copyText = (value: string) => {
   if (typeof navigator === "undefined" || !navigator.clipboard) {
-    message.error("当前浏览器不支持剪贴板写入");
+    toast.error("当前浏览器不支持剪贴板写入");
     return;
   }
   void navigator.clipboard
     .writeText(value)
-    .then(() => message.success("已复制"))
-    .catch(() => message.error("复制失败"));
+    .then(() => toast.success("已复制"))
+    .catch(() => toast.error("复制失败"));
 };
 
 export function TwoFactorCard() {
@@ -176,7 +176,7 @@ export function TwoFactorCard() {
             <div>
               <Label className="text-xs">otpauth URI</Label>
               <div className="mt-1 flex items-start gap-2">
-                <pre className="bg-muted max-h-24 flex-1 overflow-auto rounded-lg p-2 text-[10px] break-all whitespace-pre-wrap">
+                <pre className="bg-muted max-h-24 flex-1 overflow-auto rounded-lg p-2 text-xs break-all whitespace-pre-wrap">
                   {setupData?.otpauthUri}
                 </pre>
                 <Button

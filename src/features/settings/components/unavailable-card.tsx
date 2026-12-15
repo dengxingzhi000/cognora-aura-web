@@ -15,7 +15,7 @@ export function UnavailableCard({
         <p className="flex items-center gap-2 text-sm font-medium">
           <CircleSlash className="text-muted-foreground size-4" />
           {title}
-          <span className="border-border text-muted-foreground ml-1 rounded-md border px-1.5 py-0.5 text-[11px] font-normal">
+          <span className="border-border text-muted-foreground ml-1 rounded-md border px-1.5 py-0.5 text-xs font-normal">
             暂未开放
           </span>
         </p>

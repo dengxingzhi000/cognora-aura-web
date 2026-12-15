@@ -52,7 +52,7 @@ function ConfigValue({ config }: { config: SystemConfigDTO }) {
 
   if (valueType === "JSON") {
     return (
-      <code className="bg-sunken text-muted-foreground block max-w-[260px] truncate rounded px-1.5 py-0.5 text-[11px]">
+      <code className="bg-sunken text-muted-foreground block max-w-[260px] truncate rounded px-1.5 py-0.5 text-xs">
         {config.configValue}
       </code>
     );

@@ -89,7 +89,7 @@ const InfoRow = ({
       <Icon className="text-muted-foreground size-3.5" />
     </span>
     <div className="min-w-0">
-      <p className="text-muted-foreground text-[11px] tracking-wide uppercase">
+      <p className="text-muted-foreground text-xs tracking-wide uppercase">
         {label}
       </p>
       <p className="text-foreground truncate text-sm">{value || "未填写"}</p>

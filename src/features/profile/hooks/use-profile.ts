@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 
 import { QUERY_KEYS } from "@/constants/query-keys";
 import { toApiError } from "@/lib/api/envelope";
@@ -37,7 +37,7 @@ export function useUpdateProfile() {
     mutationFn: (values: SelfProfileUpdateRequest) =>
       systemService.users.updateMe(values),
     onSuccess: (_, values) => {
-      message.success("资料已更新");
+      toast.success("资料已更新");
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PROFILE.INFO });
 
       const { user, setUser } = useAuthStore.getState();
@@ -50,7 +50,7 @@ export function useUpdateProfile() {
         });
       }
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }
 
@@ -65,7 +65,7 @@ export function useUploadAvatar() {
   return useMutation({
     mutationFn: (file: File) => systemService.users.uploadAvatar(file),
     onSuccess: (updated) => {
-      message.success("头像已更新");
+      toast.success("头像已更新");
       // 只回填头像字段，不整页失效：失效会触发 refetch 并用服务端值重置表单，
       // 把用户在同一弹窗里尚未保存的姓名/邮箱改动一起冲掉。
       queryClient.setQueryData<UserInfo | undefined>(
@@ -81,7 +81,7 @@ export function useUploadAvatar() {
         setUser({ ...user, avatar: updated.avatar ?? user.avatar });
       }
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }
 
@@ -102,7 +102,7 @@ export function useLogoutOtherSessions() {
     mutationFn: () => authService.sessions.logoutOthers(),
     onSuccess: (result) => {
       const count = result?.revokedCount;
-      message.success(
+      toast.success(
         count
           ? `已退出 ${count} 个其他设备，当前设备的登录已保留`
           : "已退出其他设备，当前设备的登录已保留"
@@ -111,7 +111,7 @@ export function useLogoutOtherSessions() {
         queryKey: QUERY_KEYS.PROFILE.SESSIONS,
       });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }
 
@@ -122,8 +122,8 @@ export function useChangePassword() {
         oldPassword: input.oldPassword,
         newPassword: input.newPassword,
       }),
-    onSuccess: () => message.success("密码已修改"),
-    onError: (error) => message.error(toApiError(error).message),
+    onSuccess: () => toast.success("密码已修改"),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }
 
@@ -142,10 +142,10 @@ export function useRenamePasskey() {
     mutationFn: ({ id, name }: { id: string; name: string }) =>
       authService.webauthn.updateDeviceName(id, name),
     onSuccess: () => {
-      message.success("已重命名");
+      toast.success("已重命名");
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PROFILE.PASSKEYS });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }
 
@@ -155,17 +155,17 @@ export function useDeactivatePasskey() {
   return useMutation({
     mutationFn: (id: string) => authService.webauthn.deactivateCredential(id),
     onSuccess: () => {
-      message.success("已停用该通行密钥");
+      toast.success("已停用该通行密钥");
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PROFILE.PASSKEYS });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }
 
 export function use2faSetup() {
   return useMutation({
     mutationFn: () => authService.twoFactor.setup(),
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }
 
@@ -174,10 +174,10 @@ export function use2faEnable() {
   return useMutation({
     mutationFn: (code: string) => authService.twoFactor.enable({ code }),
     onSuccess: () => {
-      message.success("二次验证已启用");
+      toast.success("二次验证已启用");
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PROFILE.INFO });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }
 
@@ -186,18 +186,18 @@ export function use2faDisable() {
   return useMutation({
     mutationFn: (code: string) => authService.twoFactor.disable({ code }),
     onSuccess: () => {
-      message.success("二次验证已关闭");
+      toast.success("二次验证已关闭");
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PROFILE.INFO });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }
 
 export function use2faRegenerateRecoveryCodes() {
   return useMutation({
     mutationFn: (code: string) => authService.twoFactor.regenerateRecoveryCodes({ code }),
-    onSuccess: () => message.success("恢复码已重新生成"),
-    onError: (error) => message.error(toApiError(error).message),
+    onSuccess: () => toast.success("恢复码已重新生成"),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }
 
@@ -207,9 +207,9 @@ export function useDeletePasskey() {
   return useMutation({
     mutationFn: (id: string) => authService.webauthn.deleteCredential(id),
     onSuccess: () => {
-      message.success("已删除");
+      toast.success("已删除");
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PROFILE.PASSKEYS });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }

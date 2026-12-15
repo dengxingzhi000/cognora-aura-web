@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 
 import { toApiError } from "@/lib/api/envelope";
 import { systemService } from "@/lib/api/services/system";
@@ -34,12 +34,12 @@ export function useUpdateCurrentTenant() {
     mutationFn: (values: Partial<TenantDTO>) =>
       tenantApiService.update({ ...values, id: tenantId as string }),
     onSuccess: () => {
-      message.success("租户设置已保存");
+      toast.success("租户设置已保存");
       void queryClient.invalidateQueries({
         queryKey: SETTINGS_QUERY_KEYS.tenant(tenantId ?? ""),
       });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }
 
@@ -67,12 +67,12 @@ export function useSaveTenantConfig() {
         ? tenantApiService.updateConfig({ ...values, id: existing.id })
         : tenantApiService.createConfig({ ...values, tenantId }),
     onSuccess: (_, variables) => {
-      message.success("租户配置已保存");
+      toast.success("租户配置已保存");
       void queryClient.invalidateQueries({
         queryKey: SETTINGS_QUERY_KEYS.configs(variables.tenantId),
       });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }
 
@@ -96,11 +96,11 @@ export function useSaveSystemConfig() {
     mutationFn: (values: SystemConfigUpsertRequest) =>
       systemService.config.upsert(values),
     onSuccess: () => {
-      message.success("配置已保存");
+      toast.success("配置已保存");
       void queryClient.invalidateQueries({
         queryKey: SETTINGS_QUERY_KEYS.systemConfigs,
       });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 }
