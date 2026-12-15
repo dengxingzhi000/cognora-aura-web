@@ -48,10 +48,10 @@ export default function SupplierStats({ onFilter }: SupplierStatsProps) {
               className="w-full text-left"
               onClick={() => onFilter(card.filter)}
             >
-              <span className="text-muted-foreground block text-[10px]">
+              <span className="text-muted-foreground block text-xs">
                 {card.label}
               </span>
-              <span className="mt-1 block text-[23px] font-semibold tabular-nums">
+              <span className="mt-1 block text-2xl font-semibold tabular-nums">
                 {data?.[card.key] ?? 0}
               </span>
             </button>
@@ -67,10 +67,10 @@ export default function SupplierStats({ onFilter }: SupplierStatsProps) {
             className="w-full text-left"
             onClick={() => router.push("/supplier/audit")}
           >
-            <span className="text-muted-foreground block text-[10px]">
+            <span className="text-muted-foreground block text-xs">
               30 天内到期证照
             </span>
-            <span className="mt-1 block text-[23px] font-semibold tabular-nums">
+            <span className="mt-1 block text-2xl font-semibold tabular-nums">
               {data?.expiringCertificates ?? 0}
             </span>
           </button>

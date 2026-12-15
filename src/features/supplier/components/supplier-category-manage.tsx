@@ -306,7 +306,7 @@ function CategoryFormDialog({
                 checked={form.enabled}
                 onCheckedChange={(checked) => set("enabled", checked === true)}
               />
-              <span className="text-muted-foreground text-[12px]">
+              <span className="text-muted-foreground text-xs">
                 启用后可被供应商关联
               </span>
             </div>
@@ -405,12 +405,12 @@ export default function SupplierCategoryManage() {
 
       <TablePanel>
         <TableToolbar>
-          <span className="text-muted-foreground text-[11px]">
+          <span className="text-muted-foreground text-xs">
             共 {categories.length} 个分类
           </span>
 
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               分类编码与名称由平台统一维护
             </span>
           </TableToolbarEnd>
@@ -458,16 +458,16 @@ export default function SupplierCategoryManage() {
                       >
                         <Badge
                           variant="secondary"
-                          className="h-5 min-w-7 rounded px-1 text-[10px] tabular-nums"
+                          className="h-5 min-w-7 rounded px-1 text-xs tabular-nums"
                         >
                           L{level}
                         </Badge>
-                        <span className="text-foreground text-[12px] font-semibold">
+                        <span className="text-foreground text-xs font-semibold">
                           {category.categoryName ?? MISSING}
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-muted-foreground font-mono text-[11px]">
+                    <TableCell className="text-muted-foreground font-mono text-xs">
                       {category.categoryCode ?? MISSING}
                     </TableCell>
                     <TableCell numeric>{level}</TableCell>

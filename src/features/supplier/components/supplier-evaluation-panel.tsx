@@ -393,8 +393,8 @@ export default function SupplierEvaluationPanel({
     <TablePanel>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-secondary)] px-3 py-2">
         <div>
-          <div className="text-[13px] font-semibold">供应商绩效评价</div>
-          <div className="text-muted-foreground text-[11px]">
+          <div className="text-sm font-semibold">供应商绩效评价</div>
+          <div className="text-muted-foreground text-xs">
             平均分 {averageScore ?? MISSING} · 总评以服务端回写为准
           </div>
         </div>

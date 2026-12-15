@@ -116,7 +116,7 @@ function CategoryDialog({
                   }
                   aria-label={category.categoryName ?? category.id}
                 />
-                <span className="text-[12px]">
+                <span className="text-xs">
                   {/* 子分类用全角空格缩进，与商品分类的下拉写法一致。 */}
                   {category.parentId ? "　" : ""}
                   {category.categoryName ?? MISSING}

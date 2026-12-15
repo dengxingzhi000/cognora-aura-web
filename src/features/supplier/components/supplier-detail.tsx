@@ -183,7 +183,7 @@ export default function SupplierDetail({ id }: SupplierDetailProps) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {badges.map((badge) => (
           <div key={badge.label} className="flex items-center gap-1.5">
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {badge.label}
             </span>
             <Badge variant={badge.variant}>{badge.value}</Badge>
@@ -199,7 +199,7 @@ export default function SupplierDetail({ id }: SupplierDetailProps) {
               type="button"
               onClick={() => setSection(item.key)}
               className={cn(
-                "flex w-full items-center justify-between gap-1 rounded-md px-2 py-1.5 text-left text-[12px] transition-colors",
+                "flex w-full items-center justify-between gap-1 rounded-md px-2 py-1.5 text-left text-xs transition-colors",
                 section === item.key
                   ? "bg-[var(--color-primary-soft)] text-[var(--color-primary-text)] font-semibold"
                   : "text-muted-foreground hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary-text)]",
@@ -207,7 +207,7 @@ export default function SupplierDetail({ id }: SupplierDetailProps) {
             >
               <span>{item.label}</span>
               {item.badge !== undefined && (
-                <span className="text-[10px] tabular-nums">{item.badge}</span>
+                <span className="text-xs tabular-nums">{item.badge}</span>
               )}
             </button>
           ))}

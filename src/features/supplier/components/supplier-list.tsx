@@ -167,12 +167,12 @@ export default function SupplierList() {
               >
                 <button
                   type="button"
-                  className="text-foreground block max-w-[280px] truncate text-left text-[12px] font-semibold hover:text-[var(--color-primary-text)] hover:underline"
+                  className="text-foreground block max-w-[280px] truncate text-left text-xs font-semibold hover:text-[var(--color-primary-text)] hover:underline"
                   onClick={() => router.push(`/supplier/${supplier.id}`)}
                 >
                   {supplier.name}
                 </button>
-                <span className="text-muted-foreground mt-0.5 block font-mono text-[10px]">
+                <span className="text-muted-foreground mt-0.5 block font-mono text-xs">
                   {supplier.code}
                 </span>
               </div>
@@ -220,8 +220,8 @@ export default function SupplierList() {
           header: "联系人",
           cell: ({ row }) => (
             <div className="leading-4">
-              <div className="text-[12px]">{row.original.contactPerson || "-"}</div>
-              <div className="text-muted-foreground font-mono text-[10px]">
+              <div className="text-xs">{row.original.contactPerson || "-"}</div>
+              <div className="text-muted-foreground font-mono text-xs">
                 {row.original.contactPhone || "-"}
               </div>
             </div>
@@ -321,7 +321,7 @@ export default function SupplierList() {
           />
 
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 家供应商
             </span>
           </TableToolbarEnd>
