@@ -75,10 +75,10 @@ export default function OutboundList() {
                         className="border-l-4 pl-2"
                         style={{ borderLeftColor: statusAccent[order.status] }}
                       >
-                        <div className="font-mono text-[12px] font-semibold">
+                        <div className="font-mono text-xs font-semibold">
                           {order.outboundNo}
                         </div>
-                        <div className="text-muted-foreground mt-0.5 text-[10px]">
+                        <div className="text-muted-foreground mt-0.5 text-xs">
                           {order.items?.[0]?.productName ?? "无商品明细"}
                         </div>
                       </div>
@@ -97,7 +97,7 @@ export default function OutboundList() {
             </TableBody>
           </Table>
         )}
-        <div className="text-muted-foreground border-t border-[var(--color-border-secondary)] px-3 py-2 text-[11px]">
+        <div className="text-muted-foreground border-t border-[var(--color-border-secondary)] px-3 py-2 text-xs">
           共 {rows.length} 张出库单
         </div>
       </TablePanel>

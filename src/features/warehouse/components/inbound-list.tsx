@@ -73,10 +73,10 @@ export default function InboundList() {
                         className="border-l-4 pl-2"
                         style={{ borderLeftColor: statusAccent[order.status] }}
                       >
-                        <div className="font-mono text-[12px] font-semibold">
+                        <div className="font-mono text-xs font-semibold">
                           {order.inboundNo}
                         </div>
-                        <div className="text-muted-foreground mt-0.5 text-[10px]">
+                        <div className="text-muted-foreground mt-0.5 text-xs">
                           {order.warehouseName}
                         </div>
                       </div>
@@ -95,7 +95,7 @@ export default function InboundList() {
             </TableBody>
           </Table>
         )}
-        <div className="text-muted-foreground border-t border-[var(--color-border-secondary)] px-3 py-2 text-[11px]">
+        <div className="text-muted-foreground border-t border-[var(--color-border-secondary)] px-3 py-2 text-xs">
           共 {rows.length} 张入库单
         </div>
       </TablePanel>

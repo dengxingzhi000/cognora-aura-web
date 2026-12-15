@@ -200,7 +200,7 @@ export function WavePickingList() {
             </SelectContent>
           </Select>
           <div className="flex items-center gap-1.5">
-            <span className="text-muted-foreground text-[11px]">操作人</span>
+            <span className="text-muted-foreground text-xs">操作人</span>
             <Input
               className="h-7 w-56 text-xs"
               value={operatorId}
@@ -209,7 +209,7 @@ export function WavePickingList() {
             />
           </div>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 个波次
             </span>
           </TableToolbarEnd>
@@ -239,7 +239,7 @@ export function WavePickingList() {
                 const info = STATUS[row.status ?? 0] ?? STATUS[0];
                 return (
                   <TableRow key={row.id}>
-                    <TableCell className="font-mono text-[11px] font-semibold">
+                    <TableCell className="font-mono text-xs font-semibold">
                       {row.waveNo ?? "-"}
                     </TableCell>
                     <TableCell>{warehouseName(row.warehouseId)}</TableCell>
@@ -331,7 +331,7 @@ export function WavePickingList() {
           </DialogHeader>
           <div className="grid gap-3">
             <div>
-              <Label className="mb-1.5 text-[12px]">仓库</Label>
+              <Label className="mb-1.5 text-xs">仓库</Label>
               <Select
                 value={createForm.warehouseId}
                 onValueChange={(value) =>
@@ -352,7 +352,7 @@ export function WavePickingList() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <Label className="mb-1.5 text-[12px]">订单数量</Label>
+                <Label className="mb-1.5 text-xs">订单数量</Label>
                 <Input
                   type="number"
                   min={0}
@@ -363,7 +363,7 @@ export function WavePickingList() {
                 />
               </div>
               <div>
-                <Label className="mb-1.5 text-[12px]">出库单 ID</Label>
+                <Label className="mb-1.5 text-xs">出库单 ID</Label>
                 <Input
                   value={createForm.outboundIds}
                   placeholder="多个用逗号分隔"
@@ -374,7 +374,7 @@ export function WavePickingList() {
               </div>
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">备注</Label>
+              <Label className="mb-1.5 text-xs">备注</Label>
               <Textarea
                 rows={2}
                 value={createForm.remark}
@@ -411,7 +411,7 @@ export function WavePickingList() {
           </DialogHeader>
           <div className="grid gap-3">
             <div>
-              <Label className="mb-1.5 text-[12px]">拣货员 ID</Label>
+              <Label className="mb-1.5 text-xs">拣货员 ID</Label>
               <Input
                 value={picker.pickerId}
                 onChange={(event) =>
@@ -420,7 +420,7 @@ export function WavePickingList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">拣货员姓名</Label>
+              <Label className="mb-1.5 text-xs">拣货员姓名</Label>
               <Input
                 value={picker.pickerName}
                 onChange={(event) =>
