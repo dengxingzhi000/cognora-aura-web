@@ -66,7 +66,7 @@ export default function GraphClient({
           labelText: (datum) =>
             String(datum.data?.label ?? datum.id ?? ""),
           labelFill: "var(--color-primary-on)",
-          fontSize: 11,
+          fontSize: 12,
         },
       },
       edge: {

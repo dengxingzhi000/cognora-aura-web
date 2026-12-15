@@ -1,155 +1,151 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter, usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useLocale } from 'next-intl'
-import { Layout, Avatar, Dropdown, Space, Tooltip, Button, Breadcrumb } from 'antd'
+import { Bot, ChevronDown, Menu, Plus } from 'lucide-react'
+
+import { BrandMark } from '@/components/auth/brand-mark'
+import { Button } from '@/components/ui/button'
 import {
-  UserOutlined,
-  LogoutOutlined,
-  SettingOutlined,
-  ExpandOutlined,
-  SunOutlined,
-  MoonOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-} from '@ant-design/icons'
-import { useAuthStore } from '@/stores/useAuthStore'
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { useUIStore } from '@/stores/ui-store'
-import TenantSwitcher from '@/components/business/tenant-switcher'
-import NotificationBell from '@/features/notification/components/notification-bell'
-import { getBreadcrumb } from './menu-config'
+import { GlobalSearch } from './global-search'
+import { appMenuItems, matchMenuKey, stripLocale, type AppMenuItem } from './menu-config'
 
-const { Header: AntHeader } = Layout
+function subtreeContains(item: AppMenuItem, key: string): boolean {
+  if (item.key === key) return true
+  return item.children?.some((child) => subtreeContains(child, key)) ?? false
+}
 
+function firstRoute(item: AppMenuItem): string | null {
+  if (item.key.startsWith('/')) return item.key
+  for (const child of item.children ?? []) {
+    const route = firstRoute(child)
+    if (route) return route
+  }
+  return null
+}
+
+/**
+ * Content top bar (Vercel project header): the module scope selector on the
+ * left, Create New and Agent on the right. Search, notifications and the
+ * account row live in the full-height sidebar.
+ */
 export default function AppHeader() {
   const router = useRouter()
   const pathname = usePathname()
   const locale = useLocale()
-  const { user, logout } = useAuthStore()
-  const {
-    sidebarCollapsed,
-    toggleSidebar,
-    themeMode,
-    setThemeMode,
-    setMobileSidebarOpen,
-  } = useUIStore()
+  const { setMobileSidebarOpen } = useUIStore()
 
-  const handleLogout = () => {
-    logout()
-    router.push(`/${locale}/login`)
+  const activeKey = matchMenuKey(pathname) ?? stripLocale(pathname)
+  const current = appMenuItems.find((item) => subtreeContains(item, activeKey))
+  const scopeLabel = current?.label ?? (pathname.includes('/settings') ? '设置' : '全部模块')
+  const isAgentActive = pathname.includes('/platform-agent')
+
+  const go = (item: AppMenuItem) => {
+    const route = firstRoute(item)
+    if (route) router.push('/' + locale + route)
   }
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen()
-    } else {
-      document.exitFullscreen()
-    }
-  }
-
-  const userMenuItems = [
-    {
-      key: 'profile',
-      icon: <UserOutlined />,
-      label: '个人中心',
-      onClick: () => router.push(`/${locale}/settings/profile`),
-    },
-    {
-      key: 'settings',
-      icon: <SettingOutlined />,
-      label: '系统设置',
-      onClick: () => router.push(`/${locale}/settings/preferences`),
-    },
-    { type: 'divider' as const },
-    {
-      key: 'logout',
-      icon: <LogoutOutlined />,
-      label: '退出登录',
-      onClick: handleLogout,
-      danger: true,
-    },
-  ]
+  const goPath = (path: string) => router.push('/' + locale + path)
 
   return (
-    <AntHeader
+    <header
       suppressHydrationWarning
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        background: 'var(--color-bg-header)',
-        borderBottom: '1px solid var(--color-border)',
-        height: 'var(--header-height)',
-        paddingInline: 20,
-        position: 'sticky',
-        top: 0,
-        zIndex: 100,
-      }}
+      className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-bg-header)] px-4 lg:px-6"
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <div className="lg:hidden">
-          <Button
-            type="text"
-            aria-label="打开导航菜单"
-            icon={<MenuUnfoldOutlined />}
-            onClick={() => setMobileSidebarOpen(true)}
-          />
-        </div>
-        <div className="hidden lg:inline-flex">
-          <Button
-            type="text"
-            aria-label={sidebarCollapsed ? '展开侧边栏' : '收起侧边栏'}
-            icon={sidebarCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-            onClick={toggleSidebar}
-          />
-        </div>
-        <Breadcrumb
-          className="hidden md:block"
-          style={{ fontSize: 12 }}
-          items={getBreadcrumb(pathname).map((item, index, trail) => ({
-            title:
-              index < trail.length - 1 && item.key.startsWith('/') ? (
-                <Link href={`/${locale}${item.key}`}>{item.title}</Link>
-              ) : (
-                item.title
-              ),
-          }))}
-        />
+      <div className="flex min-w-0 items-center gap-2">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="lg:hidden"
+          aria-label="打开导航菜单"
+          onClick={() => setMobileSidebarOpen(true)}
+        >
+          <Menu />
+        </Button>
+
+        <Link
+          href={'/' + locale + '/dashboard'}
+          className="shrink-0 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--color-info)]/20 md:hidden"
+        >
+          <BrandMark iconOnly />
+        </Link>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="hover:bg-[var(--color-bg-sunken)] flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-sm font-medium transition-colors"
+            >
+              <span className="max-w-40 truncate">{scopeLabel}</span>
+              <ChevronDown className="size-3.5 shrink-0 text-[var(--color-text-tertiary)]" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="max-h-[70vh] w-56 overflow-y-auto">
+            {appMenuItems.map((item) => (
+              <DropdownMenuItem key={item.key} onSelect={() => go(item)}>
+                {item.icon && (
+                  <span className="flex size-3.5 items-center [&>svg]:size-3.5">
+                    {item.icon}
+                  </span>
+                )}
+                <span className="truncate">{item.label}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-        <TenantSwitcher />
+      <div className="flex shrink-0 items-center gap-2">
+        <div className="md:hidden">
+          <GlobalSearch compact />
+        </div>
 
-        <Tooltip title="全屏">
-          <Button
-            type="text"
-            aria-label="全屏"
-            icon={<ExpandOutlined />}
-            onClick={toggleFullscreen}
-          />
-        </Tooltip>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2 text-sm">
+              <Plus />
+              <span className="hidden sm:inline">新建</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-40">
+            <DropdownMenuItem onSelect={() => goPath('/product/create')}>
+              新建商品
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => goPath('/supplier/new')}>
+              新建供应商
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => goPath('/purchase/request')}>
+              采购申请
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
-        <Tooltip title={themeMode === 'dark' ? '浅色模式' : '深色模式'}>
-          <Button
-            type="text"
-            aria-label={themeMode === 'dark' ? '切换为浅色模式' : '切换为深色模式'}
-            icon={themeMode === 'dark' ? <SunOutlined /> : <MoonOutlined />}
-            onClick={() => setThemeMode(themeMode === 'dark' ? 'light' : 'dark')}
-          />
-        </Tooltip>
-
-        <NotificationBell />
-
-        <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
-          <Space size={8} style={{ cursor: 'pointer', marginInlineStart: 4 }}>
-            <Avatar icon={<UserOutlined />} size={24} />
-            <span style={{ fontSize: 13, color: 'var(--color-text)' }}>
-              {user?.displayName || user?.username || 'User'}
-            </span>
-          </Space>
-        </Dropdown>
+        {/* Our platform ships its own agent workbench; this pill is the
+            permanent top-right shortcut to it, mirroring Vercel's Agent action. */}
+        <Button
+          variant={isAgentActive ? 'default' : 'outline'}
+          size="sm"
+          className="h-8 shrink-0 gap-1.5 rounded-full px-2.5 text-sm sm:px-3"
+          asChild
+        >
+          <Link
+            href={'/' + locale + '/platform-agent'}
+            aria-label="AI Agent"
+            aria-current={isAgentActive ? 'page' : undefined}
+            title="AI Agent"
+          >
+            <Bot aria-hidden="true" />
+            <span className="hidden sm:inline">Agent</span>
+          </Link>
+        </Button>
       </div>
-    </AntHeader>
+    </header>
   )
 }
