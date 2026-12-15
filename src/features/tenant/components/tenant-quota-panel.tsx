@@ -76,7 +76,7 @@ function QuotaEditor({
         <div className="grid gap-3 sm:grid-cols-2">
           {FORM_FIELDS.map((field) => (
             <div key={field.key}>
-              <Label className="mb-1.5 text-[12px]">{field.label}</Label>
+              <Label className="mb-1.5 text-xs">{field.label}</Label>
               <Input
                 type="number"
                 min={0}
@@ -167,7 +167,7 @@ export function TenantQuotaPanel({ tenantId }: { tenantId: string }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-muted-foreground text-[11px]">
+        <span className="text-muted-foreground text-xs">
           配额随套餐下发，可按租户单独调整
         </span>
         <Button variant="outline" size="sm" onClick={() => openEditor(quota)}>
@@ -184,7 +184,7 @@ export function TenantQuotaPanel({ tenantId }: { tenantId: string }) {
               key={metric.key}
               className="rounded-lg border border-[var(--color-border-secondary)] px-3 py-2"
             >
-              <div className="flex items-baseline justify-between text-[12px]">
+              <div className="flex items-baseline justify-between text-xs">
                 <span className="text-muted-foreground">{metric.label}</span>
                 <span className="font-medium tabular-nums">
                   {current} / {max > 0 ? max : "不限"}

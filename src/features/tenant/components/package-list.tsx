@@ -153,11 +153,11 @@ export function PackageList() {
 
       <TablePanel>
         <TableToolbar>
-          <span className="text-muted-foreground text-[11px]">
+          <span className="text-muted-foreground text-xs">
             套餐上限会在开通租户时复制为资源配额
           </span>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 个套餐
             </span>
           </TableToolbarEnd>
@@ -186,7 +186,7 @@ export function PackageList() {
                 <TableRow key={item.id}>
                   <TableCell>
                     <div className="font-medium">{item.packageName}</div>
-                    <div className="text-muted-foreground font-mono text-[10px]">
+                    <div className="text-muted-foreground font-mono text-xs">
                       {item.packageCode}
                     </div>
                   </TableCell>
@@ -249,7 +249,7 @@ export function PackageList() {
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label className="mb-1.5 text-[12px]">套餐编码</Label>
+              <Label className="mb-1.5 text-xs">套餐编码</Label>
               <Input
                 value={form.packageCode}
                 onChange={(event) =>
@@ -258,7 +258,7 @@ export function PackageList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">套餐名称</Label>
+              <Label className="mb-1.5 text-xs">套餐名称</Label>
               <Input
                 value={form.packageName}
                 onChange={(event) =>
@@ -267,7 +267,7 @@ export function PackageList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">套餐等级</Label>
+              <Label className="mb-1.5 text-xs">套餐等级</Label>
               <Select
                 value={form.packageLevel}
                 onValueChange={(value) => setForm({ ...form, packageLevel: value })}
@@ -286,7 +286,7 @@ export function PackageList() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="mb-1.5 text-[12px]">试用套餐</Label>
+                <Label className="mb-1.5 text-xs">试用套餐</Label>
                 <Select
                   value={form.isTrial}
                   onValueChange={(value) => setForm({ ...form, isTrial: value })}
@@ -301,7 +301,7 @@ export function PackageList() {
                 </Select>
               </div>
               <div>
-                <Label className="mb-1.5 text-[12px]">启用</Label>
+                <Label className="mb-1.5 text-xs">启用</Label>
                 <Select
                   value={form.enabled}
                   onValueChange={(value) => setForm({ ...form, enabled: value })}
@@ -318,7 +318,7 @@ export function PackageList() {
             </div>
             {NUMBER_FIELDS.map((field) => (
               <div key={field.key}>
-                <Label className="mb-1.5 text-[12px]">{field.label}</Label>
+                <Label className="mb-1.5 text-xs">{field.label}</Label>
                 <Input
                   type="number"
                   min={0}
@@ -337,7 +337,7 @@ export function PackageList() {
               </div>
             ))}
             <div className="sm:col-span-2">
-              <Label className="mb-1.5 text-[12px]">描述</Label>
+              <Label className="mb-1.5 text-xs">描述</Label>
               <Input
                 value={form.description}
                 onChange={(event) =>

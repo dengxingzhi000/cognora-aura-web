@@ -179,7 +179,7 @@ export function TenantList() {
             重置
           </Button>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 个租户
             </span>
           </TableToolbarEnd>
@@ -210,7 +210,7 @@ export function TenantList() {
                   <TableRow key={tenant.id}>
                     <TableCell>
                       <div className="font-medium">{tenant.tenantName}</div>
-                      <div className="text-muted-foreground font-mono text-[10px]">
+                      <div className="text-muted-foreground font-mono text-xs">
                         {tenant.tenantCode}
                       </div>
                     </TableCell>
@@ -220,7 +220,7 @@ export function TenantList() {
                     <TableCell>
                       {tenant.contactName ?? "-"}
                       {tenant.contactPhone && (
-                        <div className="text-muted-foreground text-[10px]">
+                        <div className="text-muted-foreground text-xs">
                           {tenant.contactPhone}
                         </div>
                       )}
