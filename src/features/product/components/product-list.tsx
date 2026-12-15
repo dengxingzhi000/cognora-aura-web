@@ -128,12 +128,12 @@ export default function ProductList() {
               >
                 <button
                   type="button"
-                  className="text-foreground block max-w-[320px] truncate text-left text-[12px] font-semibold hover:text-[var(--color-primary-text)] hover:underline"
+                  className="text-foreground block max-w-[320px] truncate text-left text-xs font-semibold hover:text-[var(--color-primary-text)] hover:underline"
                   onClick={() => router.push(`/product/${product.id}`)}
                 >
                   {product.name}
                 </button>
-                <span className="text-muted-foreground mt-0.5 block font-mono text-[10px]">
+                <span className="text-muted-foreground mt-0.5 block font-mono text-xs">
                   {product.code}
                 </span>
               </div>

@@ -1,13 +1,13 @@
 'use client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 import { toApiError } from '@/lib/api/envelope'
 import { productApiService } from '@/lib/api/services/product'
 import type { ProdBrandPayload, ProdBrandQuery } from '@/lib/api/contracts/product'
 
 const BRAND_KEY = ['product', 'brand'] as const
 
-const fail = (error: unknown) => message.error(toApiError(error).message)
+const fail = (error: unknown) => toast.error(toApiError(error).message)
 
 export function useBrandList(query: ProdBrandQuery) {
   return useQuery({
@@ -45,7 +45,7 @@ export function useCreateBrand() {
     mutationFn: (data: ProdBrandPayload) => productApiService.brand.create(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: BRAND_KEY })
-      message.success('创建成功')
+      toast.success('创建成功')
     },
     onError: fail,
   })
@@ -58,7 +58,7 @@ export function useUpdateBrand() {
       productApiService.brand.update(id, data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: BRAND_KEY })
-      message.success('更新成功')
+      toast.success('更新成功')
     },
     onError: fail,
   })
@@ -70,7 +70,7 @@ export function useDeleteBrand() {
     mutationFn: (id: string) => productApiService.brand.delete(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: BRAND_KEY })
-      message.success('删除成功')
+      toast.success('删除成功')
     },
     onError: fail,
   })

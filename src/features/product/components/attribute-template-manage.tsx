@@ -285,7 +285,7 @@ export default function AttributeTemplateManage() {
 
       <TablePanel>
         <TableToolbar>
-          <span className="text-muted-foreground text-[11px]">
+          <span className="text-muted-foreground text-xs">
             按分类筛选属性模板
           </span>
           <TableToolbarEnd>

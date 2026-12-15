@@ -372,12 +372,12 @@ export default function CategoryManage() {
                 <ArrowLeft />
                 返回全部
               </Button>
-              <span className="text-muted-foreground text-[11px]">
+              <span className="text-muted-foreground text-xs">
                 {drill.parentName} 的子分类
               </span>
             </div>
           ) : (
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               点击分类名称可下钻查看子分类
             </span>
           )}
@@ -408,7 +408,7 @@ export default function CategoryManage() {
                 </Button>
               </form>
             )}
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {isPaged ? `共 ${total} 条` : `共 ${total} 个子分类`}
             </span>
           </TableToolbarEnd>

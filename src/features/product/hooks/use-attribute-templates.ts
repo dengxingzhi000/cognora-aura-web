@@ -1,6 +1,6 @@
 'use client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 import { toApiError } from '@/lib/api/envelope'
 import { productApiService } from '@/lib/api/services/product'
 import type {
@@ -39,9 +39,9 @@ export function useCreateAttributeTemplate() {
       productApiService.attributeTemplate.create(payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: TEMPLATE_KEY })
-      message.success('属性模板创建成功')
+      toast.success('属性模板创建成功')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -57,9 +57,9 @@ export function useUpdateAttributeTemplate() {
     }) => productApiService.attributeTemplate.update(id, payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: TEMPLATE_KEY })
-      message.success('属性模板更新成功')
+      toast.success('属性模板更新成功')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -70,9 +70,9 @@ export function useDeleteAttributeTemplate() {
       productApiService.attributeTemplate.delete(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: TEMPLATE_KEY })
-      message.success('属性模板删除成功')
+      toast.success('属性模板删除成功')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 

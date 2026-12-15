@@ -247,10 +247,10 @@ export default function SkuManage() {
                     "var(--color-border-strong)",
                 }}
               >
-                <div className="max-w-[280px] truncate text-[12px] font-semibold">
+                <div className="max-w-[280px] truncate text-xs font-semibold">
                   {sku.skuName || "-"}
                 </div>
-                <div className="text-muted-foreground mt-0.5 font-mono text-[10px]">
+                <div className="text-muted-foreground mt-0.5 font-mono text-xs">
                   {sku.skuCode || "-"}
                 </div>
               </div>
@@ -364,7 +364,7 @@ export default function SkuManage() {
 
       <TablePanel>
         <TableToolbar>
-          <span className="text-muted-foreground text-[11px]">
+          <span className="text-muted-foreground text-xs">
             按 SPU 筛选规格
           </span>
           <TableToolbarEnd>

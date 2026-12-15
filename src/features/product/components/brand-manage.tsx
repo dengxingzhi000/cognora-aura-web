@@ -342,7 +342,7 @@ export default function BrandManage() {
             </Button>
           </form>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               当前租户：{currentTenant?.name ?? "未选择租户"}（
               {currentTenant?.id ?? "-"}）· 共 {total} 个品牌
             </span>
