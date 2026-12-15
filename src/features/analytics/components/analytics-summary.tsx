@@ -106,23 +106,23 @@ export default function AnalyticsSummary({
                     tokens.primary,
                 }}
               />
-              <span className="truncate text-[11px] font-medium">
+              <span className="truncate text-xs font-medium">
                 {card.label}
               </span>
             </div>
-            <span className="text-muted-foreground shrink-0 text-[10px]">
+            <span className="text-muted-foreground shrink-0 text-xs">
               {card.tag}
             </span>
           </div>
           <div
             className={cn(
               "truncate px-4 font-semibold tracking-tight tabular-nums",
-              card.numeric ? "text-[24px] leading-none" : "font-mono text-[14px]",
+              card.numeric ? "text-2xl leading-none" : "font-mono text-sm",
             )}
           >
             {card.value}
           </div>
-          <div className="text-muted-foreground px-4 text-[11px]">
+          <div className="text-muted-foreground px-4 text-xs">
             {card.caption}
           </div>
         </Card>
