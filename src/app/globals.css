@@ -6,10 +6,9 @@
  * Tailwind v4 theme bridge.
  *
  * The design tokens in `src/lib/design-tokens.css` stay the single source of
- * truth (they are also consumed by the Ant Design theme). The shadcn/ui
- * variables below are aliases of those tokens so Tailwind utilities
- * (`bg-background`, `text-muted-foreground`, ...) and Ant Design components
- * render with the same white/neutral + violet palette in both themes.
+ * truth. The shadcn/ui variables below are aliases of those tokens so Tailwind
+ * utilities (`bg-background`, `text-muted-foreground`, ...) render with the
+ * same white/neutral + violet palette in both themes.
  *
  * Dark mode is driven by the `data-theme="dark"` attribute that
  * `ThemeProvider` sets on `<html>` — not by a `.dark` class.
@@ -34,11 +33,11 @@
   --destructive: var(--color-error);
   --destructive-foreground: #ffffff;
   --border: var(--color-border);
-  --input: var(--color-border);
+  --input: var(--color-input);
   --ring: var(--color-clay);
-  /* Controls stay at 8px so shadcn and Ant Design buttons/inputs line up on
-     the same screen; panels go one or two steps larger. */
-  --radius: 8px;
+  /* Controls sit at 6px, cards at 10px and dialogs at 12px. Kept as one
+     alias for anything still reading `var(--radius)` directly. */
+  --radius: 6px;
   --chart-1: var(--color-chart-1);
   --chart-2: var(--color-chart-2);
   --chart-3: var(--color-chart-3);
@@ -55,7 +54,7 @@
 }
 
 [data-theme="dark"] {
-  --destructive-foreground: #141413;
+  --destructive-foreground: #171323;
 }
 
 @theme inline {
@@ -94,11 +93,14 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 14px);
+  /* Radius by role rather than by arithmetic: a 6px control and a 10px card
+     cannot both be derived from one base without one of them going wrong. */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
 
   --font-sans: var(--font-family-sans);
   --font-serif: var(--font-family-serif);
@@ -112,12 +114,14 @@
 
   body {
     @apply bg-background text-foreground font-sans;
+    font-size: 14px;
+    line-height: 20px;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background: var(--color-primary-bg);
+    background: var(--color-info-soft);
     color: var(--color-text);
   }
 }
@@ -127,34 +131,19 @@
  * semibold and tightly tracked. Serif is reserved for the auth brand wordmark
  * and auth headings — see `.auth-serif-heading`.
  *
- * This block is deliberately NOT inside `@layer base`: Ant Design injects its
- * styles at runtime as unlayered CSS, and unlayered rules outrank any layer —
- * so a base-layer declaration can never beat `.ant-typography h3`. The `html`
- * prefix gives each selector one more element than the Ant Design rule it
- * replaces, which is enough without reaching for `!important`.
+ * This block is deliberately NOT inside `@layer base` so it always outranks
+ * Tailwind's layered utilities; the `html` prefix keeps the specificity
+ * predictable without reaching for `!important`.
  */
 html h1,
 html h2,
 html h3,
 html h4,
 html h5,
-html h1.ant-typography,
-html h2.ant-typography,
-html h3.ant-typography,
-html h4.ant-typography,
-html h5.ant-typography,
-html .ant-typography h1,
-html .ant-typography h2,
-html .ant-typography h3,
-html .ant-typography h4,
-html .ant-typography h5,
-html .ant-card-head-title,
-html .ant-modal-title,
-html .ant-descriptions-title,
 html [data-slot='card-title'] {
   font-family: var(--font-family-sans);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   line-height: 1.3;
 }
 
@@ -165,68 +154,22 @@ html [data-slot='card-title'] {
  * be reinstated here, outside any layer.
  */
 html .auth-serif-heading {
-  font-family: var(--font-family-serif);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+  font-family: var(--font-family-sans);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 /*
- * Ant Design table alignment with the shadcn table: the header is a compact
- * 11px label band, body figures are tabular and the sortable header cells keep
- * a flat, borderless feel. Values are set in px because AntD's component
- * tokens do not expose header letter-spacing or font-variant.
+ * Pin the table line boxes so the header band and the rows measure
+ * identically at every density.
  */
-html .ant-table-wrapper .ant-table-thead > tr > th {
-  font-size: var(--table-header-font-size);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--color-text);
+[data-slot='table-head'] {
+  line-height: var(--table-header-line-height);
 }
 
-html .ant-table-wrapper .ant-table-tbody > tr > td {
-  font-size: var(--table-font-size);
-  font-variant-numeric: tabular-nums;
-}
-
-html .ant-table-wrapper .ant-table-tbody > tr > td .ant-typography,
-html .ant-table-wrapper .ant-table-tbody > tr > td .ant-tag {
-  font-size: inherit;
-}
-
-/*
- * Ant Design list screens wrap their table in a Card. Let the table run
- * edge-to-edge like the shadcn TablePanel instead of floating inside a 24px
- * gutter; the pagination keeps its own 16px margin.
- */
-html .ant-card:has(> .ant-card-body > .ant-table-wrapper) {
-  overflow: hidden;
-}
-
-html .ant-card:has(> .ant-card-body > .ant-table-wrapper) > .ant-card-body {
-  padding: 0;
-}
-
-/* Ant Design pages still render their title as a plain <h2>. Match the
-   shadcn PageHeader scale so both stacks read the same. */
-html .ant-layout-content h2 {
-  font-size: 22px;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
-
-/* Pagination: flat cells with a single soft-active state, matching the
-   table footer built for the shadcn screens. */
-html .ant-pagination .ant-pagination-item,
-html .ant-pagination .ant-pagination-prev,
-html .ant-pagination .ant-pagination-next,
-html .ant-pagination .ant-pagination-jump-prev,
-html .ant-pagination .ant-pagination-jump-next {
-  border: none;
-}
-
-html .ant-pagination .ant-pagination-item-active {
-  background: var(--color-primary-bg);
+[data-slot='table-cell'] {
+  line-height: var(--table-row-line-height);
 }
 
 /* Agent metrics use the same violet semantic token as the rest of the console. */
@@ -263,14 +206,6 @@ html .ant-pagination .ant-pagination-item-active {
  * full text). The horizontal bar came from the menu being a few pixels wider
  * than the space left after the vertical scrollbar appeared.
  */
-.sidebar-shell {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-}
-
 .sidebar-scroll {
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -297,9 +232,4 @@ html .ant-pagination .ant-pagination-item-active {
   background: var(--color-text-tertiary);
 }
 
-.sidebar-menu .ant-menu-title-content {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
