@@ -1,7 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { Alert } from 'antd'
+import { WifiOff } from 'lucide-react'
 
 function subscribe(onChange: () => void) {
   window.addEventListener('online', onChange)
@@ -22,19 +22,12 @@ export default function OfflineBanner() {
   if (isOnline) return null
 
   return (
-    <Alert
-      title="网络连接已断开，请检查您的网络设置"
-      type="warning"
-      showIcon
-      banner
-      closable={false}
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        zIndex: 9999,
-      }}
-    />
+    <div
+      role="status"
+      className="fixed inset-x-0 top-0 z-[9999] flex h-9 items-center justify-center gap-2 border-b border-[var(--color-warning)]/30 bg-[var(--color-warning-soft)] px-4 text-xs font-medium text-[var(--color-warning-text)] backdrop-blur"
+    >
+      <WifiOff className="size-3.5" />
+      网络连接已断开，请检查您的网络设置
+    </div>
   )
 }

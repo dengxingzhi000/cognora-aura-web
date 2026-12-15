@@ -1,23 +1,26 @@
 'use client'
 
-import { Skeleton, Card, Row, Col } from 'antd'
+import { Card, CardContent } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export function TableSkeleton() {
   return (
-    <div>
-      <Card style={{ marginBottom: 16 }}>
-        <Row gutter={16}>
-          {[1, 2, 3, 4].map((i) => (
-            <Col key={i} span={6}>
-              <Skeleton.Input active block style={{ height: 32 }} />
-            </Col>
-          ))}
-        </Row>
+    <div className="space-y-4">
+      <Card>
+        <CardContent>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[1, 2, 3, 4].map((index) => (
+              <Skeleton key={index} className="h-8 w-full" />
+            ))}
+          </div>
+        </CardContent>
       </Card>
       <Card>
-        {[1, 2, 3, 4, 5].map((i) => (
-          <Skeleton key={i} active paragraph={{ rows: 1 }} />
-        ))}
+        <CardContent className="space-y-3">
+          {[1, 2, 3, 4, 5].map((index) => (
+            <Skeleton key={index} className="h-10 w-full" />
+          ))}
+        </CardContent>
       </Card>
     </div>
   )
@@ -25,28 +28,33 @@ export function TableSkeleton() {
 
 export function DashboardSkeleton() {
   return (
-    <div>
-      <Row gutter={[16, 16]}>
-        {[1, 2, 3, 4].map((i) => (
-          <Col key={i} xs={24} sm={12} lg={6}>
-            <Card>
-              <Skeleton active paragraph={{ rows: 2 }} />
-            </Card>
-          </Col>
+    <div className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[1, 2, 3, 4].map((index) => (
+          <Card key={index}>
+            <CardContent className="space-y-3 py-5">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-8 w-16" />
+            </CardContent>
+          </Card>
         ))}
-      </Row>
-      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-        <Col xs={24} lg={16}>
-          <Card>
-            <Skeleton active paragraph={{ rows: 8 }} />
-          </Card>
-        </Col>
-        <Col xs={24} lg={8}>
-          <Card>
-            <Skeleton active paragraph={{ rows: 8 }} />
-          </Card>
-        </Col>
-      </Row>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardContent className="space-y-3 py-5">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((index) => (
+              <Skeleton key={index} className="h-6 w-full" />
+            ))}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="space-y-3 py-5">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((index) => (
+              <Skeleton key={index} className="h-6 w-full" />
+            ))}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   )
 }
@@ -54,7 +62,11 @@ export function DashboardSkeleton() {
 export function DetailSkeleton() {
   return (
     <Card>
-      <Skeleton active paragraph={{ rows: 10 }} />
+      <CardContent className="space-y-3 py-6">
+        {Array.from({ length: 10 }, (_, index) => (
+          <Skeleton key={index} className="h-5 w-full" />
+        ))}
+      </CardContent>
     </Card>
   )
 }
