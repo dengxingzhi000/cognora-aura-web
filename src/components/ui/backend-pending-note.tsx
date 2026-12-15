@@ -17,7 +17,7 @@ export function BackendPendingNote({
   return (
     <div
       className={cn(
-        "bg-muted/60 text-muted-foreground flex items-start gap-2 rounded-md border border-border px-3 py-2 text-[11px]",
+        "bg-muted/60 text-muted-foreground flex items-start gap-2 rounded-md border border-border px-3 py-2 text-xs",
         className,
       )}
     >

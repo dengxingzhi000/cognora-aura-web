@@ -3,9 +3,9 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Data-table primitives modelled on artificialanalysis.ai's leaderboard:
- * a 36px sticky header band in brand-blue-light, 11px black column labels,
- * 12px tabular values, hairline column rules and a pinned first column.
+ * Data-table primitives in the Vercel/Geist language: a 40px header band with
+ * muted 12px labels, hairline row rules and no vertical grid. Values use the
+ * 13px table scale and tabular numerals.
  */
 function Table({
   className,
@@ -20,7 +20,7 @@ function Table({
       <table
         data-slot="table"
         className={cn(
-          "w-full caption-bottom border-separate border-spacing-0 text-xs",
+          "w-full caption-bottom border-separate border-spacing-0 text-left text-[length:var(--table-font-size)]",
           className,
         )}
         {...props}
@@ -31,11 +31,7 @@ function Table({
 
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
-    <thead
-      data-slot="table-header"
-      className={cn("[&_tr]:border-0", className)}
-      {...props}
-    />
+    <thead data-slot="table-header" className={cn(className)} {...props} />
   );
 }
 
@@ -54,7 +50,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "bg-sunken border-t font-medium [&>tr]:last:border-b-0",
+        "bg-[var(--color-bg-sunken)] font-medium [&>tr]:last:border-b-0",
         className,
       )}
       {...props}
@@ -67,7 +63,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "group transition-colors hover:bg-[var(--color-bg-hover)] data-[state=selected]:bg-[var(--color-brand-blue-light)]",
+        "transition-colors hover:bg-[var(--color-bg-sunken)] data-[state=selected]:bg-[var(--color-bg-sunken)]",
         className,
       )}
       {...props}
@@ -85,9 +81,9 @@ function TableHead({
       data-slot="table-head"
       data-numeric={numeric || undefined}
       className={cn(
-        "sticky top-0 z-20 h-9 border-r border-b border-[var(--color-border)] bg-[var(--color-brand-blue-light)] px-3 text-left align-middle text-[11px] font-medium tracking-[0.02em] whitespace-nowrap text-foreground last:border-r-0 first:sticky first:left-0 first:z-30",
+        "sticky top-0 z-10 h-[var(--table-header-height)] border-b border-[var(--color-border)] bg-[var(--color-bg-container)] px-[var(--table-cell-padding-x)] py-0 text-left align-middle text-[length:var(--table-header-font-size)] leading-4 font-medium tracking-[0.01em] whitespace-nowrap text-[var(--color-text-secondary)]",
         "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
-        numeric && "text-center tabular-nums",
+        numeric && "text-right tabular-nums",
         className,
       )}
       {...props}
@@ -105,10 +101,9 @@ function TableCell({
       data-slot="table-cell"
       data-numeric={numeric || undefined}
       className={cn(
-        "border-r border-b border-[var(--color-border)] px-2.5 py-1.5 align-middle text-xs whitespace-nowrap tabular-nums last:border-r-0",
-        "first:sticky first:left-0 first:z-10 first:bg-card group-hover:first:bg-[var(--color-bg-hover)]",
+        "border-b border-[var(--color-border)] px-[var(--table-cell-padding-x)] py-[var(--table-cell-padding-y)] align-middle text-[length:var(--table-font-size)] leading-5 whitespace-nowrap tabular-nums text-[var(--color-text)]",
         "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
-        numeric && "text-center",
+        numeric && "text-right",
         className,
       )}
       {...props}
@@ -123,7 +118,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn("text-muted-foreground mt-4 text-xs", className)}
+      className={cn("mt-4 text-xs text-[var(--color-text-secondary)]", className)}
       {...props}
     />
   );

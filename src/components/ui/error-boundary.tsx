@@ -1,7 +1,9 @@
 'use client'
 
 import { Component, ReactNode } from 'react'
-import { Button, Result } from 'antd'
+
+import { Button } from '@/components/ui/button'
+import { ErrorState } from '@/components/ui/error-state'
 
 interface ErrorBoundaryProps {
   children: ReactNode
@@ -46,18 +48,17 @@ export class ErrorBoundary extends Component<
       }
 
       return (
-        <Result
-          status="error"
+        <ErrorState
           title="页面加载出错"
-          subTitle="发生了一个意外错误，请尝试以下操作"
-          extra={[
-            <Button key="retry" type="primary" onClick={this.handleRetry}>
-              重试
-            </Button>,
-            <Button key="home" onClick={this.handleGoHome}>
-              返回首页
-            </Button>,
-          ]}
+          description="发生了一个意外错误，请尝试以下操作"
+          actions={
+            <>
+              <Button onClick={this.handleRetry}>重试</Button>
+              <Button variant="outline" onClick={this.handleGoHome}>
+                返回首页
+              </Button>
+            </>
+          }
         />
       )
     }
