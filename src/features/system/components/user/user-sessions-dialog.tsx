@@ -77,7 +77,7 @@ export function UserSessionsDialog({ open, user, onClose }: UserSessionsDialogPr
                     {session.ip || "未知 IP"}
                     {session.current && <Badge>当前会话</Badge>}
                   </p>
-                  <p className="text-muted-foreground mt-1 font-mono text-[10px]">
+                  <p className="text-muted-foreground mt-1 font-mono text-xs">
                     {session.sessionId}
                   </p>
                   <p className="text-muted-foreground mt-0.5 text-xs">

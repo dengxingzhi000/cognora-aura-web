@@ -1,6 +1,6 @@
 'use client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 import { toApiError } from '@/lib/api/envelope'
 import { systemService } from '@/lib/api/services/system'
 import type {
@@ -16,7 +16,7 @@ const ROOT = ['decision'] as const
 
 function fail(action: string) {
   return (error: unknown) => {
-    message.error(`${action}失败：${toApiError(error).message}`)
+    toast.error(`${action}失败：${toApiError(error).message}`)
   }
 }
 
@@ -37,7 +37,7 @@ export function useCreateDecisionRule(engineType: string) {
       systemService.decision.createRule(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...ROOT, 'rules', engineType] })
-      message.success('创建成功')
+      toast.success('创建成功')
     },
     onError: fail('创建'),
   })
@@ -50,7 +50,7 @@ export function useUpdateDecisionRule(engineType: string) {
       systemService.decision.updateRule(id, data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...ROOT, 'rules', engineType] })
-      message.success('更新成功')
+      toast.success('更新成功')
     },
     onError: fail('更新'),
   })
@@ -62,7 +62,7 @@ export function useDeleteDecisionRule(engineType: string) {
     mutationFn: (id: string) => systemService.decision.deleteRule(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...ROOT, 'rules', engineType] })
-      message.success('删除成功')
+      toast.success('删除成功')
     },
     onError: fail('删除'),
   })
@@ -114,7 +114,7 @@ export function useCreateWeight(engineType: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...ROOT, 'weights', engineType] })
       qc.invalidateQueries({ queryKey: [...ROOT, 'versions', engineType] })
-      message.success('创建成功')
+      toast.success('创建成功')
     },
     onError: fail('创建'),
   })
@@ -127,7 +127,7 @@ export function useActivateWeight(engineType: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...ROOT, 'weights', engineType] })
       qc.invalidateQueries({ queryKey: [...ROOT, 'versions', engineType] })
-      message.success('启用成功')
+      toast.success('启用成功')
     },
     onError: fail('启用'),
   })
@@ -140,7 +140,7 @@ export function useDeleteWeight(engineType: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...ROOT, 'weights', engineType] })
       qc.invalidateQueries({ queryKey: [...ROOT, 'versions', engineType] })
-      message.success('删除成功')
+      toast.success('删除成功')
     },
     onError: fail('删除'),
   })

@@ -1,6 +1,6 @@
 'use client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 import { toApiError } from '@/lib/api/envelope'
 import { systemService } from '@/lib/api/services/system'
 import type {
@@ -26,7 +26,7 @@ const ROOT = ['status'] as const
 
 function fail(action: string) {
   return (error: unknown) => {
-    message.error(`${action}失败：${toApiError(error).message}`)
+    toast.error(`${action}失败：${toApiError(error).message}`)
   }
 }
 
@@ -54,7 +54,7 @@ export function useCreateStatusDict(bizType: string) {
     mutationFn: (data: StatusDictDTO) => systemService.status.createDict(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...ROOT, 'dict', bizType] })
-      message.success('创建成功')
+      toast.success('创建成功')
     },
     onError: fail('创建'),
   })
@@ -67,7 +67,7 @@ export function useUpdateStatusDict(bizType: string) {
     mutationFn: (data: StatusDictDTO) => systemService.status.updateDict(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...ROOT, 'dict', bizType] })
-      message.success('更新成功')
+      toast.success('更新成功')
     },
     onError: fail('更新'),
   })
@@ -79,7 +79,7 @@ export function useDeleteStatusDict(bizType: string) {
     mutationFn: (id: string) => systemService.status.deleteDict(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...ROOT, 'dict', bizType] })
-      message.success('删除成功')
+      toast.success('删除成功')
     },
     onError: fail('删除'),
   })
@@ -102,7 +102,7 @@ export function useCreateStatusTransition(bizType: string) {
       systemService.status.createTransition(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...ROOT, 'transitions', bizType] })
-      message.success('创建成功')
+      toast.success('创建成功')
     },
     onError: fail('创建'),
   })
@@ -115,7 +115,7 @@ export function useUpdateStatusTransition(bizType: string) {
       systemService.status.updateTransition(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...ROOT, 'transitions', bizType] })
-      message.success('更新成功')
+      toast.success('更新成功')
     },
     onError: fail('更新'),
   })
@@ -127,7 +127,7 @@ export function useDeleteStatusTransition(bizType: string) {
     mutationFn: (id: string) => systemService.status.deleteTransition(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...ROOT, 'transitions', bizType] })
-      message.success('删除成功')
+      toast.success('删除成功')
     },
     onError: fail('删除'),
   })

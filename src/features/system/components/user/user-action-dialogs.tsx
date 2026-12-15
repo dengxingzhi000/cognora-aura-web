@@ -375,7 +375,7 @@ export function UserStatsDialog({ open, user, onClose }: BaseDialogProps) {
           <dl className="grid grid-cols-2 gap-3">
             {entries.map(([key, value]) => (
               <div key={key}>
-                <dt className="text-muted-foreground text-[11px]">
+                <dt className="text-muted-foreground text-xs">
                   {STAT_LABELS[key] ?? key}
                 </dt>
                 <dd className="mt-0.5 text-sm break-all">

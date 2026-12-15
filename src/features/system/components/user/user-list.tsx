@@ -21,8 +21,17 @@ import {
   UserX,
   Users,
 } from "lucide-react";
-import { Popconfirm, Select as AntSelect } from "antd";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -34,6 +43,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   TableEmpty,
   TableLoading,
@@ -114,6 +130,7 @@ export default function UserList() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [detailUser, setDetailUser] = useState<User | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
   const [rolesUser, setRolesUser] = useState<User | null>(null);
   const [lockTarget, setLockTarget] = useState<User | null>(null);
   const [disableTarget, setDisableTarget] = useState<User | null>(null);
@@ -241,22 +258,24 @@ export default function UserList() {
               <Search />
             </Button>
           </form>
-          <AntSelect
-            allowClear
-            placeholder="全部状态"
-            style={{ width: 120 }}
-            value={status}
-            onChange={(value) => {
-              setStatus(value);
+          <Select
+            value={status ?? "all"}
+            onValueChange={(value) => {
+              setStatus(value === "all" ? undefined : value);
               setCurrent(1);
               setSelectedIds([]);
             }}
-            options={[
-              { label: "启用", value: "active" },
-              { label: "禁用", value: "disabled" },
-              { label: "锁定", value: "locked" },
-            ]}
-          />
+          >
+            <SelectTrigger className="h-8 w-[120px] text-xs" aria-label="按状态筛选">
+              <SelectValue placeholder="全部状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部状态</SelectItem>
+              <SelectItem value="active">启用</SelectItem>
+              <SelectItem value="disabled">禁用</SelectItem>
+              <SelectItem value="locked">锁定</SelectItem>
+            </SelectContent>
+          </Select>
           <TableToolbarEnd>
             {canSelect ? (
               <DropdownMenu>
@@ -275,7 +294,7 @@ export default function UserList() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : null}
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 个用户
             </span>
           </TableToolbarEnd>
@@ -321,7 +340,7 @@ export default function UserList() {
                         <div className="font-semibold">
                           {user.displayName || user.username}
                         </div>
-                        <div className="text-muted-foreground mt-0.5 font-mono text-[10px]">
+                        <div className="text-muted-foreground mt-0.5 font-mono text-xs">
                           {user.username}
                         </div>
                       </div>
@@ -395,19 +414,15 @@ export default function UserList() {
                           </DropdownMenuContent>
                         </DropdownMenu>
                         {canDelete ? (
-                          <Popconfirm
-                            title="确定删除此用户？"
-                            onConfirm={() => deleteUser.mutate(user.id)}
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label="删除用户"
+                            className="text-destructive hover:text-destructive"
+                            onClick={() => setDeleteTarget(user)}
                           >
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              aria-label="删除用户"
-                              className="text-destructive hover:text-destructive"
-                            >
-                              <Trash2 />
-                            </Button>
-                          </Popconfirm>
+                            <Trash2 />
+                          </Button>
                         ) : null}
                       </div>
                     </TableCell>
@@ -460,6 +475,33 @@ export default function UserList() {
         params={{ current, pageSize: PAGE_SIZE, keyword, status }}
         onClose={() => setExportOpen(false)}
       />
+
+      <AlertDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>确定删除此用户？</AlertDialogTitle>
+            <AlertDialogDescription>
+              将删除「{deleteTarget?.displayName || deleteTarget?.username}」及其角色关联，
+              此操作不可撤销。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-[var(--color-error-hover)] text-white"
+              onClick={() => {
+                if (deleteTarget) deleteUser.mutate(deleteTarget.id);
+                setDeleteTarget(null);
+              }}
+            >
+              删除
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <UserResetResultDialog
         open={Boolean(passwordResult)}

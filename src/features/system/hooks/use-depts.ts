@@ -1,6 +1,6 @@
 'use client'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 import { deptService } from '../services/dept.service'
 
 export function useDeptList() {
@@ -8,13 +8,13 @@ export function useDeptList() {
 }
 export function useCreateDept() {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: (data: Parameters<typeof deptService.create>[0]) => deptService.create(data), onSuccess: () => { qc.invalidateQueries({ queryKey: ['depts'] }); message.success('创建成功') } })
+  return useMutation({ mutationFn: (data: Parameters<typeof deptService.create>[0]) => deptService.create(data), onSuccess: () => { qc.invalidateQueries({ queryKey: ['depts'] }); toast.success('创建成功') } })
 }
 export function useUpdateDept() {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: ({ id, data }: { id: string; data: Parameters<typeof deptService.update>[1] }) => deptService.update(id, data), onSuccess: () => { qc.invalidateQueries({ queryKey: ['depts'] }); message.success('更新成功') } })
+  return useMutation({ mutationFn: ({ id, data }: { id: string; data: Parameters<typeof deptService.update>[1] }) => deptService.update(id, data), onSuccess: () => { qc.invalidateQueries({ queryKey: ['depts'] }); toast.success('更新成功') } })
 }
 export function useDeleteDept() {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: (id: string) => deptService.delete(id), onSuccess: () => { qc.invalidateQueries({ queryKey: ['depts'] }); message.success('删除成功') } })
+  return useMutation({ mutationFn: (id: string) => deptService.delete(id), onSuccess: () => { qc.invalidateQueries({ queryKey: ['depts'] }); toast.success('删除成功') } })
 }
