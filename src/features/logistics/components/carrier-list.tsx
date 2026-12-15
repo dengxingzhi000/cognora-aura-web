@@ -227,7 +227,7 @@ export function CarrierList() {
             查询
           </Button>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 家承运商
             </span>
           </TableToolbarEnd>
@@ -256,7 +256,7 @@ export function CarrierList() {
                 <TableRow key={row.id}>
                   <TableCell>
                     <div className="font-medium">{row.carrierName}</div>
-                    <div className="text-muted-foreground font-mono text-[10px]">
+                    <div className="text-muted-foreground font-mono text-xs">
                       {row.carrierCode}
                     </div>
                   </TableCell>
@@ -266,7 +266,7 @@ export function CarrierList() {
                   <TableCell>
                     {row.contactName ?? "-"}
                     {row.contactPhone && (
-                      <div className="text-muted-foreground text-[10px]">
+                      <div className="text-muted-foreground text-xs">
                         {row.contactPhone}
                       </div>
                     )}
@@ -337,7 +337,7 @@ export function CarrierList() {
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label className="mb-1.5 text-[12px]">承运商编码</Label>
+              <Label className="mb-1.5 text-xs">承运商编码</Label>
               <Input
                 value={form.carrierCode}
                 onChange={(event) =>
@@ -346,7 +346,7 @@ export function CarrierList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">承运商名称</Label>
+              <Label className="mb-1.5 text-xs">承运商名称</Label>
               <Input
                 value={form.carrierName}
                 onChange={(event) =>
@@ -355,7 +355,7 @@ export function CarrierList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">类型</Label>
+              <Label className="mb-1.5 text-xs">类型</Label>
               <Select
                 value={form.carrierType}
                 onValueChange={(value) =>
@@ -375,7 +375,7 @@ export function CarrierList() {
               </Select>
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">联系人</Label>
+              <Label className="mb-1.5 text-xs">联系人</Label>
               <Input
                 value={form.contactName}
                 onChange={(event) =>
@@ -384,7 +384,7 @@ export function CarrierList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">联系电话</Label>
+              <Label className="mb-1.5 text-xs">联系电话</Label>
               <Input
                 value={form.contactPhone}
                 onChange={(event) =>
@@ -393,7 +393,7 @@ export function CarrierList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">联系邮箱</Label>
+              <Label className="mb-1.5 text-xs">联系邮箱</Label>
               <Input
                 value={form.contactEmail}
                 onChange={(event) =>
@@ -402,7 +402,7 @@ export function CarrierList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">服务区域</Label>
+              <Label className="mb-1.5 text-xs">服务区域</Label>
               <Input
                 value={form.serviceArea}
                 placeholder="例如 华东、华南"
@@ -412,7 +412,7 @@ export function CarrierList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">基础费率</Label>
+              <Label className="mb-1.5 text-xs">基础费率</Label>
               <Input
                 type="number"
                 min={0}
@@ -423,7 +423,7 @@ export function CarrierList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">排序</Label>
+              <Label className="mb-1.5 text-xs">排序</Label>
               <Input
                 type="number"
                 value={form.sortOrder}
@@ -433,7 +433,7 @@ export function CarrierList() {
               />
             </div>
             <div className="sm:col-span-2">
-              <Label className="mb-1.5 text-[12px]">备注</Label>
+              <Label className="mb-1.5 text-xs">备注</Label>
               <Textarea
                 rows={2}
                 value={form.remark}

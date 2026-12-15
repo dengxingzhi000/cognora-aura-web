@@ -1,6 +1,6 @@
 'use client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 
 import { toApiError } from '@/lib/api/envelope'
 import { logisticsApiService } from '@/lib/api/services/logistics'
@@ -37,7 +37,7 @@ export function useTrackingEvents(waybillId: string) {
   })
 }
 
-const fail = (error: unknown) => message.error(toApiError(error).message)
+const fail = (error: unknown) => toast.error(toApiError(error).message)
 
 export function useUpdateWaybillStatus() {
   const qc = useQueryClient()
@@ -52,7 +52,7 @@ export function useUpdateWaybillStatus() {
       operator?: string
     }) => logisticsService.updateStatus(id, status, operator),
     onSuccess: (_data, variables) => {
-      message.success('运单状态已更新')
+      toast.success('运单状态已更新')
       qc.invalidateQueries({ queryKey: ['logistics', 'waybill', variables.id] })
       qc.invalidateQueries({ queryKey: ['logistics', 'waybills'] })
       qc.invalidateQueries({ queryKey: ['logistics', 'tracking', variables.id] })
@@ -74,7 +74,7 @@ export function useCancelWaybill() {
       operator?: string
     }) => logisticsService.cancel(id, reason, operator),
     onSuccess: (_data, variables) => {
-      message.success('运单已取消')
+      toast.success('运单已取消')
       qc.invalidateQueries({ queryKey: ['logistics', 'waybill', variables.id] })
       qc.invalidateQueries({ queryKey: ['logistics', 'waybills'] })
       qc.invalidateQueries({ queryKey: ['logistics', 'tracking', variables.id] })
@@ -117,7 +117,7 @@ export function useReconcileFreight() {
   return useMutation({
     mutationFn: logisticsService.reconcile,
     onSuccess: () => {
-      message.success('对账差异已生成')
+      toast.success('对账差异已生成')
       qc.invalidateQueries({ queryKey: ['logistics', 'reconciliations'] })
     },
     onError: fail,
@@ -137,7 +137,7 @@ export function useCreateTracking() {
     mutationFn: (entity: Partial<TmsTrackingDTO>) =>
       logisticsApiService.createTracking(entity),
     onSuccess: () => {
-      message.success('物流轨迹已上报')
+      toast.success('物流轨迹已上报')
       qc.invalidateQueries({ queryKey: ['logistics', 'tracking'] })
     },
     onError: fail,
@@ -159,7 +159,7 @@ export function useSaveCarrier() {
         ? logisticsApiService.updateCarrier(entity.id, entity)
         : logisticsApiService.createCarrier(entity),
     onSuccess: () => {
-      message.success('承运商已保存')
+      toast.success('承运商已保存')
       qc.invalidateQueries({ queryKey: ['logistics', 'carrier'] })
     },
     onError: fail,
@@ -171,7 +171,7 @@ export function useDeleteCarrier() {
   return useMutation({
     mutationFn: (id: string) => logisticsApiService.deleteCarrier(id),
     onSuccess: () => {
-      message.success('承运商已删除')
+      toast.success('承运商已删除')
       qc.invalidateQueries({ queryKey: ['logistics', 'carrier'] })
     },
     onError: fail,
@@ -184,7 +184,7 @@ export function useToggleCarrier() {
     mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
       logisticsApiService.setCarrierEnabled(id, enabled),
     onSuccess: (_data, variables) => {
-      message.success(variables.enabled ? '承运商已启用' : '承运商已停用')
+      toast.success(variables.enabled ? '承运商已启用' : '承运商已停用')
       qc.invalidateQueries({ queryKey: ['logistics', 'carrier'] })
     },
     onError: fail,

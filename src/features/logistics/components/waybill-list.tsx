@@ -120,7 +120,7 @@ export default function WaybillList() {
                 ))}
               </SelectContent>
             </Select>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 张运单
             </span>
           </TableToolbarEnd>
@@ -155,15 +155,15 @@ export default function WaybillList() {
                         className="border-l-4 pl-2"
                         style={{ borderLeftColor: config.accent }}
                       >
-                        <div className="font-mono text-[12px] font-semibold">
+                        <div className="font-mono text-xs font-semibold">
                           {waybill.waybillNo}
                         </div>
-                        <div className="text-muted-foreground mt-0.5 font-mono text-[10px]">
+                        <div className="text-muted-foreground mt-0.5 font-mono text-xs">
                           {waybill.trackingNo}
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="font-mono text-[11px]">
+                    <TableCell className="font-mono text-xs">
                       {waybill.orderNo}
                     </TableCell>
                     <TableCell>{waybill.carrierName || "-"}</TableCell>
@@ -184,7 +184,7 @@ export default function WaybillList() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-7 gap-1 px-2 text-[11px]"
+                        className="h-7 gap-1 px-2 text-xs"
                         onClick={() => router.push(`${pathname}/${waybill.id}`)}
                       >
                         详情
@@ -207,7 +207,7 @@ export default function WaybillList() {
         />
       </TablePanel>
 
-      <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
+      <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
         {ALL_WAYBILL_STATUS_CODES.map((code) => (
           <span key={code}>
             {code} · {waybillStatusMeta(code).label}
