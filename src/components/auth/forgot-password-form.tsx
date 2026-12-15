@@ -49,21 +49,21 @@ interface ForgotPasswordFormProps {
 
 /** 三个步骤共用的主按钮样式,免得同一串令牌重复四遍。 */
 const primaryButtonClass =
-  "h-9 w-full rounded-lg bg-[var(--auth-btn)] text-[var(--auth-btn-fg)] hover:bg-[var(--auth-btn-hover)] focus-visible:ring-[3px] focus-visible:ring-[var(--auth-focus-ring)]";
+  "h-10 w-full rounded-md bg-[var(--auth-btn)] text-[var(--auth-btn-fg)] hover:bg-[var(--auth-btn-hover)] focus-visible:ring-[3px] focus-visible:ring-[var(--auth-focus-ring)]";
 
 /** 「上一步」按钮:次要样式,不能跟主 CTA 一样重。 */
 const backButtonClass =
-  "h-9 w-full rounded-lg border-[var(--auth-line-strong)] bg-transparent text-[var(--auth-ink)] hover:bg-[var(--auth-bg-soft)] hover:text-[var(--auth-ink)]";
+  "h-10 w-full rounded-md border-[var(--auth-line-strong)] bg-transparent text-[var(--auth-ink)] hover:bg-[var(--auth-bg-soft)] hover:text-[var(--auth-ink)]";
 
 const inputClass =
-  "h-9 rounded-lg border-[var(--auth-line)] bg-transparent px-3 text-sm text-[var(--auth-ink)] placeholder:text-[var(--auth-ink-soft)] hover:border-[var(--auth-line-strong)] focus-visible:border-[var(--auth-focus)] focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-[var(--auth-focus-ring)]";
+  "h-10 rounded-md border-[var(--auth-line)] bg-transparent px-3 text-sm text-[var(--auth-ink)] placeholder:text-[var(--auth-ink-soft)] hover:border-[var(--auth-line-strong)] focus-visible:border-[var(--auth-focus)] focus-visible:bg-transparent focus-visible:ring-[3px] focus-visible:ring-[var(--auth-focus-ring)]";
 
 export function ForgotPasswordForm({ onDone }: ForgotPasswordFormProps) {
   const t = useTranslations("forgot");
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
 
-  // 步骤指示:旧页面的 antd <Steps> 有这三个标题,迁到 shadcn 后不能丢 ——
+  // 步骤指示:旧页面有这三个标题,迁到 shadcn 后不能丢 ——
   // 用户得知道自己站在第几步,也才想得到还能往回走。
   const steps = [
     { key: "email", label: t("steps.email") },

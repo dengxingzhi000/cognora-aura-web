@@ -32,10 +32,10 @@ const isMfaRequired = (message: string, code: number): boolean =>
 
 /** 输入框共用的尺寸与描边:参考图的发丝线 + 紫罗兰聚焦环。 */
 const inputClass =
-  "h-9 rounded-lg border-[var(--auth-line)] bg-transparent px-3 text-sm text-[var(--auth-ink)] placeholder:text-[var(--auth-ink-soft)] hover:border-[var(--auth-line-strong)] focus-visible:border-[var(--auth-focus)] focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-[var(--auth-focus-ring)]";
+  "h-10 rounded-md border-[var(--auth-line)] bg-transparent px-3 text-sm text-[var(--auth-ink)] placeholder:text-[var(--auth-ink-soft)] hover:border-[var(--auth-line-strong)] focus-visible:border-[var(--auth-focus)] focus-visible:bg-transparent focus-visible:ring-[3px] focus-visible:ring-[var(--auth-focus-ring)]";
 
 const providerButtonClass =
-  "inline-flex h-8 w-full items-center justify-center gap-2 rounded-lg border border-[var(--auth-line)] bg-white text-sm font-medium text-[var(--auth-ink)] transition-colors hover:border-[var(--auth-ink-soft)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--auth-focus-ring)]";
+  "relative inline-flex h-10 w-full items-center justify-center gap-2 rounded-md border border-[var(--auth-line)] bg-[var(--auth-bg-soft)] text-sm font-medium text-[var(--auth-ink)] transition-colors hover:border-[var(--auth-line-strong)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--auth-focus-ring)]";
 
 export function LoginForm({
   onSuccess,
@@ -75,7 +75,7 @@ export function LoginForm({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
+      <div className="order-3 flex flex-col gap-2">
         <div className="relative">
           <button
             type="button"
@@ -85,7 +85,7 @@ export function LoginForm({
             <GoogleIcon />
             {t("providers.google")}
           </button>
-          <span className="pointer-events-none absolute -top-2.5 right-4 rounded-full bg-[var(--auth-ink)] px-2 py-0.5 text-[10px] font-medium leading-4 text-white">
+          <span className="pointer-events-none absolute -top-2.5 right-4 rounded-md bg-[var(--auth-ink)] px-2 py-0.5 text-xs font-medium leading-4 text-[var(--auth-bg)]">
             {t("providers.lastUsed")}
           </span>
         </div>
@@ -100,14 +100,15 @@ export function LoginForm({
         </button>
       </div>
 
-      <div className="relative text-center">
+      <div className="order-2 relative text-center">
         <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-px bg-[var(--auth-line)]" />
         <span className="relative bg-[var(--auth-bg)] px-4 text-xs text-[var(--auth-ink-muted)]">
           {t("divider")}
         </span>
       </div>
 
-      <Form {...form}>
+      <div className="order-1">
+        <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-3" noValidate>
           <FormField
             control={form.control}
@@ -181,7 +182,7 @@ export function LoginForm({
             </div>
             <Link
               href={`/${locale}/forgot-password`}
-              className="text-xs text-[var(--auth-btn-hover)] underline-offset-4 hover:underline"
+              className="text-xs text-[var(--auth-ink-soft)] underline-offset-4 hover:text-[var(--auth-ink)] hover:underline"
             >
               {t("forgotPassword")}
             </Link>
@@ -190,12 +191,13 @@ export function LoginForm({
           <Button
             type="submit"
             disabled={loginMutation.isPending}
-            className="h-8 w-full rounded-lg bg-[var(--auth-btn)] text-sm font-medium text-[var(--auth-btn-fg)] hover:bg-[var(--auth-btn-hover)] focus-visible:ring-[3px] focus-visible:ring-[var(--auth-focus-ring)]"
+            className="h-10 w-full rounded-md bg-[var(--auth-btn)] text-sm font-medium text-[var(--auth-btn-fg)] hover:bg-[var(--auth-btn-hover)] focus-visible:ring-[3px] focus-visible:ring-[var(--auth-focus-ring)]"
           >
             {t("submit")}
           </Button>
-        </form>
-      </Form>
+          </form>
+        </Form>
+      </div>
     </div>
   );
 }

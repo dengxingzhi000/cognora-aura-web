@@ -66,7 +66,7 @@ export function TotpForm({ pendingCredentials, onBack, onSuccess }: TotpFormProp
                 autoComplete="one-time-code"
                 maxLength={6}
                 placeholder={t("mfa.codePlaceholder")}
-                className="h-9 rounded-lg border-[var(--auth-line)] bg-transparent text-center text-lg text-[var(--auth-ink)] tracking-[0.5em] placeholder:text-[var(--auth-ink-soft)] hover:border-[var(--auth-line-strong)] focus-visible:border-[var(--auth-focus)] focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-[var(--auth-focus-ring)]"
+                className="h-10 rounded-md border-[var(--auth-line)] bg-transparent text-center text-lg text-[var(--auth-ink)] tracking-[0.5em] placeholder:text-[var(--auth-ink-soft)] hover:border-[var(--auth-line-strong)] focus-visible:border-[var(--auth-focus)] focus-visible:bg-transparent focus-visible:ring-[3px] focus-visible:ring-[var(--auth-focus-ring)]"
                 {...field}
               />
               {form.formState.errors.code && (
@@ -81,7 +81,7 @@ export function TotpForm({ pendingCredentials, onBack, onSuccess }: TotpFormProp
         <Button
           type="submit"
           disabled={loginMutation.isPending}
-          className="h-9 w-full rounded-lg bg-[var(--auth-btn)] text-[var(--auth-btn-fg)] hover:bg-[var(--auth-btn-hover)] focus-visible:ring-[3px] focus-visible:ring-[var(--auth-focus-ring)]"
+          className="h-10 w-full rounded-md bg-[var(--auth-btn)] text-[var(--auth-btn-fg)] hover:bg-[var(--auth-btn-hover)] focus-visible:ring-[3px] focus-visible:ring-[var(--auth-focus-ring)]"
         >
           {t("mfa.submit")}
         </Button>

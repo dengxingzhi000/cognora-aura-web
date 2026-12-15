@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { App } from "antd";
 
+import { toast } from "@/lib/toast";
 import { LoginCard } from "@/components/auth/login-card";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 
@@ -12,12 +12,11 @@ export default function ForgotPasswordPage() {
   const t = useTranslations("forgot");
   const locale = useLocale();
   const router = useRouter();
-  const { message } = App.useApp();
 
   // 找回密码没有后端接口,三步走完即视为重置成功 ——
   // 与原页面一致:弹一句成功提示,然后回登录页。不能什么都不做(那是个死胡同)。
   const handleDone = () => {
-    message.success(t("resetSuccess"));
+    toast.success(t("resetSuccess"));
     router.push(`/${locale}/login`);
   };
 
