@@ -212,7 +212,7 @@ export function QuotationList() {
             查询
           </Button>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 份报价
             </span>
           </TableToolbarEnd>
@@ -242,15 +242,15 @@ export function QuotationList() {
                 return (
                   <TableRow key={row.id}>
                     <TableCell>
-                      <div className="font-mono text-[11px] font-semibold">
+                      <div className="font-mono text-xs font-semibold">
                         {row.quotationNo}
                       </div>
-                      <div className="text-muted-foreground text-[10px]">
+                      <div className="text-muted-foreground text-xs">
                         {row.supplierContact ?? "-"}
                       </div>
                     </TableCell>
                     <TableCell>{row.supplierName ?? "-"}</TableCell>
-                    <TableCell className="font-mono text-[10px]">
+                    <TableCell className="font-mono text-xs">
                       {row.rfqNo ?? row.rfqId ?? "-"}
                     </TableCell>
                     <TableCell numeric className="font-semibold">
@@ -343,7 +343,7 @@ export function QuotationList() {
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label className="mb-1.5 text-[12px]">报价单号</Label>
+              <Label className="mb-1.5 text-xs">报价单号</Label>
               <Input
                 value={form.quotationNo}
                 onChange={(event) =>
@@ -352,7 +352,7 @@ export function QuotationList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">供应商名称</Label>
+              <Label className="mb-1.5 text-xs">供应商名称</Label>
               <Input
                 value={form.supplierName}
                 onChange={(event) =>
@@ -361,7 +361,7 @@ export function QuotationList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">供应商 ID</Label>
+              <Label className="mb-1.5 text-xs">供应商 ID</Label>
               <Input
                 value={form.supplierId}
                 onChange={(event) =>
@@ -370,7 +370,7 @@ export function QuotationList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">询价单 ID</Label>
+              <Label className="mb-1.5 text-xs">询价单 ID</Label>
               <Input
                 value={form.rfqId}
                 onChange={(event) =>
@@ -379,7 +379,7 @@ export function QuotationList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">询价单号</Label>
+              <Label className="mb-1.5 text-xs">询价单号</Label>
               <Input
                 value={form.rfqNo}
                 onChange={(event) =>
@@ -388,7 +388,7 @@ export function QuotationList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">总金额</Label>
+              <Label className="mb-1.5 text-xs">总金额</Label>
               <Input
                 type="number"
                 min={0}
@@ -399,7 +399,7 @@ export function QuotationList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">税率 (%)</Label>
+              <Label className="mb-1.5 text-xs">税率 (%)</Label>
               <Input
                 type="number"
                 min={0}
@@ -410,7 +410,7 @@ export function QuotationList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">联系人 / 电话</Label>
+              <Label className="mb-1.5 text-xs">联系人 / 电话</Label>
               <div className="flex gap-2">
                 <Input
                   value={form.supplierContact}
@@ -427,7 +427,7 @@ export function QuotationList() {
               </div>
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">有效期起</Label>
+              <Label className="mb-1.5 text-xs">有效期起</Label>
               <Input
                 type="datetime-local"
                 value={form.validFrom}
@@ -437,7 +437,7 @@ export function QuotationList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">有效期止</Label>
+              <Label className="mb-1.5 text-xs">有效期止</Label>
               <Input
                 type="datetime-local"
                 value={form.validUntil}
@@ -447,7 +447,7 @@ export function QuotationList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">付款条件</Label>
+              <Label className="mb-1.5 text-xs">付款条件</Label>
               <Input
                 value={form.paymentTerms}
                 onChange={(event) =>
@@ -456,7 +456,7 @@ export function QuotationList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">交货条件</Label>
+              <Label className="mb-1.5 text-xs">交货条件</Label>
               <Input
                 value={form.deliveryTerms}
                 onChange={(event) =>
@@ -465,7 +465,7 @@ export function QuotationList() {
               />
             </div>
             <div className="sm:col-span-2">
-              <Label className="mb-1.5 text-[12px]">备注</Label>
+              <Label className="mb-1.5 text-xs">备注</Label>
               <Textarea
                 rows={2}
                 value={form.remark}
@@ -511,7 +511,7 @@ export function QuotationList() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-2 text-[12px] sm:grid-cols-3">
+          <div className="grid gap-2 text-xs sm:grid-cols-3">
             <div>
               <span className="text-muted-foreground">总金额：</span>
               {currency(detail?.totalAmount)}
@@ -542,7 +542,7 @@ export function QuotationList() {
           </div>
 
           <div className="space-y-2">
-            <div className="text-muted-foreground text-[11px] font-medium">
+            <div className="text-muted-foreground text-xs font-medium">
               报价明细
             </div>
             {(items ?? []).length === 0 ? (
@@ -564,7 +564,7 @@ export function QuotationList() {
                   {(items ?? []).map((item) => (
                     <TableRow key={item.id}>
                       <TableCell>
-                        <div className="font-mono text-[10px]">
+                        <div className="font-mono text-xs">
                           {item.materialCode ?? "-"}
                         </div>
                         <div>{item.materialName ?? "-"}</div>

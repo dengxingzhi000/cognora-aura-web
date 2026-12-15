@@ -262,7 +262,7 @@ export function PurchaseRequestList() {
                 ))}
               </SelectContent>
             </Select>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 张申请单
             </span>
           </TableToolbarEnd>
@@ -272,7 +272,7 @@ export function PurchaseRequestList() {
           <TableLoading />
         ) : isError ? (
           <div className="py-16 text-center">
-            <p className="text-muted-foreground text-[13px]">
+            <p className="text-muted-foreground text-sm">
               采购申请加载失败，请稍后重试
             </p>
             <Button
@@ -311,20 +311,20 @@ export function PurchaseRequestList() {
                     <TableCell>
                       <button
                         type="button"
-                        className="text-foreground font-mono text-[12px] font-semibold hover:text-[var(--color-primary-text)] hover:underline"
+                        className="text-foreground font-mono text-xs font-semibold hover:text-[var(--color-primary-text)] hover:underline"
                         onClick={() => setDetailId(request.id)}
                       >
                         {request.requestNo ?? "-"}
                       </button>
-                      <div className="text-muted-foreground mt-0.5 max-w-[260px] truncate text-[10px]">
+                      <div className="text-muted-foreground mt-0.5 max-w-[260px] truncate text-xs">
                         {request.purpose || "未填写用途"}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="text-[13px]">
+                      <div className="text-sm">
                         {request.requesterName || "-"}
                       </div>
-                      <div className="text-muted-foreground text-[11px]">
+                      <div className="text-muted-foreground text-xs">
                         {request.deptName || "-"}
                       </div>
                     </TableCell>

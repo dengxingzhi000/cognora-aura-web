@@ -296,7 +296,7 @@ function ConvertForm({
         </div>
 
         <div className="rounded-lg border border-[var(--color-border-secondary)]">
-          <div className="text-muted-foreground grid grid-cols-12 gap-2 border-b border-[var(--color-border-secondary)] px-3 py-2 text-[11px] font-medium">
+          <div className="text-muted-foreground grid grid-cols-12 gap-2 border-b border-[var(--color-border-secondary)] px-3 py-2 text-xs font-medium">
             <span className="col-span-5">物料</span>
             <span className="col-span-2 text-right">数量</span>
             <span className="col-span-3 text-right">单价</span>
@@ -310,12 +310,12 @@ function ConvertForm({
                 className="grid grid-cols-12 items-center gap-2 border-b border-[var(--color-border-secondary)] px-3 py-2 last:border-b-0"
               >
                 <div className="col-span-5">
-                  <div className="text-[13px]">{item.materialName}</div>
-                  <div className="text-muted-foreground text-[11px]">
+                  <div className="text-sm">{item.materialName}</div>
+                  <div className="text-muted-foreground text-xs">
                     {item.materialSpec || item.materialCode || "-"}
                   </div>
                 </div>
-                <div className="col-span-2 text-right text-[13px]">
+                <div className="col-span-2 text-right text-sm">
                   {item.quantity ?? 0} {item.unit ?? ""}
                 </div>
                 <div className="col-span-3">
@@ -333,7 +333,7 @@ function ConvertForm({
                     }
                   />
                 </div>
-                <div className="col-span-2 text-right text-[13px] font-medium">
+                <div className="col-span-2 text-right text-sm font-medium">
                   {formatMoney(
                     (item.quantity ?? 0) * (Number.isFinite(price) ? price : 0),
                   )}
@@ -343,7 +343,7 @@ function ConvertForm({
           })}
         </div>
 
-        <div className="flex flex-wrap justify-end gap-x-6 gap-y-1 text-[13px]">
+        <div className="flex flex-wrap justify-end gap-x-6 gap-y-1 text-sm">
           <span className="text-muted-foreground">
             合计 {formatMoney(subtotal)}
           </span>
