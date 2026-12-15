@@ -140,10 +140,10 @@ export default function ReplenishmentDetailDialog({
                       <div className="text-muted-foreground">{item.warehouseId}</div>
                       {item.reason ? (
                         <details className="mt-1">
-                          <summary className="cursor-pointer text-[11px] text-muted-foreground">
+                          <summary className="cursor-pointer text-xs text-muted-foreground">
                             决策快照
                           </summary>
-                          <p className="mt-1 whitespace-pre-wrap text-[11px] text-muted-foreground">
+                          <p className="mt-1 whitespace-pre-wrap text-xs text-muted-foreground">
                             {item.reason}
                           </p>
                         </details>

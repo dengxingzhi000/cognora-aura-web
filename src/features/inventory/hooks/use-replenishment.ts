@@ -1,6 +1,6 @@
 'use client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 
 import { toApiError } from '@/lib/api/envelope'
 import { replenishmentService } from '../services/replenishment.service'
@@ -73,16 +73,16 @@ export function useGenerateReplenishment() {
         qc.invalidateQueries({ queryKey: [...KEY] })
       }
       if (result.existingSuggestionId) {
-        message.info(`本周期已有建议单，未重复生成（命中幂等键 ${result.period}）`)
+        toast.info(`本周期已有建议单，未重复生成（命中幂等键 ${result.period}）`)
         return
       }
       const suffix = result.dryRun ? '（预览，未落库）' : ''
-      message.success(
+      toast.success(
         `计算完成${suffix}：扫描 ${result.scannedInventories}，触发行 ${result.triggeredItems}，` +
           `建议总量 ${result.totalSuggestedQty}`
       )
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -103,9 +103,9 @@ export function useAdjustReplenishmentItem() {
       ),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...KEY] })
-      message.success('已更新采纳数量')
+      toast.success('已更新采纳数量')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -115,9 +115,9 @@ export function useAdoptReplenishment() {
     mutationFn: (id: string) => replenishmentService.adopt(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...KEY] })
-      message.success('已采纳，可转采购计划')
+      toast.success('已采纳，可转采购计划')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -128,9 +128,9 @@ export function useRejectReplenishment() {
       replenishmentService.reject(input.id, input.reason),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...KEY] })
-      message.success('已驳回')
+      toast.success('已驳回')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -140,9 +140,9 @@ export function useCancelReplenishment() {
     mutationFn: (id: string) => replenishmentService.cancel(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [...KEY] })
-      message.success('已取消')
+      toast.success('已取消')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -159,11 +159,11 @@ export function useConvertReplenishment() {
     onSuccess: (row) => {
       qc.invalidateQueries({ queryKey: [...KEY] })
       if (row.convertError) {
-        message.warning(`转换失败：${row.convertError}（单据已保留，可重试）`)
+        toast.warning(`转换失败：${row.convertError}（单据已保留，可重试）`)
         return
       }
-      message.success('已发起转采购计划，稍后可在采购计划页查看')
+      toast.success('已发起转采购计划，稍后可在采购计划页查看')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }

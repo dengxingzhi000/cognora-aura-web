@@ -152,7 +152,7 @@ export default function ReservationBoard() {
       <Card className="gap-3 py-4">
         <CardHeader className="px-4">
           <CardTitle>按业务键查询</CardTitle>
-          <div className="text-muted-foreground text-[11px]">
+          <div className="text-muted-foreground text-xs">
             输入业务键即可查询预占数量与状态；仅有效预占会返回结果。
           </div>
         </CardHeader>
@@ -183,7 +183,7 @@ export default function ReservationBoard() {
           {lookupResult && (
             <div className="rounded-lg border border-[var(--color-border-secondary)] px-3 py-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[12px] font-semibold">
+                <span className="font-mono text-xs font-semibold">
                   {lookupResult.businessKey}
                 </span>
                 {lookupResult.exists ? (
@@ -191,7 +191,7 @@ export default function ReservationBoard() {
                 ) : (
                   <Badge variant="secondary">不在 RESERVED</Badge>
                 )}
-                <span className="text-muted-foreground text-[11px]">
+                <span className="text-muted-foreground text-xs">
                   预占数量：{lookupResult.quantity ?? "未知"}
                 </span>
               </div>
@@ -234,7 +234,7 @@ export default function ReservationBoard() {
                   </Button>
                 </div>
               ) : (
-                <div className="text-muted-foreground mt-2 text-[11px]">
+                <div className="text-muted-foreground mt-2 text-xs">
                   当前只能查询是否存在有效预占，暂不支持查看已确认、已释放或已过期的历史状态。
                 </div>
               )}
@@ -245,7 +245,7 @@ export default function ReservationBoard() {
 
       <TablePanel>
         <TableToolbar>
-          <span className="text-muted-foreground text-[11px]">
+          <span className="text-muted-foreground text-xs">
             下表前 4 行为 <strong>演示数据</strong>；
             按业务键查询成功的记录会追加显示，并在本次会话内保留。
           </span>
@@ -269,14 +269,14 @@ export default function ReservationBoard() {
               const blocked = recordBlockedReason(record);
               return (
                 <TableRow key={`${record.businessKey}-${record.status}`}>
-                  <TableCell className="font-mono text-[11px]">
+                  <TableCell className="font-mono text-xs">
                     {record.businessKey}
                   </TableCell>
                   <TableCell>
-                    <div className="font-mono text-[10px]">
+                    <div className="font-mono text-xs">
                       {record.skuId ?? "-"}
                     </div>
-                    <div className="text-muted-foreground font-mono text-[10px]">
+                    <div className="text-muted-foreground font-mono text-xs">
                       {record.warehouseId ?? "-"}
                     </div>
                   </TableCell>
@@ -286,7 +286,7 @@ export default function ReservationBoard() {
                       {record.status} · {meta.label}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-muted-foreground text-[11px]">
+                  <TableCell className="text-muted-foreground text-xs">
                     {record.reservedAt ?? "-"}
                   </TableCell>
                   <TableCell className="text-center">
@@ -301,7 +301,7 @@ export default function ReservationBoard() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-7 gap-1 px-2 text-[11px]"
+                        className="h-7 gap-1 px-2 text-xs"
                         disabled={
                           !!blocked ||
                           !canConfirmReservation(record.status) ||
@@ -316,7 +316,7 @@ export default function ReservationBoard() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-7 gap-1 px-2 text-[11px]"
+                        className="h-7 gap-1 px-2 text-xs"
                         disabled={
                           !!blocked ||
                           !canReleaseReservation(record.status) ||
@@ -330,7 +330,7 @@ export default function ReservationBoard() {
                       </Button>
                     </div>
                     {blocked && (
-                      <div className="text-muted-foreground mt-1 text-right text-[10px]">
+                      <div className="text-muted-foreground mt-1 text-right text-xs">
                         {blocked}
                       </div>
                     )}
@@ -369,7 +369,7 @@ export default function ReservationBoard() {
         </DialogContent>
       </Dialog>
 
-      <div className="text-muted-foreground text-[11px]">
+      <div className="text-muted-foreground text-xs">
         预占超过 900 秒有效期后自动转为“已过期”；“释放过期预占”可手动清理一次过期记录。
       </div>
     </div>

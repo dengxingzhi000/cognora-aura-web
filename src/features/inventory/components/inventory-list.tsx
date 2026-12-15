@@ -1,17 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Form,
-  Input as AntInput,
-  InputNumber,
-  Modal,
-  Select as AntSelect,
-} from "antd";
-import { Search, SlidersHorizontal, ArrowRightLeft, PackagePlus } from "lucide-react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { ArrowRightLeft, PackagePlus, Search, SlidersHorizontal } from "lucide-react";
+import { z } from "zod";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import {
@@ -37,6 +49,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useAdjustStock, useInitStock, useInventoryList, useTransferStock } from "../hooks";
 import { previewAdjustment, previewTransfer } from "../lib/reservation";
@@ -73,23 +86,31 @@ const ADJUST_TYPE_LABELS: Record<number, string> = {
   7: "调拨",
 };
 
-interface AdjustForm {
-  quantity: number;
-  adjustType: 1 | 2 | 6 | 7;
-  remark?: string;
-}
+const adjustSchema = z.object({
+  adjustType: z.enum(["1", "2", "6", "7"]),
+  quantity: z.string().min(1, "请输入变动数量"),
+  remark: z.string().optional(),
+});
 
-interface TransferForm {
-  toWarehouseId: string;
-  quantity: number;
-  remark?: string;
-}
+const transferSchema = z.object({
+  toWarehouseId: z.string().min(1, "请输入目标仓库 ID"),
+  quantity: z.string().min(1, "请输入调拨数量"),
+  remark: z.string().optional(),
+});
 
-interface InitForm {
-  skuId: string;
-  warehouseId: string;
-  initialStock: number;
-}
+const initSchema = z.object({
+  skuId: z.string().min(1, "请输入 SKU ID"),
+  warehouseId: z.string().min(1, "请输入仓库 ID"),
+  initialStock: z.string().min(1, "请输入初始库存"),
+});
+
+type AdjustFormValues = z.infer<typeof adjustSchema>;
+type TransferFormValues = z.infer<typeof transferSchema>;
+type InitFormValues = z.infer<typeof initSchema>;
+
+const blankAdjust: AdjustFormValues = { adjustType: "6", quantity: "0", remark: "" };
+const blankTransfer: TransferFormValues = { toWarehouseId: "", quantity: "", remark: "" };
+const blankInit: InitFormValues = { skuId: "", warehouseId: "", initialStock: "0" };
 
 export default function InventoryList() {
   const [current, setCurrent] = useState(1);
@@ -99,9 +120,23 @@ export default function InventoryList() {
   const [adjustTarget, setAdjustTarget] = useState<InventoryItem | null>(null);
   const [transferTarget, setTransferTarget] = useState<InventoryItem | null>(null);
   const [initOpen, setInitOpen] = useState(false);
-  const [form] = Form.useForm<AdjustForm>();
-  const [transferForm] = Form.useForm<TransferForm>();
-  const [initForm] = Form.useForm<InitForm>();
+
+  const adjustForm = useForm<AdjustFormValues>({
+    resolver: zodResolver(adjustSchema),
+    defaultValues: blankAdjust,
+    mode: "onBlur",
+  });
+  const transferForm = useForm<TransferFormValues>({
+    resolver: zodResolver(transferSchema),
+    defaultValues: blankTransfer,
+    mode: "onBlur",
+  });
+  const initForm = useForm<InitFormValues>({
+    resolver: zodResolver(initSchema),
+    defaultValues: blankInit,
+    mode: "onBlur",
+  });
+
   const adjustStock = useAdjustStock();
   const transferStock = useTransferStock();
   const initStock = useInitStock();
@@ -114,55 +149,50 @@ export default function InventoryList() {
     status,
   });
 
-  const adjustQuantity = Form.useWatch("quantity", form);
-  const adjustType = Form.useWatch("adjustType", form);
-  const transferQuantity = Form.useWatch("quantity", transferForm);
-  const adjustPreview = adjustTarget
-    ? previewAdjustment(adjustTarget, Number(adjustQuantity) || 0)
-    : null;
+  const adjustQuantity = Number(adjustForm.watch("quantity")) || 0;
+  const adjustType = adjustForm.watch("adjustType");
+  const transferQuantity = Number(transferForm.watch("quantity")) || 0;
+  const adjustPreview = adjustTarget ? previewAdjustment(adjustTarget, adjustQuantity) : null;
   const transferPreview = transferTarget
-    ? previewTransfer(transferTarget, Number(transferQuantity) || 0)
+    ? previewTransfer(transferTarget, transferQuantity)
     : null;
 
   const rows = data?.records ?? [];
   const total = data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  const submitAdjust = async () => {
+  const submitAdjust = adjustForm.handleSubmit(async (values) => {
     if (!adjustTarget) return;
-    const values = await form.validateFields();
     await adjustStock.mutateAsync({
       skuId: adjustTarget.skuId,
       warehouseId: adjustTarget.warehouseId,
-      quantity: values.quantity,
-      adjustType: values.adjustType,
+      quantity: Number(values.quantity),
+      adjustType: Number(values.adjustType) as 1 | 2 | 6 | 7,
       remark: values.remark,
     });
     setAdjustTarget(null);
-  };
+  });
 
-  const submitTransfer = async () => {
+  const submitTransfer = transferForm.handleSubmit(async (values) => {
     if (!transferTarget) return;
-    const values = await transferForm.validateFields();
     await transferStock.mutateAsync({
       skuId: transferTarget.skuId,
       fromWarehouseId: transferTarget.warehouseId,
       toWarehouseId: values.toWarehouseId.trim(),
-      quantity: values.quantity,
+      quantity: Number(values.quantity),
       remark: values.remark,
     });
     setTransferTarget(null);
-  };
+  });
 
-  const submitInit = async () => {
-    const values = await initForm.validateFields();
+  const submitInit = initForm.handleSubmit(async (values) => {
     await initStock.mutateAsync({
       skuId: values.skuId.trim(),
       warehouseId: values.warehouseId.trim(),
-      initialStock: values.initialStock,
+      initialStock: Number(values.initialStock),
     });
     setInitOpen(false);
-  };
+  });
 
   return (
     <div className="space-y-4">
@@ -174,7 +204,7 @@ export default function InventoryList() {
           <Button
             variant="outline"
             onClick={() => {
-              initForm.resetFields();
+              initForm.reset(blankInit);
               setInitOpen(true);
             }}
           >
@@ -201,13 +231,7 @@ export default function InventoryList() {
               placeholder="按 SKU ID 精确查询"
               className="h-8 w-64 text-xs"
             />
-            <Button
-              type="submit"
-              variant="outline"
-              size="icon"
-              className="size-8"
-              aria-label="查询"
-            >
+            <Button type="submit" variant="outline" size="icon" className="size-8" aria-label="查询">
               <Search />
             </Button>
           </form>
@@ -216,15 +240,12 @@ export default function InventoryList() {
             <Select
               value={status ?? ALL}
               onValueChange={(value) => {
-                setStatus(
-                  value === ALL ? undefined : (value as StockLevel),
-                );
+                setStatus(value === ALL ? undefined : (value as StockLevel));
                 setCurrent(1);
               }}
             >
-              <SelectTrigger size="sm" className="w-32 text-xs">
-                <span className="text-muted-foreground">状态</span>
-                <SelectValue placeholder="全部" />
+              <SelectTrigger size="sm" className="w-32 text-xs" aria-label="库存状态筛选">
+                <SelectValue placeholder="全部状态" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL}>全部状态</SelectItem>
@@ -233,9 +254,7 @@ export default function InventoryList() {
                 <SelectItem value="out">缺货</SelectItem>
               </SelectContent>
             </Select>
-            <span className="text-muted-foreground text-[11px]">
-              共 {total} 条库存
-            </span>
+            <span className="text-muted-foreground text-xs">共 {total} 条库存</span>
           </TableToolbarEnd>
         </TableToolbar>
 
@@ -264,9 +283,7 @@ export default function InventoryList() {
                 const config = statusConfig[item.status];
                 const percent =
                   item.safetyStock > 0
-                    ? Math.round(
-                        (item.availableStock / item.safetyStock) * 100,
-                      )
+                    ? Math.round((item.availableStock / item.safetyStock) * 100)
                     : 100;
 
                 return (
@@ -274,14 +291,10 @@ export default function InventoryList() {
                     <TableCell>
                       <div
                         className="border-l-4 pl-2"
-                        style={{
-                          borderLeftColor: statusAccent[item.status],
-                        }}
+                        style={{ borderLeftColor: statusAccent[item.status] }}
                       >
-                        <div className="font-mono text-[11px] font-semibold">
-                          {item.skuId}
-                        </div>
-                        <div className="text-muted-foreground mt-0.5 font-mono text-[10px]">
+                        <div className="font-mono text-xs font-semibold">{item.skuId}</div>
+                        <div className="text-muted-foreground mt-0.5 font-mono text-xs">
                           {item.warehouseId}
                         </div>
                       </div>
@@ -295,14 +308,11 @@ export default function InventoryList() {
                       <div className="flex items-center gap-2">
                         <div className="bg-muted h-1.5 w-20 overflow-hidden rounded-full">
                           <div
-                            className={cn(
-                              "h-full rounded-full",
-                              statusBar[item.status],
-                            )}
-                            style={{ width: `${Math.min(percent, 100)}%` }}
+                            className={cn("h-full rounded-full", statusBar[item.status])}
+                            style={{ width: Math.min(percent, 100) + "%" }}
                           />
                         </div>
-                        <span className="text-muted-foreground text-[10px] tabular-nums">
+                        <span className="text-muted-foreground text-xs tabular-nums">
                           {percent}%
                         </span>
                       </div>
@@ -310,18 +320,16 @@ export default function InventoryList() {
                     <TableCell className="text-center">
                       <Badge variant={config.variant}>{config.label}</Badge>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {item.updatedAt}
-                    </TableCell>
+                    <TableCell className="text-muted-foreground">{item.updatedAt}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-7 gap-1 px-2 text-[11px]"
+                          className="h-7 gap-1 px-2 text-xs"
                           onClick={() => {
                             setAdjustTarget(item);
-                            form.resetFields();
+                            adjustForm.reset(blankAdjust);
                           }}
                         >
                           <SlidersHorizontal />
@@ -330,10 +338,10 @@ export default function InventoryList() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-7 gap-1 px-2 text-[11px]"
+                          className="h-7 gap-1 px-2 text-xs"
                           onClick={() => {
                             setTransferTarget(item);
-                            transferForm.resetFields();
+                            transferForm.reset(blankTransfer);
                           }}
                         >
                           <ArrowRightLeft />
@@ -357,181 +365,280 @@ export default function InventoryList() {
         />
       </TablePanel>
 
-      <Modal
-        title={`调整库存 · ${adjustTarget?.skuId ?? ""}`}
-        open={!!adjustTarget}
-        okText="提交"
-        confirmLoading={adjustStock.isPending}
-        onOk={submitAdjust}
-        onCancel={() => setAdjustTarget(null)}
+      <Dialog
+        open={Boolean(adjustTarget)}
+        onOpenChange={(open) => !open && setAdjustTarget(null)}
       >
-        <Form
-          form={form}
-          layout="vertical"
-          initialValues={{ adjustType: 6, quantity: 0 }}
-        >
-          <Form.Item
-            name="adjustType"
-            label="调整类型"
-            rules={[{ required: true }]}
-          >
-            <AntSelect
-              options={Object.entries(ADJUST_TYPE_LABELS).map(
-                ([value, label]) => ({ label, value: Number(value) }),
-              )}
-            />
-          </Form.Item>
-          {/* The API takes a signed quantity: positive increases, negative decreases. */}
-          <Form.Item
-            name="quantity"
-            label="变动数量（正数增加 / 负数减少）"
-            rules={[{ required: true, message: "请输入变动数量" }]}
-          >
-            <InputNumber
-              style={{ width: "100%" }}
-              min={-1000000}
-              max={1000000}
-              precision={0}
-            />
-          </Form.Item>
-          {adjustPreview && (
-            <div className="mb-4 rounded-lg border border-[var(--color-border-secondary)] px-3 py-2 text-[11px]">
-              <div className="flex items-center justify-between py-0.5">
-                <span className="text-muted-foreground">调整类型</span>
-                <span className="font-medium">
-                  {ADJUST_TYPE_LABELS[Number(adjustType) || 6]}（
-                  {Number(adjustQuantity) > 0 ? "+" : ""}
-                  {Number(adjustQuantity) || 0}）
-                </span>
-              </div>
-              <div className="flex items-center justify-between py-0.5">
-                <span className="text-muted-foreground">可用库存</span>
-                <span className="font-medium tabular-nums">
-                  {adjustPreview.availableBefore} →{" "}
-                  <span
-                    className={
-                      adjustPreview.availableAfter < 0
-                        ? "text-[var(--color-error)]"
-                        : "text-[var(--color-success)]"
-                    }
-                  >
-                    {adjustPreview.availableAfter}
-                  </span>
-                </span>
-              </div>
-              <div className="flex items-center justify-between py-0.5">
-                <span className="text-muted-foreground">总库存</span>
-                <span className="font-medium tabular-nums">
-                  {adjustPreview.totalBefore} → {adjustPreview.totalAfter}
-                </span>
-              </div>
-              {adjustPreview.availableAfter < 0 && (
-                <div className="mt-1 text-[var(--color-error)]">
-                  调整后可用库存不能为负。
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>调整库存 · {adjustTarget?.skuId ?? ""}</DialogTitle>
+            <DialogDescription>
+              变动数量为有符号数：正数增加，负数减少。
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...adjustForm}>
+            <form onSubmit={submitAdjust} className="space-y-4">
+              <FormField
+                control={adjustForm.control}
+                name="adjustType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>调整类型</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="选择类型" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {Object.entries(ADJUST_TYPE_LABELS).map(([value, label]) => (
+                          <SelectItem key={value} value={value}>
+                            {label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={adjustForm.control}
+                name="quantity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>变动数量（正数增加 / 负数减少）</FormLabel>
+                    <FormControl>
+                      <Input type="number" step={1} min={-1000000} max={1000000} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {adjustPreview && (
+                <div className="rounded-lg border border-[var(--color-border-secondary)] px-3 py-2 text-xs">
+                  <div className="flex items-center justify-between py-0.5">
+                    <span className="text-muted-foreground">调整类型</span>
+                    <span className="font-medium">
+                      {ADJUST_TYPE_LABELS[Number(adjustType) || 6]}（
+                      {adjustQuantity > 0 ? "+" : ""}
+                      {adjustQuantity}）
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between py-0.5">
+                    <span className="text-muted-foreground">可用库存</span>
+                    <span className="font-medium tabular-nums">
+                      {adjustPreview.availableBefore} →{" "}
+                      <span
+                        className={
+                          adjustPreview.availableAfter < 0
+                            ? "text-[var(--color-error)]"
+                            : "text-[var(--color-success)]"
+                        }
+                      >
+                        {adjustPreview.availableAfter}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between py-0.5">
+                    <span className="text-muted-foreground">总库存</span>
+                    <span className="font-medium tabular-nums">
+                      {adjustPreview.totalBefore} → {adjustPreview.totalAfter}
+                    </span>
+                  </div>
+                  {adjustPreview.availableAfter < 0 && (
+                    <div className="mt-1 text-[var(--color-error)]">
+                      调整后可用库存不能为负。
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
-          )}
-          <Form.Item name="remark" label="备注">
-            <AntInput.TextArea rows={2} maxLength={200} />
-          </Form.Item>
-        </Form>
-      </Modal>
 
-      <Modal
-        title={`库存调拨 · ${transferTarget?.skuId ?? ""}`}
-        open={!!transferTarget}
-        okText="提交"
-        confirmLoading={transferStock.isPending}
-        onOk={submitTransfer}
-        onCancel={() => setTransferTarget(null)}
+              <FormField
+                control={adjustForm.control}
+                name="remark"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>备注</FormLabel>
+                    <FormControl>
+                      <Textarea rows={2} maxLength={200} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setAdjustTarget(null)}>
+                  取消
+                </Button>
+                <Button type="submit" disabled={adjustStock.isPending}>
+                  {adjustStock.isPending ? "提交中…" : "提交"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(transferTarget)}
+        onOpenChange={(open) => !open && setTransferTarget(null)}
       >
-        <Form form={transferForm} layout="vertical">
-          <Form.Item label="源仓库">
-            <AntInput value={transferTarget?.warehouseId ?? ""} disabled />
-          </Form.Item>
-          <Form.Item
-            name="toWarehouseId"
-            label="目标仓库 ID"
-            rules={[{ required: true, message: "请输入目标仓库 ID" }]}
-          >
-            <AntInput placeholder="目标仓库 UUID" />
-          </Form.Item>
-          <Form.Item
-            name="quantity"
-            label="调拨数量"
-            rules={[{ required: true, message: "请输入调拨数量" }]}
-          >
-            <InputNumber style={{ width: "100%" }} min={1} max={1000000} precision={0} />
-          </Form.Item>
-          {transferPreview && (
-            <div className="mb-4 rounded-lg border border-[var(--color-border-secondary)] px-3 py-2 text-[11px]">
-              <div className="flex items-center justify-between py-0.5">
-                <span className="text-muted-foreground">源仓可用库存</span>
-                <span className="font-medium tabular-nums">
-                  {transferPreview.sourceAvailableBefore} →{" "}
-                  <span
-                    className={
-                      transferPreview.feasible
-                        ? "text-[var(--color-success)]"
-                        : "text-[var(--color-error)]"
-                    }
-                  >
-                    {transferPreview.sourceAvailableAfter}
-                  </span>
-                </span>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>库存调拨 · {transferTarget?.skuId ?? ""}</DialogTitle>
+            <DialogDescription>从当前仓库调拨到目标仓库，源仓可用库存必须充足。</DialogDescription>
+          </DialogHeader>
+          <Form {...transferForm}>
+            <form onSubmit={submitTransfer} className="space-y-4">
+              <div>
+                <FormLabel>源仓库</FormLabel>
+                <Input value={transferTarget?.warehouseId ?? ""} disabled readOnly className="mt-2" />
               </div>
-              <div className="flex items-center justify-between py-0.5">
-                <span className="text-muted-foreground">目标仓预计增加</span>
-                <span className="font-medium tabular-nums">
-                  +{transferPreview.quantity}
-                </span>
-              </div>
-              {!transferPreview.feasible && (
-                <div className="mt-1 text-[var(--color-error)]">
-                  调拨数量必须大于 0 且不超过源仓可用库存。
+              <FormField
+                control={transferForm.control}
+                name="toWarehouseId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>目标仓库 ID</FormLabel>
+                    <FormControl>
+                      <Input placeholder="目标仓库 UUID" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={transferForm.control}
+                name="quantity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>调拨数量</FormLabel>
+                    <FormControl>
+                      <Input type="number" min={1} max={1000000} step={1} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {transferPreview && (
+                <div className="rounded-lg border border-[var(--color-border-secondary)] px-3 py-2 text-xs">
+                  <div className="flex items-center justify-between py-0.5">
+                    <span className="text-muted-foreground">源仓可用库存</span>
+                    <span className="font-medium tabular-nums">
+                      {transferPreview.sourceAvailableBefore} →{" "}
+                      <span
+                        className={
+                          transferPreview.feasible
+                            ? "text-[var(--color-success)]"
+                            : "text-[var(--color-error)]"
+                        }
+                      >
+                        {transferPreview.sourceAvailableAfter}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between py-0.5">
+                    <span className="text-muted-foreground">目标仓预计增加</span>
+                    <span className="font-medium tabular-nums">+{transferPreview.quantity}</span>
+                  </div>
+                  {!transferPreview.feasible && (
+                    <div className="mt-1 text-[var(--color-error)]">
+                      调拨数量必须大于 0 且不超过源仓可用库存。
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
-          )}
-          <Form.Item name="remark" label="备注">
-            <AntInput.TextArea rows={2} maxLength={200} />
-          </Form.Item>
-        </Form>
-      </Modal>
 
-      <Modal
-        title="初始化库存"
-        open={initOpen}
-        okText="提交"
-        confirmLoading={initStock.isPending}
-        onOk={submitInit}
-        onCancel={() => setInitOpen(false)}
-      >
-        <Form form={initForm} layout="vertical">
-          <Form.Item
-            name="skuId"
-            label="SKU ID"
-            rules={[{ required: true, message: "请输入 SKU ID" }]}
-          >
-            <AntInput placeholder="SKU UUID" />
-          </Form.Item>
-          <Form.Item
-            name="warehouseId"
-            label="仓库 ID"
-            rules={[{ required: true, message: "请输入仓库 ID" }]}
-          >
-            <AntInput placeholder="仓库 UUID" />
-          </Form.Item>
-          <Form.Item
-            name="initialStock"
-            label="初始库存"
-            rules={[{ required: true, message: "请输入初始库存" }]}
-          >
-            <InputNumber style={{ width: "100%" }} min={0} max={10000000} precision={0} />
-          </Form.Item>
-        </Form>
-      </Modal>
+              <FormField
+                control={transferForm.control}
+                name="remark"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>备注</FormLabel>
+                    <FormControl>
+                      <Textarea rows={2} maxLength={200} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setTransferTarget(null)}>
+                  取消
+                </Button>
+                <Button type="submit" disabled={transferStock.isPending}>
+                  {transferStock.isPending ? "提交中…" : "提交"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={initOpen} onOpenChange={setInitOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>初始化库存</DialogTitle>
+            <DialogDescription>为尚未建库存的 SKU + 仓库组合写入初始数量。</DialogDescription>
+          </DialogHeader>
+          <Form {...initForm}>
+            <form onSubmit={submitInit} className="space-y-4">
+              <FormField
+                control={initForm.control}
+                name="skuId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>SKU ID</FormLabel>
+                    <FormControl>
+                      <Input placeholder="SKU UUID" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={initForm.control}
+                name="warehouseId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>仓库 ID</FormLabel>
+                    <FormControl>
+                      <Input placeholder="仓库 UUID" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={initForm.control}
+                name="initialStock"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>初始库存</FormLabel>
+                    <FormControl>
+                      <Input type="number" min={0} max={10000000} step={1} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setInitOpen(false)}>
+                  取消
+                </Button>
+                <Button type="submit" disabled={initStock.isPending}>
+                  {initStock.isPending ? "提交中…" : "提交"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

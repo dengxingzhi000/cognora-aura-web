@@ -113,7 +113,7 @@ export default function BatchExpiry() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="gap-2 py-3">
           <CardHeader className="px-4">
-            <CardTitle className="text-muted-foreground flex items-center gap-1.5 text-[11px] font-normal">
+            <CardTitle className="text-muted-foreground flex items-center gap-1.5 text-xs font-normal">
               <Clock3 className="size-3.5" />
               临期批次（{NEAR_EXPIRY_DAYS} 天内）
             </CardTitle>
@@ -127,7 +127,7 @@ export default function BatchExpiry() {
 
         <Card className="gap-2 py-3">
           <CardHeader className="px-4">
-            <CardTitle className="text-muted-foreground flex items-center gap-1.5 text-[11px] font-normal">
+            <CardTitle className="text-muted-foreground flex items-center gap-1.5 text-xs font-normal">
               <AlertTriangle className="size-3.5" />
               已过期批次
             </CardTitle>
@@ -136,7 +136,7 @@ export default function BatchExpiry() {
             <div className="text-2xl font-semibold tabular-nums">
               {summary?.expiredBatches ?? 0}
             </div>
-            <div className="text-muted-foreground mt-0.5 text-[10px]">
+            <div className="text-muted-foreground mt-0.5 text-xs">
               占用 {summary?.expiredQuantity ?? 0} 件 · ¥
               {fmtMoney(summary?.expiredValue ?? 0)}
             </div>
@@ -145,7 +145,7 @@ export default function BatchExpiry() {
 
         <Card className="gap-2 py-3">
           <CardHeader className="px-4">
-            <CardTitle className="text-muted-foreground flex items-center gap-1.5 text-[11px] font-normal">
+            <CardTitle className="text-muted-foreground flex items-center gap-1.5 text-xs font-normal">
               <PackageX className="size-3.5" />
               已耗尽批次
             </CardTitle>
@@ -159,7 +159,7 @@ export default function BatchExpiry() {
 
         <Card className="gap-2 py-3">
           <CardHeader className="px-4">
-            <CardTitle className="text-muted-foreground text-[11px] font-normal">
+            <CardTitle className="text-muted-foreground text-xs font-normal">
               可用批次金额
             </CardTitle>
           </CardHeader>
@@ -167,7 +167,7 @@ export default function BatchExpiry() {
             <div className="text-2xl font-semibold tabular-nums">
               ¥{fmtMoney(summary?.availableValue ?? 0)}
             </div>
-            <div className="text-muted-foreground mt-0.5 text-[10px]">
+            <div className="text-muted-foreground mt-0.5 text-xs">
               共 {summary?.availableQuantity ?? 0} 件可用
             </div>
           </CardContent>
@@ -221,7 +221,7 @@ export default function BatchExpiry() {
                 ))}
               </SelectContent>
             </Select>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 个批次
             </span>
           </TableToolbarEnd>
@@ -253,28 +253,28 @@ export default function BatchExpiry() {
                 return (
                   <TableRow key={row.id}>
                     <TableCell>
-                      <div className="font-mono text-[11px] font-semibold">
+                      <div className="font-mono text-xs font-semibold">
                         {row.batchCode}
                       </div>
-                      <div className="text-muted-foreground mt-0.5 text-[10px]">
+                      <div className="text-muted-foreground mt-0.5 text-xs">
                         {names.skuLabel(row.skuId)}
                       </div>
                     </TableCell>
-                    <TableCell className="text-[11px]">
+                    <TableCell className="text-xs">
                       {names.warehouseLabel(row.warehouseId)}
                       {row.locationCode && (
-                        <div className="text-muted-foreground font-mono text-[10px]">
+                        <div className="text-muted-foreground font-mono text-xs">
                           {row.locationCode}
                         </div>
                       )}
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-[11px]">
+                    <TableCell className="text-muted-foreground text-xs">
                       {fmtDate(row.productionDate)}
                     </TableCell>
-                    <TableCell className="text-[11px]">
+                    <TableCell className="text-xs">
                       {fmtDate(row.expiryDate)}
                     </TableCell>
-                    <TableCell className="text-center text-[11px] tabular-nums">
+                    <TableCell className="text-center text-xs tabular-nums">
                       {row.daysToExpiry == null ? (
                         <span className="text-muted-foreground">无有效期</span>
                       ) : row.daysToExpiry < 0 ? (
@@ -293,7 +293,7 @@ export default function BatchExpiry() {
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="text-center text-[11px]">
+                    <TableCell className="text-center text-xs">
                       {row.qualityStatus != null
                         ? (QUALITY_LABELS[row.qualityStatus] ?? row.qualityStatus)
                         : "-"}
@@ -320,7 +320,7 @@ export default function BatchExpiry() {
         />
       </TablePanel>
 
-      <div className="text-muted-foreground text-[11px]">
+      <div className="text-muted-foreground text-xs">
         “临期”按到期日在 {NEAR_EXPIRY_DAYS} 天内判定，与服务端汇总口径一致；
         出库时 FEFO 会优先扣减最早到期的合格批次，过期批次不会被分配。
       </div>

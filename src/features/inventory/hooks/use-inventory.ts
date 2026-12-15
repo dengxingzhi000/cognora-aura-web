@@ -1,6 +1,6 @@
 'use client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 import { toApiError } from '@/lib/api/envelope'
 import { inventoryApiService } from '@/lib/api/services/inventory'
 import { inventoryService } from '../services/inventory.service'
@@ -26,11 +26,11 @@ export function useScanStockAlerts() {
     mutationFn: () => inventoryApiService.scanAlerts(),
     onSuccess: (result) => {
       qc.invalidateQueries({ queryKey: ['inventory'] })
-      message.success(
+      toast.success(
         `扫描完成：新建 ${result.created}，刷新 ${result.updated}，解除 ${result.resolved}`
       )
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -40,9 +40,9 @@ export function useResolveStockAlert() {
     mutationFn: (id: string) => inventoryApiService.resolveAlert(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['inventory', 'alerts'] })
-      message.success('告警已处理')
+      toast.success('告警已处理')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -59,9 +59,9 @@ export function useAdjustStock() {
     mutationFn: (adjustment: StockAdjustment) => inventoryService.adjustStock(adjustment),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['inventory'] })
-      message.success('库存调整成功')
+      toast.success('库存调整成功')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -72,9 +72,9 @@ export function useTransferStock() {
       inventoryService.transfer(request),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['inventory'] })
-      message.success('库存调拨成功')
+      toast.success('库存调拨成功')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -85,9 +85,9 @@ export function useInitStock() {
       inventoryService.initStock(request.skuId, request.warehouseId, request.initialStock),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['inventory'] })
-      message.success('库存初始化成功')
+      toast.success('库存初始化成功')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -95,7 +95,7 @@ export function useInitStock() {
 export function useReservationLookup() {
   return useMutation({
     mutationFn: (businessKey: string) => inventoryService.lookupReservation(businessKey),
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -105,9 +105,9 @@ export function useConfirmReservation() {
     mutationFn: (businessKey: string) => inventoryService.confirmReservation(businessKey),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['inventory'] })
-      message.success('预占已确认并扣减库存')
+      toast.success('预占已确认并扣减库存')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -117,9 +117,9 @@ export function useReleaseReservation() {
     mutationFn: (businessKey: string) => inventoryService.releaseReservation(businessKey),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['inventory'] })
-      message.success('预占已释放')
+      toast.success('预占已释放')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -129,8 +129,8 @@ export function useReleaseExpiredReservations() {
     mutationFn: () => inventoryService.releaseExpiredReservations(),
     onSuccess: (released) => {
       qc.invalidateQueries({ queryKey: ['inventory'] })
-      message.success(`已释放 ${released} 条过期预占`)
+      toast.success(`已释放 ${released} 条过期预占`)
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
