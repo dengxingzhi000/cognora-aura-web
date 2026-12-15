@@ -1,21 +1,5 @@
-'use client'
-
-import { Button, Result } from 'antd'
-import { useRouter } from 'next/navigation'
+import { NotFoundView } from '@/components/system/not-found-view'
 
 export default function NotFound() {
-  const router = useRouter()
-
-  return (
-    <Result
-      status="404"
-      title="页面不存在"
-      subTitle="您访问的页面不存在或已被移除"
-      extra={
-        <Button type="primary" onClick={() => router.push('/dashboard')}>
-          返回首页
-        </Button>
-      }
-    />
-  )
+  return <NotFoundView />
 }

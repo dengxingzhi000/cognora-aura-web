@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import {
   appMenuItems,
   filterMenuItems,
+  getExpandedGroupKeys,
+  getGroupChain,
   getParentGroupKey,
   matchMenuKey,
   type AppMenuItem,
@@ -93,6 +95,8 @@ describe("app menu routes", () => {
     const missing = listPageRoutes(join(LOCALE_ROOT, "(app)")).filter((route) => {
       // 个人设置从右上角用户菜单进入，有意不占侧边栏。
       if (route.startsWith("/settings")) return false;
+      // 设计系统对照页是内部契约页，按 URL 直达，不占业务菜单。
+      if (route === "/design-system") return false;
       return !menuKeys.some(
         (key) => route === key || route.startsWith(`${key}/`)
       );
@@ -145,5 +149,25 @@ describe("filterMenuItems", () => {
     expect(keys).toContain("/dashboard");
     expect(keys).not.toContain("group-tenant");
     expect(keys).not.toContain("group-warehouse");
+  });
+});
+
+describe("nested menu groups", () => {
+  it("expands the whole ancestor chain for a nested route", () => {
+    expect(getExpandedGroupKeys("/zh-CN/ecommerce/live-rooms")).toEqual([
+      "group-ecommerce",
+      "group-ecommerce-live",
+    ]);
+  });
+
+  it("returns nothing to expand for a top-level route", () => {
+    expect(getExpandedGroupKeys("/zh-CN/dashboard")).toEqual([]);
+  });
+
+  it("keeps the parent group when a nested group is opened", () => {
+    expect(getGroupChain("group-ecommerce-live")).toEqual([
+      "group-ecommerce",
+      "group-ecommerce-live",
+    ]);
   });
 });

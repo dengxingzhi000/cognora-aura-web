@@ -1,7 +1,6 @@
 import { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
-import { AntdRegistry } from "@ant-design/nextjs-registry";
 import AppProvider from "@/providers/app-provider";
 import LocaleAttributes from "@/components/providers/locale-attributes";
 
@@ -17,9 +16,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <NextIntlClientProvider messages={messages}>
       <LocaleAttributes locale={locale} />
-      <AntdRegistry>
-        <AppProvider>{children}</AppProvider>
-      </AntdRegistry>
+      <AppProvider>{children}</AppProvider>
     </NextIntlClientProvider>
   );
 }
