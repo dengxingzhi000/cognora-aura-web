@@ -22,7 +22,7 @@ export const useUIStore = create<UIState>()(
     (set) => ({
       sidebarCollapsed: false,
       mobileSidebarOpen: false,
-      themeMode: 'light',
+      themeMode: 'system',
       density: 'default',
       toggleSidebar: () =>
         set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
