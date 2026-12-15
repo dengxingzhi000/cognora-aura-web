@@ -389,7 +389,7 @@ export default function RefundManage() {
                 className="h-8 w-36 text-xs"
                 aria-label="开始日期"
               />
-              <span className="text-muted-foreground text-[11px]">至</span>
+              <span className="text-muted-foreground text-xs">至</span>
               <Input
                 type="date"
                 value={endDate}

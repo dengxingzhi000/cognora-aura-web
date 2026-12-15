@@ -1,5 +1,6 @@
 'use client'
-import { Steps } from 'antd'
+
+import { ProgressSteps, type ProgressStep } from '@/components/ui/progress-steps'
 import type { OrderStatus } from '../types'
 
 const steps = [
@@ -16,14 +17,29 @@ interface OrderStatusFlowProps { status: OrderStatus }
 
 export default function OrderStatusFlow({ status }: OrderStatusFlowProps) {
   if (status === 'CANCELLED') {
-    return <Steps current={-1} items={[...steps.slice(0, 3), { title: '已取消', status: 'error' }]} />
+    return (
+      <ProgressSteps
+        current={3}
+        steps={[...steps.slice(0, 3), { title: '已取消', tone: 'error' } as ProgressStep]}
+      />
+    )
   }
   if (status === 'REFUNDING') {
-    return <Steps current={-1} items={[...steps.slice(0, 2), { title: '退款中', status: 'process' }]} />
+    return (
+      <ProgressSteps
+        current={2}
+        steps={[...steps.slice(0, 2), { title: '退款中', tone: 'warning' } as ProgressStep]}
+      />
+    )
   }
   if (status === 'REFUNDED') {
-    return <Steps current={-1} items={[...steps.slice(0, 2), { title: '已退款', status: 'error' }]} />
+    return (
+      <ProgressSteps
+        current={2}
+        steps={[...steps.slice(0, 2), { title: '已退款', tone: 'error' } as ProgressStep]}
+      />
+    )
   }
-  const currentStep = steps.findIndex(s => s.key === status)
-  return <Steps current={currentStep >= 0 ? currentStep : 0} items={steps.map((s, i) => ({ ...s, status: i <= currentStep ? 'finish' : 'wait' }))} />
+  const currentStep = steps.findIndex((step) => step.key === status)
+  return <ProgressSteps current={currentStep >= 0 ? currentStep : 0} steps={steps} />
 }

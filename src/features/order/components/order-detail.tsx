@@ -1,9 +1,14 @@
 'use client'
+
 import { useState } from 'react'
-import { Descriptions, Card, Tag, Table, Timeline, Empty } from 'antd'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Ban, ChevronDown } from 'lucide-react'
+
+import { ActivityTimeline, type TimelineEntry } from '@/components/ui/activity-timeline'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { DescriptionList } from '@/components/ui/description-list'
 import {
   Dialog,
   DialogContent,
@@ -19,8 +24,19 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Textarea } from '@/components/ui/textarea'
+import { EmptyState } from '@/components/ui/empty-state'
 import { PageHeader } from '@/components/ui/page-header'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Skeleton } from '@/components/ui/skeleton'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { Textarea } from '@/components/ui/textarea'
 import {
   useCancelOrder,
   useOrderDetail,
@@ -34,7 +50,7 @@ import OrderStatusFlow from './order-status-flow'
 
 interface OrderDetailProps { id: string }
 
-/** Mirrors `OrderStatus.canTransitionTo()` in scm-order; cancellation goes through its own endpoint. */
+/** Mirrors OrderStatus.canTransitionTo() in scm-order; cancellation goes through its own endpoint. */
 const NEXT_STATUSES: Partial<Record<OrderStatus, OrderStatus[]>> = {
   PENDING_PAYMENT: ['PAID'],
   PAID: ['PENDING_SHIP', 'REFUNDING'],
@@ -47,6 +63,13 @@ const NEXT_STATUSES: Partial<Record<OrderStatus, OrderStatus[]>> = {
 
 const CANCELABLE: OrderStatus[] = ['PENDING_PAYMENT', 'PAID']
 
+const TONE: Record<string, 'success' | 'destructive' | 'warning' | 'info' | 'secondary'> = {
+  green: 'success',
+  red: 'destructive',
+  orange: 'warning',
+  blue: 'info',
+}
+
 export default function OrderDetail({ id }: OrderDetailProps) {
   const { data: order, isLoading } = useOrderDetail(id)
   const { data: history } = useOrderStatusHistory(id)
@@ -57,50 +80,56 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   const [cancelOpen, setCancelOpen] = useState(false)
   const [cancelReason, setCancelReason] = useState('')
 
-  if (isLoading && !order) return <Card loading style={{ minHeight: 320 }} />
-  if (!order) return <Empty description="订单不存在" />
+  if (isLoading && !order) {
+    return (
+      <Card>
+        <CardContent className="space-y-3 py-6">
+          {Array.from({ length: 8 }, (_, index) => (
+            <Skeleton key={index} className="h-5 w-full" />
+          ))}
+        </CardContent>
+      </Card>
+    )
+  }
+  if (!order) return <EmptyState title="订单不存在" />
 
-  const itemColumns = [
-    { title: 'SKU编码', dataIndex: 'skuCode', key: 'skuCode', width: 140 },
-    { title: '商品名称', dataIndex: 'productName', key: 'productName' },
-    { title: '单价', dataIndex: 'unitPrice', key: 'unitPrice', width: 100, align: 'right' as const, render: (v: number) => `¥${v.toLocaleString()}` },
-    { title: '数量', dataIndex: 'quantity', key: 'quantity', width: 80, align: 'center' as const },
-    { title: '小计', dataIndex: 'totalPrice', key: 'totalPrice', width: 100, align: 'right' as const, render: (v: number) => `¥${v.toLocaleString()}` },
-    { title: '已退数量', dataIndex: 'refundQuantity', key: 'refundQuantity', width: 90, align: 'center' as const },
-  ]
-
-  // The status-history endpoint is authoritative; the timestamp fallback covers legacy
-  // orders that were created before history rows existed.
-  const historyItems = (history ?? []).map((row) => ({
-    children: [
-      row.toStatusName || (row.toStatus ? statusFlow[row.toStatus]?.label : '') || row.toStatus || '-',
+  const timelineItems: TimelineEntry[] = (history ?? []).map((row) => {
+    const label =
+      row.toStatusName ||
+      (row.toStatus ? statusFlow[row.toStatus]?.label : '') ||
+      row.toStatus ||
+      '-'
+    const detail = [
       formatDateTime(row.transitionedAt),
-      row.operatorName ? `· ${row.operatorName}` : '',
-      row.remark ? `· ${row.remark}` : '',
+      row.operatorName ? '· ' + row.operatorName : '',
+      row.remark ? '· ' + row.remark : '',
     ]
       .filter(Boolean)
-      .join(' '),
-    color:
-      row.toStatus === 'COMPLETED'
-        ? 'green'
-        : row.toStatus === 'CANCELLED' || row.toStatus === 'REFUNDED'
-          ? 'red'
-          : undefined,
-  }))
+      .join(' ')
 
-  const timelineItems: { children: string; color?: string }[] =
-    historyItems.length > 0
-      ? historyItems
-      : [
-          { children: `创建订单 ${order.createdAt}` },
-        ]
-  if (historyItems.length === 0) {
-    if (order.payTime) timelineItems.push({ children: `付款 ${order.payTime}`, color: 'green' })
-    if (order.shipTime) timelineItems.push({ children: `发货 ${order.shipTime}`, color: 'green' })
-    if (order.completeTime) timelineItems.push({ children: `完成 ${order.completeTime}`, color: 'green' })
+    return {
+      id: row.id,
+      text: label + ' ' + detail,
+      tone:
+        row.toStatus === 'COMPLETED'
+          ? 'success'
+          : row.toStatus === 'CANCELLED' || row.toStatus === 'REFUNDED'
+            ? 'error'
+            : 'default',
+    }
+  })
+
+  if (timelineItems.length === 0) {
+    timelineItems.push({ text: '创建订单 ' + order.createdAt })
+    if (order.payTime) timelineItems.push({ text: '付款 ' + order.payTime, tone: 'success' })
+    if (order.shipTime) timelineItems.push({ text: '发货 ' + order.shipTime, tone: 'success' })
+    if (order.completeTime) timelineItems.push({ text: '完成 ' + order.completeTime, tone: 'success' })
   }
   if (order.cancelTime) {
-    timelineItems.push({ children: `取消 ${order.cancelTime}${order.cancelReason ? ` · ${order.cancelReason}` : ''}`, color: 'red' })
+    timelineItems.push({
+      text: '取消 ' + order.cancelTime + (order.cancelReason ? ' · ' + order.cancelReason : ''),
+      tone: 'error',
+    })
   }
 
   const cfg = statusFlow[order.status]
@@ -119,16 +148,13 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       <PageHeader
         eyebrow="订单履约"
         title="订单详情"
-        description={`订单号 ${order.orderNo} · 下单用户 ${order.username}`}
+        description={'订单号 ' + order.orderNo + ' · 下单用户 ' + order.username}
         actions={
           <div className="flex items-center gap-2">
             {nextStatuses.length > 0 && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    disabled={updateStatus.isPending}
-                  >
+                  <Button variant="outline" disabled={updateStatus.isPending}>
                     状态流转
                     <ChevronDown />
                   </Button>
@@ -138,9 +164,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                   {nextStatuses.map((status) => (
                     <DropdownMenuItem
                       key={status}
-                      onSelect={() =>
-                        updateStatus.mutate({ id: order.id, status })
-                      }
+                      onSelect={() => updateStatus.mutate({ id: order.id, status })}
                     >
                       {statusFlow[status]?.label ?? status}
                     </DropdownMenuItem>
@@ -166,31 +190,101 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           </div>
         }
       />
-      <OrderStatusFlow status={order.status} />
-      <Card title="基本信息">
-        <Descriptions column={2}>
-          <Descriptions.Item label="订单号">{order.orderNo}</Descriptions.Item>
-          <Descriptions.Item label="状态"><Tag color={cfg?.color}>{order.statusLabel}</Tag></Descriptions.Item>
-          <Descriptions.Item label="下单用户">{order.username}</Descriptions.Item>
-          <Descriptions.Item label="来源">{order.orderSource || '-'}</Descriptions.Item>
-          <Descriptions.Item label="订单金额">¥{order.totalAmount.toLocaleString()}</Descriptions.Item>
-          <Descriptions.Item label="优惠">¥{order.discountAmount.toLocaleString()}</Descriptions.Item>
-          <Descriptions.Item label="运费">¥{order.freightAmount.toLocaleString()}</Descriptions.Item>
-          <Descriptions.Item label="应付金额">¥{order.payableAmount.toLocaleString()}</Descriptions.Item>
-          <Descriptions.Item label="实付金额">¥{order.paidAmount.toLocaleString()}</Descriptions.Item>
-          <Descriptions.Item label="运单号">{order.waybillNo || '-'}</Descriptions.Item>
-          <Descriptions.Item label="收货地址" span={2}>{order.shippingAddress || '-'}</Descriptions.Item>
-          <Descriptions.Item label="买家留言" span={2}>{order.buyerMessage || '-'}</Descriptions.Item>
-          <Descriptions.Item label="创建时间">{order.createdAt}</Descriptions.Item>
-          <Descriptions.Item label="更新时间">{order.updatedAt}</Descriptions.Item>
-        </Descriptions>
+
+      <Tabs defaultValue="overview" className="gap-4">
+        <TabsList>
+          <TabsTrigger value="overview">概览</TabsTrigger>
+          <TabsTrigger value="items">商品明细</TabsTrigger>
+          <TabsTrigger value="timeline">订单日志</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview" className="space-y-4">
+          <OrderStatusFlow status={order.status} />
+
+          <Card>
+            <CardHeader>
+              <CardTitle>基本信息</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <DescriptionList
+            items={[
+              { label: '订单号', value: order.orderNo },
+              {
+                label: '状态',
+                value: (
+                  <Badge variant={TONE[cfg?.color ?? ''] ?? 'secondary'}>
+                    {order.statusLabel}
+                  </Badge>
+                ),
+              },
+              { label: '下单用户', value: order.username },
+              { label: '来源', value: order.orderSource || '-' },
+              { label: '订单金额', value: '¥' + order.totalAmount.toLocaleString() },
+              { label: '优惠', value: '¥' + order.discountAmount.toLocaleString() },
+              { label: '运费', value: '¥' + order.freightAmount.toLocaleString() },
+              { label: '应付金额', value: '¥' + order.payableAmount.toLocaleString() },
+              { label: '实付金额', value: '¥' + order.paidAmount.toLocaleString() },
+              { label: '运单号', value: order.waybillNo || '-' },
+              { label: '收货地址', value: order.shippingAddress || '-', span: 2 },
+              { label: '买家留言', value: order.buyerMessage || '-', span: 2 },
+              { label: '创建时间', value: order.createdAt },
+              { label: '更新时间', value: order.updatedAt },
+            ]}
+          />
+        </CardContent>
       </Card>
-      <Card title="商品明细">
-        <Table columns={itemColumns} dataSource={order.items} loading={isLoading} rowKey="id" pagination={false} size="small" />
+
+        </TabsContent>
+
+        <TabsContent value="items">
+          <Card>
+            <CardHeader>
+              <CardTitle>商品明细</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>SKU编码</TableHead>
+                <TableHead>商品名称</TableHead>
+                <TableHead numeric>单价</TableHead>
+                <TableHead numeric>数量</TableHead>
+                <TableHead numeric>小计</TableHead>
+                <TableHead numeric>已退数量</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(order.items ?? []).map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell className="font-mono text-xs">{item.skuCode}</TableCell>
+                  <TableCell>{item.productName}</TableCell>
+                  <TableCell numeric>¥{item.unitPrice.toLocaleString()}</TableCell>
+                  <TableCell numeric>{item.quantity}</TableCell>
+                  <TableCell numeric>¥{item.totalPrice.toLocaleString()}</TableCell>
+                  <TableCell numeric>{item.refundQuantity}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {(order.items ?? []).length === 0 && (
+            <EmptyState compact title="暂无商品明细" />
+          )}
+        </CardContent>
       </Card>
-      <Card title="订单日志">
-        <Timeline items={timelineItems} />
-      </Card>
+
+        </TabsContent>
+
+        <TabsContent value="timeline">
+          <Card>
+            <CardHeader>
+              <CardTitle>订单日志</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ActivityTimeline items={timelineItems} />
+        </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
         <DialogContent>
