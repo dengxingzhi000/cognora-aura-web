@@ -1,16 +1,23 @@
 'use client'
 
 import { ReactNode, useEffect, useMemo, useState } from 'react'
-import { ConfigProvider, App as AntApp } from 'antd'
-import { lightTheme, darkTheme } from '@/lib/antd-theme'
+import { Toaster } from '@/components/ui/sonner'
 import { useUIStore } from '@/stores/ui-store'
 
 interface ThemeProviderProps {
   children: ReactNode
 }
 
+/**
+ * Theme runtime for the shadcn/ui token system.
+ *
+ * Light and dark are driven by the data-theme attribute on <html>; every
+ * component reads the design tokens through CSS variables, so there is no
+ * second component-library theme object to keep in sync. The toast viewport
+ * lives here because it must follow the same attribute.
+ */
 export default function ThemeProvider({ children }: ThemeProviderProps) {
-  const { themeMode } = useUIStore()
+  const { themeMode, density } = useUIStore()
   const [systemDark, setSystemDark] = useState(false)
 
   useEffect(() => {
@@ -33,9 +40,16 @@ export default function ThemeProvider({ children }: ThemeProviderProps) {
     )
   }, [isDark])
 
+  // Density is a token concern: [data-density] only reshapes the --table-*
+  // variables, so every table reflows without a second theme configuration.
+  useEffect(() => {
+    document.documentElement.setAttribute('data-density', density)
+  }, [density])
+
   return (
-    <ConfigProvider theme={isDark ? darkTheme : lightTheme}>
-      <AntApp>{children}</AntApp>
-    </ConfigProvider>
+    <>
+      {children}
+      <Toaster theme={isDark ? 'dark' : 'light'} />
+    </>
   )
 }

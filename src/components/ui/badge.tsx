@@ -5,25 +5,22 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:border-destructive transition-[color,background-color] overflow-hidden",
+  "inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none transition-[color,background-color] overflow-hidden",
   {
     variants: {
-      // Same-hue tint with a darker text of that hue, so a chip never has to
-      // carry white-on-colour contrast.
       variant: {
         default:
-          "border-[var(--color-primary)]/25 bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]",
+          "border-transparent bg-[var(--color-bg-sunken)] text-[var(--color-text-secondary)]",
         secondary:
-          "border-border bg-sunken text-muted-foreground",
+          "border-transparent bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]",
         destructive:
-          "border-[var(--color-error)]/25 bg-[var(--color-error-soft)] text-[var(--color-error-text)]",
-        outline:
-          "border-border text-foreground [a&]:hover:bg-sunken [a&]:hover:text-foreground",
+          "border-transparent bg-[var(--color-error-soft)] text-[var(--color-error-text)]",
+        outline: "border-[var(--color-border)] text-[var(--color-text-secondary)]",
         success:
-          "border-[var(--color-success)]/25 bg-[var(--color-success-soft)] text-[var(--color-success-text)]",
+          "border-transparent bg-[var(--color-success-soft)] text-[var(--color-success-text)]",
         warning:
-          "border-[var(--color-warning)]/25 bg-[var(--color-warning-soft)] text-[var(--color-warning-text)]",
-        info: "border-[var(--color-info)]/25 bg-[var(--color-info-soft)] text-[var(--color-info-text)]",
+          "border-transparent bg-[var(--color-warning-soft)] text-[var(--color-warning-text)]",
+        info: "border-transparent bg-[var(--color-info-soft)] text-[var(--color-info-text)]",
       },
     },
     defaultVariants: {
