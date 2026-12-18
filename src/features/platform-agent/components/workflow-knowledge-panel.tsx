@@ -1,14 +1,21 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   BookOpen,
+  Check,
   ChevronDown,
   ChevronUp,
+  Copy,
   Database,
+  Eye,
+  FileText,
   LoaderCircle,
+  PencilLine,
   Play,
+  RotateCw,
   Search,
+  Trash2,
   Upload,
   Workflow,
 } from "lucide-react";
@@ -16,6 +23,14 @@ import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,15 +39,24 @@ import { cn } from "@/lib/utils";
 import { PLATFORM_AGENT_PERMISSIONS } from "@/lib/api/contracts/platform-agent";
 import {
   useCreateKnowledgeDocument,
+  useDeleteKnowledgeDocument,
+  useKnowledgeDocument,
   useKnowledgeDocuments,
+  usePreviewKnowledgeDocument,
   useRunWorkflow,
   useSearchKnowledge,
   useWorkflows,
 } from "../hooks";
 import { formatAgentTime, formatAgentValue } from "../lib/browser-task";
 import { AgentError, AgentJson, AgentLoading } from "./agent-feedback";
+import { KnowledgeImportDialog } from "./knowledge-import-dialog";
 
 const PAGE_SIZE = 10;
+
+interface DocumentKey {
+  documentId: string;
+  version: string;
+}
 
 function parseJsonObject(value: string): Record<string, unknown> | null {
   try {
@@ -44,6 +68,36 @@ function parseJsonObject(value: string): Record<string, unknown> | null {
   }
 }
 
+/** Mark the filter keyword inside a chunk without breaking the surrounding text. */
+function highlightKeyword(text: string, keyword: string): ReactNode {
+  const needle = keyword.trim();
+  if (!needle) return text;
+  const haystack = text.toLowerCase();
+  const target = needle.toLowerCase();
+  const parts: ReactNode[] = [];
+  let cursor = 0;
+  let index = haystack.indexOf(target);
+  while (index >= 0) {
+    if (index > cursor) parts.push(text.slice(cursor, index));
+    parts.push(
+      <mark
+        key={`${index}-${parts.length}`}
+        className="bg-[var(--color-warning-soft)] text-[var(--color-warning-text)] rounded px-0.5"
+      >
+        {text.slice(index, index + target.length)}
+      </mark>,
+    );
+    cursor = index + target.length;
+    index = haystack.indexOf(target, cursor);
+  }
+  if (cursor < text.length) parts.push(text.slice(cursor));
+  return parts.length ? parts : text;
+}
+
+function documentKeyOf(item: { document_id: string; version: string }): DocumentKey {
+  return { documentId: item.document_id, version: item.version };
+}
+
 export function WorkflowKnowledgePanel() {
   const t = useTranslations("platformAgent");
   const { hasPermission } = usePermission();
@@ -52,6 +106,7 @@ export function WorkflowKnowledgePanel() {
   const canViewKnowledge = hasPermission(PLATFORM_AGENT_PERMISSIONS.knowledgeView);
   const canManageKnowledge = hasPermission(PLATFORM_AGENT_PERMISSIONS.knowledgeManage);
   const canSearchKnowledge = hasPermission(PLATFORM_AGENT_PERMISSIONS.knowledgeSearch);
+  const canDeleteKnowledge = hasPermission(PLATFORM_AGENT_PERMISSIONS.knowledgeDelete);
   const [open, setOpen] = useState(false);
   const [selectedWorkflow, setSelectedWorkflow] = useState("");
   const [workflowInput, setWorkflowInput] = useState("{}");
@@ -64,11 +119,18 @@ export function WorkflowKnowledgePanel() {
     version: "",
   });
   const [documentFormError, setDocumentFormError] = useState<string | null>(null);
-  const [documentCreated, setDocumentCreated] = useState(false);
+  const [documentSaved, setDocumentSaved] = useState<"created" | "updated" | null>(null);
+  const [editing, setEditing] = useState<DocumentKey | null>(null);
   const [documentPage, setDocumentPage] = useState(1);
+  const [previewTarget, setPreviewTarget] = useState<DocumentKey | null>(null);
+  const [previewFilter, setPreviewFilter] = useState("");
+  const [deleteArmed, setDeleteArmed] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [topK, setTopK] = useState("5");
   const [searchFormError, setSearchFormError] = useState<string | null>(null);
+  const ingestRef = useRef<HTMLDivElement>(null);
+  const [importOpen, setImportOpen] = useState(false);
 
   const workflows = useWorkflows({ enabled: open && canViewWorkflows });
   const runWorkflow = useRunWorkflow();
@@ -77,6 +139,11 @@ export function WorkflowKnowledgePanel() {
     { enabled: open && canViewKnowledge },
   );
   const createDocument = useCreateKnowledgeDocument();
+  const chunkPreview = usePreviewKnowledgeDocument();
+  const deleteDocument = useDeleteKnowledgeDocument();
+  const preview = useKnowledgeDocument(previewTarget, {
+    enabled: open && canViewKnowledge && previewTarget !== null,
+  });
   const searchKnowledge = useSearchKnowledge();
   const workflowCatalog = workflows.data?.workflows ?? [];
   const workflowName = selectedWorkflow || workflowCatalog[0]?.name || "";
@@ -85,6 +152,13 @@ export function WorkflowKnowledgePanel() {
   const documentTotal = documents.data?.total ?? 0;
   const documentPageCount = Math.max(1, Math.ceil(documentTotal / PAGE_SIZE));
   const searchResults = searchKnowledge.data?.hits ?? searchKnowledge.data?.results ?? [];
+  const previewDocument = preview.data;
+  const filteredChunks = useMemo(() => {
+    const chunks = previewDocument?.chunks ?? [];
+    const keyword = previewFilter.trim().toLowerCase();
+    if (!keyword) return chunks;
+    return chunks.filter((chunk) => chunk.text.toLowerCase().includes(keyword));
+  }, [previewDocument, previewFilter]);
 
   const submitWorkflow = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -102,10 +176,73 @@ export function WorkflowKnowledgePanel() {
     }
   };
 
+  const closePreview = () => {
+    setPreviewTarget(null);
+    setPreviewFilter("");
+    setDeleteArmed(false);
+    setCopied(false);
+    deleteDocument.reset();
+  };
+
+  const openPreview = (target: DocumentKey) => {
+    setPreviewFilter("");
+    setDeleteArmed(false);
+    setCopied(false);
+    setPreviewTarget(target);
+  };
+
+  const copyDocumentText = async () => {
+    if (!previewDocument?.text) return;
+    try {
+      await navigator.clipboard.writeText(previewDocument.text);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const startEditing = () => {
+    if (!previewDocument || !canManageKnowledge) return;
+    setDocument({
+      documentId: previewDocument.document_id,
+      text: previewDocument.text,
+      department: previewDocument.department ?? "",
+      permission: previewDocument.permission ?? "",
+      version: previewDocument.version,
+    });
+    setEditing({ documentId: previewDocument.document_id, version: previewDocument.version });
+    setDocumentFormError(null);
+    setDocumentSaved(null);
+    closePreview();
+    window.requestAnimationFrame(() => {
+      ingestRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  };
+
+  const cancelEditing = () => {
+    setEditing(null);
+    setDocument({ documentId: "", text: "", department: "", permission: "", version: "" });
+    setDocumentFormError(null);
+    setDocumentSaved(null);
+  };
+
+  const confirmDelete = async () => {
+    if (!previewTarget) return;
+    try {
+      await deleteDocument.mutateAsync(previewTarget);
+      closePreview();
+      if (documentRecords.length === 1 && documentPage > 1) {
+        setDocumentPage((value) => value - 1);
+      }
+    } catch {
+      // The mutation error is rendered inside the dialog.
+    }
+  };
+
   const submitDocument = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setDocumentFormError(null);
-    setDocumentCreated(false);
+    setDocumentSaved(null);
     if (!document.documentId.trim() || !document.text.trim()) {
       setDocumentFormError(t("errors.requiredFields"));
       return;
@@ -119,12 +256,31 @@ export function WorkflowKnowledgePanel() {
         permission: document.permission.trim() || undefined,
         version: document.version.trim() || undefined,
       });
+      const saved = editing ? "updated" : "created";
+      setEditing(null);
       setDocument({ documentId: "", text: "", department: "", permission: "", version: "" });
+      chunkPreview.reset();
       setDocumentPage(1);
-      setDocumentCreated(true);
+      setDocumentSaved(saved);
     } catch {
       // The mutation error is rendered below the form.
     }
+  };
+
+  /** 只算分片，不写库；入库前用来确认切分粒度。 */
+  const submitChunkPreview = async () => {
+    const text = document.text.trim();
+    if (!text || !canManageKnowledge || chunkPreview.isPending) return;
+    try {
+      await chunkPreview.mutateAsync({ text, limit: 3 });
+    } catch {
+      // The mutation error is rendered below the form.
+    }
+  };
+
+  const updateDocumentText = (text: string) => {
+    setDocument((value) => ({ ...value, text }));
+    if (chunkPreview.data || chunkPreview.error) chunkPreview.reset();
   };
 
   const submitSearch = async (event: FormEvent<HTMLFormElement>) => {
@@ -259,47 +415,127 @@ export function WorkflowKnowledgePanel() {
             <div className="flex items-center gap-2">
               <Database className="text-muted-foreground size-4" />
               <h3 className="text-[12px] font-semibold">{t("workflowKnowledge.knowledgeTitle")}</h3>
-            </div>
-
-            {canManageKnowledge ? (
-              <form className="space-y-3 rounded-md border border-[var(--color-border-secondary)] p-3" onSubmit={(event) => void submitDocument(event)}>
-                <div className="flex items-center gap-2">
-                  <Upload className="text-muted-foreground size-3.5" />
-                  <h4 className="text-[11px] font-semibold">{t("workflowKnowledge.ingestTitle")}</h4>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-                  <div>
-                    <Label htmlFor="agent-document-id" className="mb-1.5 text-[10px]">{t("workflowKnowledge.documentId")}</Label>
-                    <Input id="agent-document-id" value={document.documentId} className="text-[11px]" onChange={(event) => setDocument((value) => ({ ...value, documentId: event.target.value }))} />
-                  </div>
-                  <div>
-                    <Label htmlFor="agent-document-department" className="mb-1.5 text-[10px]">{t("workflowKnowledge.department")}</Label>
-                    <Input id="agent-document-department" value={document.department} className="text-[11px]" onChange={(event) => setDocument((value) => ({ ...value, department: event.target.value }))} />
-                  </div>
-                  <div>
-                    <Label htmlFor="agent-document-permission" className="mb-1.5 text-[10px]">{t("workflowKnowledge.permission")}</Label>
-                    <Input id="agent-document-permission" value={document.permission} className="text-[11px]" onChange={(event) => setDocument((value) => ({ ...value, permission: event.target.value }))} />
-                  </div>
-                  <div>
-                    <Label htmlFor="agent-document-version" className="mb-1.5 text-[10px]">{t("workflowKnowledge.version")}</Label>
-                    <Input id="agent-document-version" value={document.version} className="text-[11px]" onChange={(event) => setDocument((value) => ({ ...value, version: event.target.value }))} />
-                  </div>
-                </div>
-                <div>
-                  <Label htmlFor="agent-document-text" className="mb-1.5 text-[10px]">{t("workflowKnowledge.documentText")}</Label>
-                  <Textarea id="agent-document-text" value={document.text} rows={4} className="text-[11px]" onChange={(event) => setDocument((value) => ({ ...value, text: event.target.value }))} />
-                </div>
-                {documentFormError ? <p role="alert" className="text-[var(--color-error-text)] text-[11px]">{documentFormError}</p> : null}
-                {createDocument.error ? <AgentError error={createDocument.error} /> : null}
-                {documentCreated ? <p role="status" className="text-[var(--color-success-text)] text-[11px]">{t("workflowKnowledge.documentCreated")}</p> : null}
-                <Button type="submit" size="sm" disabled={createDocument.isPending}>
-                  {createDocument.isPending ? <LoaderCircle className="motion-safe:animate-spin" /> : <Upload />}
-                  {createDocument.isPending ? t("workflowKnowledge.submitting") : t("workflowKnowledge.ingest")}
+              {canManageKnowledge ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="ml-auto h-7 px-2 text-[11px]"
+                  onClick={() => setImportOpen(true)}
+                >
+                  <Upload className="mr-1 size-3" />
+                  {t("knowledgeImport.title")}
                 </Button>
-              </form>
-            ) : (
-              <p className="text-muted-foreground bg-sunken rounded-md px-3 py-2 text-[10px]">{t("permissions.knowledgeManageRequired")}</p>
-            )}
+              ) : null}
+            </div>
+            {canManageKnowledge && importOpen ? (
+              <KnowledgeImportDialog open onOpenChange={setImportOpen} />
+            ) : null}
+
+            <div ref={ingestRef}>
+              {canManageKnowledge ? (
+                <form className="space-y-3 rounded-md border border-[var(--color-border-secondary)] p-3" onSubmit={(event) => void submitDocument(event)}>
+                  <div className="flex items-center gap-2">
+                    <Upload className="text-muted-foreground size-3.5" />
+                    <h4 className="text-[11px] font-semibold">
+                      {editing ? t("workflowKnowledge.updateTitle") : t("workflowKnowledge.ingestTitle")}
+                    </h4>
+                  </div>
+                  {editing ? (
+                    <div className="border-[var(--color-warning)]/25 bg-[var(--color-warning-soft)] rounded-md border px-3 py-2">
+                      <p className="text-[var(--color-warning-text)] text-[10px] leading-4">
+                        {t("workflowKnowledge.editingBanner", { documentId: editing.documentId, version: editing.version })}
+                      </p>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="mt-1 h-6 px-2 text-[10px]"
+                        onClick={cancelEditing}
+                      >
+                        {t("workflowKnowledge.cancelEdit")}
+                      </Button>
+                    </div>
+                  ) : null}
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+                    <div>
+                      <Label htmlFor="agent-document-id" className="mb-1.5 text-[10px]">{t("workflowKnowledge.documentId")}</Label>
+                      <Input id="agent-document-id" value={document.documentId} disabled={editing !== null} className="text-[11px]" onChange={(event) => setDocument((value) => ({ ...value, documentId: event.target.value }))} />
+                    </div>
+                    <div>
+                      <Label htmlFor="agent-document-department" className="mb-1.5 text-[10px]">{t("workflowKnowledge.department")}</Label>
+                      <Input id="agent-document-department" value={document.department} className="text-[11px]" onChange={(event) => setDocument((value) => ({ ...value, department: event.target.value }))} />
+                    </div>
+                    <div>
+                      <Label htmlFor="agent-document-permission" className="mb-1.5 text-[10px]">{t("workflowKnowledge.permission")}</Label>
+                      <Input id="agent-document-permission" value={document.permission} className="text-[11px]" onChange={(event) => setDocument((value) => ({ ...value, permission: event.target.value }))} />
+                    </div>
+                    <div>
+                      <Label htmlFor="agent-document-version" className="mb-1.5 text-[10px]">{t("workflowKnowledge.version")}</Label>
+                      <Input id="agent-document-version" value={document.version} disabled={editing !== null} className="text-[11px]" onChange={(event) => setDocument((value) => ({ ...value, version: event.target.value }))} />
+                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="agent-document-text" className="mb-1.5 text-[10px]">{t("workflowKnowledge.documentText")}</Label>
+                    <Textarea id="agent-document-text" value={document.text} rows={editing ? 8 : 4} className="text-[11px]" onChange={(event) => updateDocumentText(event.target.value)} />
+                  </div>
+                  {editing ? (
+                    <p className="text-muted-foreground text-[10px]">{t("workflowKnowledge.lockedKeyHint")}</p>
+                  ) : null}
+                  {documentFormError ? <p role="alert" className="text-[var(--color-error-text)] text-[11px]">{documentFormError}</p> : null}
+                  {createDocument.error ? <AgentError error={createDocument.error} /> : null}
+                  {documentSaved ? (
+                    <p role="status" className="text-[var(--color-success-text)] text-[11px]">
+                      {documentSaved === "updated" ? t("workflowKnowledge.documentUpdated") : t("workflowKnowledge.documentCreated")}
+                    </p>
+                  ) : null}
+                  {chunkPreview.error ? <AgentError error={chunkPreview.error} /> : null}
+                  {chunkPreview.data ? (
+                    <div className="space-y-1.5 rounded-md border border-[var(--color-border-secondary)] px-3 py-2">
+                      <p className="text-[10px] font-medium">
+                        {t("workflowKnowledge.chunkPreviewSummary", {
+                          count: chunkPreview.data.chunk_count,
+                          characters: chunkPreview.data.characters,
+                        })}
+                      </p>
+                      <ul className="space-y-1">
+                        {chunkPreview.data.chunks.map((chunk) => (
+                          <li key={chunk.chunk_id} className="bg-sunken text-muted-foreground rounded px-2 py-1 text-[10px] leading-4 break-words whitespace-pre-wrap">
+                            <span className="mr-1.5 font-mono text-[9px] opacity-70">#{chunk.chunk_id}</span>
+                            {chunk.text}
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="text-muted-foreground text-[10px]">{t("workflowKnowledge.chunkPreviewHint")}</p>
+                    </div>
+                  ) : null}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button type="submit" size="sm" disabled={createDocument.isPending}>
+                      {createDocument.isPending ? <LoaderCircle className="motion-safe:animate-spin" /> : <Upload />}
+                      {createDocument.isPending
+                        ? editing
+                          ? t("workflowKnowledge.updating")
+                          : t("workflowKnowledge.submitting")
+                        : editing
+                          ? t("workflowKnowledge.update")
+                          : t("workflowKnowledge.ingest")}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={!document.text.trim() || chunkPreview.isPending || createDocument.isPending}
+                      onClick={() => void submitChunkPreview()}
+                    >
+                      {chunkPreview.isPending ? <LoaderCircle className="motion-safe:animate-spin" /> : <FileText />}
+                      {chunkPreview.isPending ? t("workflowKnowledge.chunkPreviewing") : t("workflowKnowledge.chunkPreview")}
+                    </Button>
+                  </div>
+                </form>
+              ) : (
+                <p className="text-muted-foreground bg-sunken rounded-md px-3 py-2 text-[10px]">{t("permissions.knowledgeManageRequired")}</p>
+              )}
+            </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
@@ -316,15 +552,48 @@ export function WorkflowKnowledgePanel() {
               {canViewKnowledge && !documents.isLoading && !documents.isError && documentRecords.length === 0 ? (
                 <p className="text-muted-foreground rounded-md border border-dashed border-[var(--color-border-strong)] px-3 py-4 text-center text-[11px]">{t("workflowKnowledge.noDocuments")}</p>
               ) : null}
-              {documentRecords.map((item) => (
-                <div key={`${item.document_id}-${item.version}`} className="rounded-md border border-[var(--color-border-secondary)] px-3 py-2">
-                  <p className="text-[11px] font-medium">{item.document_id}</p>
-                  <p className="text-muted-foreground mt-0.5 font-mono text-[9px] break-all">{item.version}</p>
-                  <p className="text-muted-foreground mt-1 text-[10px]">
-                    {[item.department, item.permission, item.chunk_count, formatAgentTime(item.created_at)].filter((value) => value !== undefined && value !== null && value !== "" && value !== "-").join(" · ") || "-"}
-                  </p>
-                </div>
-              ))}
+              {documentRecords.map((item) => {
+                const target = documentKeyOf(item);
+                return (
+                  <div
+                    key={`${item.document_id}-${item.version}`}
+                    className="border-[var(--color-border-secondary)] hover:border-[var(--color-border-strong)] flex items-stretch gap-1 rounded-md border transition-colors"
+                  >
+                    <button
+                      type="button"
+                      disabled={!canViewKnowledge}
+                      onClick={() => openPreview(target)}
+                      className="hover:bg-sunken/60 min-w-0 flex-1 rounded-l-md px-3 py-2 text-left transition-colors disabled:cursor-not-allowed"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span className="min-w-0 flex-1 truncate text-[11px] font-medium">{item.document_id}</span>
+                        <Eye className="text-muted-foreground size-3 shrink-0" />
+                      </span>
+                      <span className="text-muted-foreground mt-0.5 block font-mono text-[9px] break-all">{item.version}</span>
+                      <span className="text-muted-foreground mt-1 block text-[10px]">
+                        {[item.department, item.permission, item.chunk_count, formatAgentTime(item.created_at)].filter((value) => value !== undefined && value !== null && value !== "" && value !== "-").join(" · ") || "-"}
+                      </span>
+                    </button>
+                    {canDeleteKnowledge ? (
+                      <div className="border-[var(--color-border-secondary)] flex items-center border-l px-1">
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          className="text-muted-foreground hover:text-[var(--color-error-text)] size-7"
+                          aria-label={t("workflowKnowledge.deleteDocument")}
+                          onClick={() => {
+                            openPreview(target);
+                            setDeleteArmed(true);
+                          }}
+                        >
+                          <Trash2 className="size-3" />
+                        </Button>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
               {canViewKnowledge && documentTotal > PAGE_SIZE ? (
                 <div className="flex items-center justify-end gap-2">
                   <Button size="icon" variant="ghost" className="size-7" aria-label={t("common.previous")} disabled={documentPage <= 1 || documents.isFetching} onClick={() => setDocumentPage((value) => value - 1)}>
@@ -387,6 +656,18 @@ export function WorkflowKnowledgePanel() {
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-[11px] font-medium">{hit.title || hit.documentId || `${t("workflowKnowledge.result")} ${index + 1}`}</p>
                         {hit.score !== undefined ? <Badge variant="secondary">{hit.score}</Badge> : null}
+                        {canViewKnowledge && typeof hit.documentId === "string" && typeof hit.version === "string" ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            className="ml-auto h-6 px-2 text-[10px]"
+                            onClick={() => openPreview({ documentId: hit.documentId as string, version: hit.version as string })}
+                          >
+                            <Eye className="size-3" />
+                            {t("workflowKnowledge.openDocument")}
+                          </Button>
+                        ) : null}
                       </div>
                       {hit.documentId ? <p className="text-muted-foreground mt-0.5 font-mono text-[9px] break-all">{hit.documentId}</p> : null}
                       {hit.text || hit.content ? (
@@ -402,6 +683,143 @@ export function WorkflowKnowledgePanel() {
           </section>
         </div>
       ) : null}
+
+      <Dialog
+        open={previewTarget !== null}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) closePreview();
+        }}
+      >
+        <DialogContent className="flex max-h-[85vh] flex-col gap-3 sm:max-w-3xl">
+          <DialogHeader className="gap-1.5">
+            <DialogTitle className="flex items-center gap-2 font-mono text-[13px]">
+              <FileText className="size-4 shrink-0" />
+              <span className="min-w-0 break-all">{previewTarget?.documentId}</span>
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              {t("workflowKnowledge.documentPreview")}
+            </DialogDescription>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="secondary" className="font-mono">{previewTarget?.version}</Badge>
+              {previewDocument?.permission ? <Badge variant="info">{previewDocument.permission}</Badge> : null}
+              {previewDocument?.department ? <Badge variant="secondary">{previewDocument.department}</Badge> : null}
+              {previewDocument ? (
+                <span className="text-muted-foreground text-[10px]">
+                  {t("workflowKnowledge.charCount", { count: previewDocument.char_count })}
+                </span>
+              ) : null}
+              {previewDocument ? (
+                <span className="text-muted-foreground text-[10px]">
+                  {t("workflowKnowledge.chunkCount", { count: previewDocument.chunk_count })}
+                </span>
+              ) : null}
+              {previewDocument?.created_at ? (
+                <span className="text-muted-foreground font-mono text-[10px]">{formatAgentTime(previewDocument.created_at)}</span>
+              ) : null}
+            </div>
+          </DialogHeader>
+
+          {preview.isLoading ? <AgentLoading rows={3} /> : null}
+          {preview.isError ? (
+            <AgentError error={preview.error} onRetry={() => void preview.refetch()} />
+          ) : null}
+
+          {previewDocument ? (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <Label htmlFor="agent-knowledge-preview-filter" className="sr-only">
+                    {t("workflowKnowledge.previewFilter")}
+                  </Label>
+                  <Input
+                    id="agent-knowledge-preview-filter"
+                    value={previewFilter}
+                    placeholder={t("workflowKnowledge.previewFilterPlaceholder")}
+                    className="text-[11px]"
+                    onChange={(event) => setPreviewFilter(event.target.value)}
+                  />
+                </div>
+                <Button type="button" size="sm" variant="outline" onClick={() => void copyDocumentText()}>
+                  {copied ? <Check /> : <Copy />}
+                  {copied ? t("workflowKnowledge.copied") : t("workflowKnowledge.copy")}
+                </Button>
+                <Button type="button" size="icon" variant="outline" className="size-9" aria-label={t("common.refresh")} disabled={preview.isFetching} onClick={() => void preview.refetch()}>
+                  {preview.isFetching ? <LoaderCircle className="motion-safe:animate-spin" /> : <RotateCw />}
+                </Button>
+                {canManageKnowledge ? (
+                  <Button type="button" size="sm" variant="outline" onClick={startEditing}>
+                    <PencilLine />
+                    {t("workflowKnowledge.editDocument")}
+                  </Button>
+                ) : null}
+                {canDeleteKnowledge ? (
+                  <Button type="button" size="sm" variant="outline" className="text-[var(--color-error-text)]" onClick={() => setDeleteArmed(true)}>
+                    <Trash2 />
+                    {t("workflowKnowledge.deleteDocument")}
+                  </Button>
+                ) : null}
+              </div>
+
+              {deleteArmed ? (
+                <div className="border-[var(--color-error)]/25 bg-[var(--color-error-soft)] space-y-2 rounded-md border px-3 py-2">
+                  <p className="text-[var(--color-error-text)] text-[11px] leading-4">
+                    {t("workflowKnowledge.deleteWarning", {
+                      documentId: previewDocument.document_id,
+                      version: previewDocument.version,
+                      count: previewDocument.chunk_count,
+                    })}
+                  </p>
+                  {deleteDocument.error ? <AgentError error={deleteDocument.error} /> : null}
+                  <div className="flex items-center gap-2">
+                    <Button type="button" size="sm" variant="destructive" disabled={deleteDocument.isPending} onClick={() => void confirmDelete()}>
+                      {deleteDocument.isPending ? <LoaderCircle className="motion-safe:animate-spin" /> : <Trash2 />}
+                      {deleteDocument.isPending ? t("workflowKnowledge.deleting") : t("workflowKnowledge.confirmDelete")}
+                    </Button>
+                    <Button type="button" size="sm" variant="outline" disabled={deleteDocument.isPending} onClick={() => setDeleteArmed(false)}>
+                      {t("common.cancel")}
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="min-h-24 flex-1 space-y-2 overflow-y-auto pr-1">
+                {previewDocument.chunks.length === 0 ? (
+                  <p className="text-muted-foreground rounded-md border border-dashed border-[var(--color-border-strong)] px-3 py-4 text-center text-[11px]">
+                    {t("workflowKnowledge.previewEmpty")}
+                  </p>
+                ) : filteredChunks.length === 0 ? (
+                  <p className="text-muted-foreground rounded-md border border-dashed border-[var(--color-border-strong)] px-3 py-4 text-center text-[11px]">
+                    {t("workflowKnowledge.previewNoMatch")}
+                  </p>
+                ) : filteredChunks.map((chunk) => (
+                  <article key={chunk.chunk_id} className="rounded-md border border-[var(--color-border-secondary)] px-3 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground font-mono text-[9px]">
+                        {t("workflowKnowledge.chunkLabel", { index: chunk.chunk_id })}
+                      </span>
+                      <span className="text-muted-foreground text-[9px]">
+                        {t("workflowKnowledge.chunkChars", { count: chunk.char_count })}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] leading-5 break-words whitespace-pre-wrap">
+                      {highlightKeyword(chunk.text, previewFilter)}
+                    </p>
+                  </article>
+                ))}
+              </div>
+
+              <DialogFooter className="items-center justify-between gap-2 sm:justify-between">
+                <p className="text-muted-foreground text-[10px]">
+                  {t("workflowKnowledge.chunkMatch", { matched: filteredChunks.length, total: previewDocument.chunk_count })}
+                </p>
+                <Button type="button" size="sm" variant="ghost" onClick={closePreview}>
+                  {t("common.close")}
+                </Button>
+              </DialogFooter>
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

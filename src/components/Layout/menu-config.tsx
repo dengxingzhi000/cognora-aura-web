@@ -137,6 +137,16 @@ export const appMenuItems: AppMenuItem[] = [
     getItem('搜索运营', '/ecommerce/search', <SearchOutlined />),
     getItem('商品评价', '/ecommerce/reviews'),
     getItem('卖家管理', '/ecommerce/sellers'),
+    getItem('电商配置', 'group-ecommerce-config', <SettingOutlined />, [
+      getItem('卖家店铺', '/ecommerce/shops'),
+      getItem('商品展示位', '/ecommerce/product-display'),
+      getItem('收藏与足迹', '/ecommerce/member-activity'),
+      getItem('套餐与阶梯价', '/ecommerce/promotion-programs'),
+      getItem('A/B 与推荐', '/ecommerce/experiments'),
+      getItem('支付渠道与对账', '/ecommerce/payment-channels'),
+      getItem('订单轨迹', '/ecommerce/order-trace'),
+      getItem('履约配置', '/ecommerce/fulfillment-config'),
+    ]),
   ]),
   getItem('商城前台', '/shop', <ShopOutlined />),
 ]
