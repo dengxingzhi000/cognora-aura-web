@@ -103,10 +103,10 @@ function DetailDialog({
                 : mapAuditText(JSON.stringify(value, null, 2));
             return (
               <div key={label}>
-                <div className="text-muted-foreground text-[10px] uppercase tracking-wide">
+                <div className="text-muted-foreground text-xs uppercase tracking-wide">
                   {label}
                 </div>
-                <pre className="bg-sunken mt-0.5 max-h-40 overflow-auto rounded-md p-2 text-[11px] whitespace-pre-wrap break-all">
+                <pre className="bg-sunken mt-0.5 max-h-40 overflow-auto rounded-md p-2 text-xs whitespace-pre-wrap break-all">
                   {text}
                 </pre>
               </div>
@@ -229,7 +229,7 @@ export function AuditLogList() {
                   setPage(1);
                 }}
                 className={cn(
-                  "rounded-md px-2.5 py-1 text-[12px] transition-colors",
+                  "rounded-md px-2.5 py-1 text-xs transition-colors",
                   tab === item.key
                     ? "bg-[var(--color-primary-soft)] font-medium text-[var(--color-primary-text)]"
                     : "text-muted-foreground hover:bg-sunken",
@@ -240,7 +240,7 @@ export function AuditLogList() {
             ))}
           </div>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {timeFilterActive
                 ? `当前页时间筛选后 ${tab === "audit" ? auditRows.length : sensitiveRows.length} 条 / 共 ${total} 条`
                 : `共 ${total} 条`}
@@ -356,12 +356,12 @@ export function AuditLogList() {
                       </TableCell>
                       <TableCell>
                         <div>{mapAuditText(row.operationType)}</div>
-                        <div className="text-muted-foreground max-w-[180px] truncate text-[10px]">
+                        <div className="text-muted-foreground max-w-[180px] truncate text-xs">
                           {row.operationDesc ? mapAuditText(row.operationDesc) : ""}
                         </div>
                       </TableCell>
                       <TableCell>{mapAuditText(row.operationModule)}</TableCell>
-                      <TableCell className="font-mono text-[10px]">
+                      <TableCell className="font-mono text-xs">
                         {row.requestMethod ?? "-"}{" "}
                         <span className="text-muted-foreground">
                           {row.requestUri ?? ""}
@@ -428,19 +428,19 @@ export function AuditLogList() {
                   <TableCell>{formatDateTime(row.createTime)}</TableCell>
                   <TableCell>
                     <div>{row.realName ?? row.username ?? row.userId ?? "-"}</div>
-                    <div className="text-muted-foreground text-[10px]">
+                    <div className="text-muted-foreground text-xs">
                       {row.deptName ?? ""}
                     </div>
                   </TableCell>
                   <TableCell>
                     <div>{mapAuditText(row.operationType)}</div>
-                    <div className="text-muted-foreground text-[10px]">
+                    <div className="text-muted-foreground text-xs">
                       {row.operationModule ? mapAuditText(row.operationModule) : ""}
                     </div>
                   </TableCell>
                   <TableCell>
                     <div>{mapAuditText(row.sensitiveDataType)}</div>
-                    <div className="text-muted-foreground text-[10px]">
+                    <div className="text-muted-foreground text-xs">
                       {row.targetTable ? mapAuditText(row.targetTable) : ""}
                     </div>
                   </TableCell>
@@ -458,7 +458,7 @@ export function AuditLogList() {
                       {row.riskScore ?? "-"}
                     </Badge>
                   </TableCell>
-                  <TableCell className="font-mono text-[10px]">
+                  <TableCell className="font-mono text-xs">
                     {row.ipAddress ?? "-"}
                   </TableCell>
                   <TableCell className="text-right">

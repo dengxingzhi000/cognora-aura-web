@@ -40,8 +40,8 @@ interface Props {
 
 const Field = ({ label, value }: { label: string; value?: string | null }) => (
   <div>
-    <div className="text-muted-foreground text-[11px]">{label}</div>
-    <div className="mt-0.5 text-[13px]">{value || "-"}</div>
+    <div className="text-muted-foreground text-xs">{label}</div>
+    <div className="mt-0.5 text-sm">{value || "-"}</div>
   </div>
 );
 
@@ -65,7 +65,7 @@ export function PurchaseRequestDetailDialog({
           <DialogTitle className="flex items-center gap-2">
             采购申请
             {request?.requestNo && (
-              <span className="text-muted-foreground font-mono text-[13px] font-normal">
+              <span className="text-muted-foreground font-mono text-sm font-normal">
                 {request.requestNo}
               </span>
             )}
@@ -78,7 +78,7 @@ export function PurchaseRequestDetailDialog({
 
         {isError ? (
           <div className="py-10 text-center">
-            <p className="text-muted-foreground text-[13px]">采购申请加载失败</p>
+            <p className="text-muted-foreground text-sm">采购申请加载失败</p>
             <Button
               variant="outline"
               size="sm"
@@ -150,10 +150,10 @@ export function PurchaseRequestDetailDialog({
                   items.map((item) => (
                     <TableRow key={item.id}>
                       <TableCell>
-                        <div className="text-[13px]">
+                        <div className="text-sm">
                           {item.materialName || "-"}
                         </div>
-                        <div className="text-muted-foreground text-[11px]">
+                        <div className="text-muted-foreground text-xs">
                           {item.materialCode || "-"}
                         </div>
                       </TableCell>

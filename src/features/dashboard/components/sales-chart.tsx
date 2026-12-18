@@ -109,7 +109,7 @@ export default function SalesChart({
         itemWidth: 8,
         itemHeight: 8,
         itemGap: 16,
-        textStyle: { color: tokens.textSecondary, fontSize: 11 },
+        textStyle: { color: tokens.textSecondary, fontSize: 12 },
       },
       grid: { left: 4, right: 4, top: 28, bottom: 36, containLabel: true },
       xAxis: {
@@ -117,16 +117,16 @@ export default function SalesChart({
         data: labels,
         axisLine: { lineStyle: { color: tokens.borderSecondary } },
         axisTick: { show: false },
-        axisLabel: { color: tokens.textSecondary, fontSize: 11 },
+        axisLabel: { color: tokens.textSecondary, fontSize: 12 },
       },
       yAxis: [
         {
           type: "value" as const,
           name: "营收 (¥)",
-          nameTextStyle: { color: tokens.textTertiary, fontSize: 10 },
+          nameTextStyle: { color: tokens.textTertiary, fontSize: 12 },
           axisLabel: {
             color: tokens.textSecondary,
-            fontSize: 11,
+            fontSize: 12,
             formatter: compactMoney,
           },
           splitLine: {
@@ -136,9 +136,9 @@ export default function SalesChart({
         {
           type: "value" as const,
           name: "订单 (单)",
-          nameTextStyle: { color: tokens.textTertiary, fontSize: 10 },
+          nameTextStyle: { color: tokens.textTertiary, fontSize: 12 },
           minInterval: 1,
-          axisLabel: { color: tokens.textSecondary, fontSize: 11 },
+          axisLabel: { color: tokens.textSecondary, fontSize: 12 },
           splitLine: { show: false },
         },
       ],
@@ -220,7 +220,7 @@ export default function SalesChart({
             />
           </div>
         ) : (
-          <div className="text-muted-foreground flex h-[300px] items-center justify-center text-[13px]">
+          <div className="text-muted-foreground flex h-[300px] items-center justify-center text-sm">
             暂无趋势数据
           </div>
         )}

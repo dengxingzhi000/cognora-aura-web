@@ -1,6 +1,6 @@
 'use client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 import { productApiService } from '@/lib/api/services/product'
 import type { ProdSkuPayload, ProdSkuQuery, ProdSpuQuery } from '@/lib/api/contracts/product'
 
@@ -42,7 +42,7 @@ export function useCreateSku() {
     mutationFn: (data: ProdSkuPayload) => productApiService.sku.create(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: SKU_KEY })
-      message.success('创建成功')
+      toast.success('创建成功')
     },
   })
 }
@@ -54,7 +54,7 @@ export function useUpdateSku() {
       productApiService.sku.update(id, data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: SKU_KEY })
-      message.success('更新成功')
+      toast.success('更新成功')
     },
   })
 }
@@ -65,7 +65,7 @@ export function useDeleteSku() {
     mutationFn: (id: string) => productApiService.sku.delete(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: SKU_KEY })
-      message.success('删除成功')
+      toast.success('删除成功')
     },
   })
 }

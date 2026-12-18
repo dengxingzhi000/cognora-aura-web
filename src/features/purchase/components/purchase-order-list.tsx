@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, Search } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge, type StatusType } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
@@ -42,29 +42,18 @@ import type { PurchaseOrder } from "../types";
 const PAGE_SIZE = 20;
 const ALL = "__all__";
 
-const statusVariant: Record<
-  PurchaseOrder["status"],
-  "success" | "warning" | "info" | "destructive" | "secondary"
-> = {
-  draft: "secondary",
+// 业务状态 → 语义色只在这一层发生;UI 只认 StatusType。
+// 旧代码的 Badge 映射与左侧色条映射互相矛盾(received 一处 info、一处 success),
+// 这里统一成 success:收货是履约里程碑,不是"处理中"。
+const purchaseStatusTone: Record<PurchaseOrder["status"], StatusType> = {
+  draft: "neutral",
   pending: "warning",
   approved: "info",
   ordered: "info",
-  received: "info",
+  received: "success",
   completed: "success",
-  cancelled: "destructive",
-  exception: "destructive",
-};
-
-const statusAccent: Record<PurchaseOrder["status"], string> = {
-  draft: "var(--color-border-strong)",
-  pending: "var(--color-warning)",
-  approved: "var(--color-info)",
-  ordered: "var(--color-info)",
-  received: "var(--color-success)",
-  completed: "var(--color-success)",
-  cancelled: "var(--color-error)",
-  exception: "var(--color-error)",
+  cancelled: "neutral",
+  exception: "danger",
 };
 
 const currency = (value: number) => `¥${value.toLocaleString()}`;
@@ -146,7 +135,7 @@ export default function PurchaseOrderList() {
                 <SelectItem value="exception">异常</SelectItem>
               </SelectContent>
             </Select>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 张采购单
             </span>
           </TableToolbarEnd>
@@ -173,18 +162,15 @@ export default function PurchaseOrderList() {
               {rows.map((order) => (
                 <TableRow key={order.id}>
                   <TableCell>
-                    <div
-                      className="border-l-4 pl-2"
-                      style={{ borderLeftColor: statusAccent[order.status] }}
-                    >
+                    <div>
                       <button
                         type="button"
-                        className="text-foreground font-mono text-[12px] font-semibold hover:text-[var(--color-primary-text)] hover:underline"
+                        className="text-foreground font-mono text-xs font-semibold hover:text-[var(--color-primary-text)] hover:underline"
                         onClick={() => router.push(`/purchase/${order.id}`)}
                       >
                         {order.purchaseNo}
                       </button>
-                      <div className="text-muted-foreground mt-0.5 text-[10px]">
+                      <div className="text-muted-foreground mt-0.5 text-xs">
                         {order.items?.[0]?.productName ?? "无商品明细"}
                       </div>
                     </div>
@@ -195,9 +181,10 @@ export default function PurchaseOrderList() {
                     {currency(order.totalAmount)}
                   </TableCell>
                   <TableCell className="text-center">
-                    <Badge variant={statusVariant[order.status]}>
-                      {order.statusLabel}
-                    </Badge>
+                    <StatusBadge
+                      status={purchaseStatusTone[order.status]}
+                      label={order.statusLabel}
+                    />
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {order.createdAt}

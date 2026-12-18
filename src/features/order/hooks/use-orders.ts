@@ -1,6 +1,6 @@
 'use client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 import { toApiError } from '@/lib/api/envelope'
 import { orderService } from '../services/order.service'
 import type { OrderSearchParams, OrderStatus } from '../types'
@@ -43,9 +43,9 @@ export function useUpdateOrderStatus() {
       orderService.updateStatus(id, status),
     onSuccess: (order) => {
       qc.invalidateQueries({ queryKey: ['orders'] })
-      message.success(`已更新为${order.statusLabel}`)
+      toast.success(`已更新为${order.statusLabel}`)
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -56,8 +56,8 @@ export function useCancelOrder() {
       orderService.cancel(id, reason),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['orders'] })
-      message.success('订单已取消')
+      toast.success('订单已取消')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }

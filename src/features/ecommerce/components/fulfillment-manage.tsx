@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { useMemo, useState } from "react";
 import {
   createColumnHelper,
@@ -7,7 +8,7 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 import {
   Eye,
   Package,
@@ -146,30 +147,30 @@ export default function FulfillmentManage() {
         fulfillmentType: createForm.fulfillmentType,
       }),
     onSuccess: () => {
-      message.success("履约单已创建");
+      toast.success("履约单已创建");
       setCreateOpen(false);
       setCreateForm(emptyFulfillmentForm);
       void invalidateFulfillments();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const pickFulfillment = useMutation({
     mutationFn: (fulfillmentNo: string) => fulfillmentApi.pick(fulfillmentNo),
     onSuccess: () => {
-      message.success("已完成拣货");
+      toast.success("已完成拣货");
       void invalidateFulfillments();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const packFulfillment = useMutation({
     mutationFn: (fulfillmentNo: string) => fulfillmentApi.pack(fulfillmentNo),
     onSuccess: () => {
-      message.success("已完成打包");
+      toast.success("已完成打包");
       void invalidateFulfillments();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const shipFulfillment = useMutation({
@@ -180,34 +181,34 @@ export default function FulfillmentManage() {
         carrier.trim()
       ),
     onSuccess: () => {
-      message.success("履约单已发货");
+      toast.success("履约单已发货");
       setShipTarget(null);
       setTrackingNo("");
       setCarrier("");
       void invalidateFulfillments();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const deliverFulfillment = useMutation({
     mutationFn: (fulfillmentNo: string) =>
       fulfillmentApi.deliver(fulfillmentNo),
     onSuccess: () => {
-      message.success("履约单已签收");
+      toast.success("履约单已签收");
       void invalidateFulfillments();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const cancelFulfillment = useMutation({
     mutationFn: () =>
       fulfillmentApi.cancel(cancelTarget!.fulfillmentNo),
     onSuccess: () => {
-      message.success("履约单已取消");
+      toast.success("履约单已取消");
       setCancelTarget(null);
       void invalidateFulfillments();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const columns = useMemo(
@@ -216,7 +217,7 @@ export default function FulfillmentManage() {
         columnHelper.accessor("fulfillmentNo", {
           header: "履约单号",
           cell: (info) => (
-            <span className="text-foreground font-mono text-[11px] font-semibold">
+            <span className="text-foreground font-mono text-xs font-semibold">
               {info.getValue()}
             </span>
           ),
@@ -224,13 +225,13 @@ export default function FulfillmentManage() {
         columnHelper.accessor("orderNo", {
           header: "订单号",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("userId", {
           header: "用户 ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("fulfillmentType", {
@@ -254,7 +255,7 @@ export default function FulfillmentManage() {
         columnHelper.accessor("createdAt", {
           header: "创建时间",
           cell: (info) => (
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {formatDateTime(info.getValue())}
             </span>
           ),
@@ -537,7 +538,7 @@ export default function FulfillmentManage() {
           </DialogHeader>
 
           {detailQuery.isLoading ? (
-            <p className="text-muted-foreground text-xs">加载中…</p>
+            <TableLoading className="p-0" rows={3} />
           ) : detailQuery.data ? (
             <div className="grid gap-3 sm:grid-cols-3">
               <Info
@@ -594,7 +595,7 @@ export default function FulfillmentManage() {
               />
             </div>
           ) : (
-            <p className="text-muted-foreground text-xs">暂无详情数据</p>
+            <EmptyState compact title="暂无详情" />
           )}
 
           <DialogFooter>
@@ -744,10 +745,10 @@ export default function FulfillmentManage() {
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-[var(--color-border-secondary)] px-3 py-2">
-      <p className="text-muted-foreground text-[10px] tracking-[0.08em] uppercase">
+      <p className="text-muted-foreground text-xs tracking-[0.08em] uppercase">
         {label}
       </p>
-      <p className="mt-0.5 truncate text-[12px] font-medium">{value}</p>
+      <p className="mt-0.5 truncate text-xs font-medium">{value}</p>
     </div>
   );
 }

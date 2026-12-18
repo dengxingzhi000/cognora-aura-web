@@ -69,7 +69,7 @@ const threePlOrderColumns: CrudColumn<ThreePlOrder>[] = [
   {
     key: "fulfillmentNo",
     header: "履约单号",
-    render: (row) => <span className="font-mono text-[11px]">{row.fulfillmentNo}</span>,
+    render: (row) => <span className="font-mono text-xs">{row.fulfillmentNo}</span>,
   },
   { key: "providerId", header: "服务商", render: (row) => row.providerId ?? "—" },
   {
@@ -96,7 +96,7 @@ const dropshipOrderColumns: CrudColumn<DropshipOrder>[] = [
   {
     key: "fulfillmentNo",
     header: "履约单号",
-    render: (row) => <span className="font-mono text-[11px]">{row.fulfillmentNo}</span>,
+    render: (row) => <span className="font-mono text-xs">{row.fulfillmentNo}</span>,
   },
   { key: "supplierId", header: "供应商", render: (row) => row.supplierId ?? "—" },
   {
@@ -123,7 +123,7 @@ const routingColumns: CrudColumn<RoutingRule>[] = [
     key: "conditions",
     header: "条件",
     render: (row) => (
-      <span className="text-muted-foreground line-clamp-1 text-[11px]">
+      <span className="text-muted-foreground line-clamp-1 text-xs">
         {row.conditionsJson ? JSON.stringify(row.conditionsJson) : "—"}
       </span>
     ),
@@ -400,7 +400,7 @@ export default function FulfillmentConfigPage() {
               路由试算
             </Button>
             {resolveResult && (
-              <span className="text-muted-foreground text-[11px]">
+              <span className="text-muted-foreground text-xs">
                 {resolveResult}
               </span>
             )}

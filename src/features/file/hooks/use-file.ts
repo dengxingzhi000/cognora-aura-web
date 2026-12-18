@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 
 import type {
   ContractInfo,
@@ -12,7 +12,7 @@ import type {
 import { toApiError } from "@/lib/api/envelope";
 import { fileApiService } from "@/lib/api/services/file";
 
-const fail = (error: unknown) => message.error(toApiError(error).message);
+const fail = (error: unknown) => toast.error(toApiError(error).message);
 
 export function useFilePage(query: FileQuery) {
   return useQuery({
@@ -39,7 +39,7 @@ export function useUpdateFile() {
       payload: FileUpdatePayload;
     }) => fileApiService.update(id, payload),
     onSuccess: () => {
-      message.success("文件信息已更新");
+      toast.success("文件信息已更新");
       qc.invalidateQueries({ queryKey: ["file"] });
     },
     onError: fail,
@@ -51,7 +51,7 @@ export function useDeleteFile() {
   return useMutation({
     mutationFn: (id: string) => fileApiService.remove(id),
     onSuccess: () => {
-      message.success("文件已删除");
+      toast.success("文件已删除");
       qc.invalidateQueries({ queryKey: ["file"] });
     },
     onError: fail,
@@ -63,7 +63,7 @@ export function useDeleteFiles() {
   return useMutation({
     mutationFn: (ids: string[]) => fileApiService.removeBatch(ids),
     onSuccess: (deleted) => {
-      message.success(`已删除 ${deleted} 个文件`);
+      toast.success(`已删除 ${deleted} 个文件`);
       qc.invalidateQueries({ queryKey: ["file"] });
     },
     onError: fail,
@@ -83,7 +83,7 @@ export function useUploadFile() {
       bizId?: string;
     }) => fileApiService.upload(file, bizType, bizId),
     onSuccess: () => {
-      message.success("文件上传成功");
+      toast.success("文件上传成功");
       qc.invalidateQueries({ queryKey: ["file", "page"] });
     },
     onError: fail,

@@ -66,8 +66,8 @@ const DEFAULT_BATCH = () => {
 function InfoRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-[var(--color-border-secondary)] py-2 last:border-b-0">
-      <span className="text-muted-foreground shrink-0 text-[11px]">{label}</span>
-      <span className="text-right text-[12px] font-medium">{value || "-"}</span>
+      <span className="text-muted-foreground shrink-0 text-xs">{label}</span>
+      <span className="text-right text-xs font-medium">{value || "-"}</span>
     </div>
   );
 }
@@ -83,12 +83,12 @@ function QuoteLine({
 }) {
   return (
     <div className="flex items-center justify-between border-b border-[var(--color-border-secondary)] py-1.5 last:border-b-0">
-      <span className="text-muted-foreground text-[11px]">{label}</span>
+      <span className="text-muted-foreground text-xs">{label}</span>
       <span
         className={
           emphasis
-            ? "text-[13px] font-semibold tabular-nums"
-            : "text-[12px] tabular-nums"
+            ? "text-sm font-semibold tabular-nums"
+            : "text-xs tabular-nums"
         }
       >
         {value}
@@ -144,11 +144,11 @@ function FreightQuoteCard({ waybill }: { waybill: Waybill }) {
       <CardHeader className="px-4">
         <div className="flex items-center justify-between gap-3">
           <CardTitle>运费明细</CardTitle>
-          <span className="text-muted-foreground text-[11px]">
+          <span className="text-muted-foreground text-xs">
             已记运费 {formatMoney(waybill.freightAmount)}
           </span>
         </div>
-        <div className="text-muted-foreground text-[11px]">
+        <div className="text-muted-foreground text-xs">
           运费按首重 / 续重 / 体积重 / 区域附加费 / 最低收费拆分展示；
           在线试算暂未开放。
         </div>
@@ -158,7 +158,7 @@ function FreightQuoteCard({ waybill }: { waybill: Waybill }) {
           <>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <div className="space-y-1">
-                <Label className="text-[10px]">重量（kg）</Label>
+                <Label className="text-xs">重量（kg）</Label>
                 <Input
                   value={weight}
                   onChange={(event) => setWeight(event.target.value)}
@@ -167,7 +167,7 @@ function FreightQuoteCard({ waybill }: { waybill: Waybill }) {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-[10px]">体积（m³）</Label>
+                <Label className="text-xs">体积（m³）</Label>
                 <Input
                   value={volume}
                   onChange={(event) => setVolume(event.target.value)}
@@ -176,7 +176,7 @@ function FreightQuoteCard({ waybill }: { waybill: Waybill }) {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-[10px]">区域编码</Label>
+                <Label className="text-xs">区域编码</Label>
                 <Input
                   value={region}
                   onChange={(event) => setRegion(event.target.value)}
@@ -188,7 +188,7 @@ function FreightQuoteCard({ waybill }: { waybill: Waybill }) {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 w-full text-[11px]"
+                  className="h-8 w-full text-xs"
                   disabled={quote.isPending || !weight}
                   onClick={() => void submit()}
                 >
@@ -199,7 +199,7 @@ function FreightQuoteCard({ waybill }: { waybill: Waybill }) {
             </div>
 
             {matchedTemplate && (
-              <div className="text-muted-foreground rounded-lg border border-[var(--color-border-secondary)] px-3 py-2 text-[10px]">
+              <div className="text-muted-foreground rounded-lg border border-[var(--color-border-secondary)] px-3 py-2 text-xs">
                 模板：{matchedTemplate.templateName ?? matchedTemplate.id}
                 {matchedTemplate.regionCode
                   ? ` · 区域 ${matchedTemplate.regionCode}`
@@ -233,19 +233,19 @@ function FreightQuoteCard({ waybill }: { waybill: Waybill }) {
                   emphasis
                 />
                 {quoteWasMinCharge && (
-                  <div className="text-muted-foreground pt-1.5 text-[10px]">
+                  <div className="text-muted-foreground pt-1.5 text-xs">
                     合计已按模板最低收费兜底。
                   </div>
                 )}
               </div>
             ) : (
-              <div className="text-muted-foreground rounded-lg border border-dashed border-[var(--color-border-secondary)] px-3 py-6 text-center text-[11px]">
+              <div className="text-muted-foreground rounded-lg border border-dashed border-[var(--color-border-secondary)] px-3 py-6 text-center text-xs">
                 输入重量并试算后展示拆分明细
               </div>
             )}
           </>
         ) : (
-          <div className="text-muted-foreground rounded-lg border border-dashed border-[var(--color-border-secondary)] px-3 py-6 text-center text-[11px]">
+          <div className="text-muted-foreground rounded-lg border border-dashed border-[var(--color-border-secondary)] px-3 py-6 text-center text-xs">
             运单未关联承运商，无法试算运费。
           </div>
         )}
@@ -276,7 +276,7 @@ export default function WaybillDetail({ id }: Props) {
 
   if (isLoading) {
     return (
-      <div className="text-muted-foreground py-16 text-center text-[12px]">
+      <div className="text-muted-foreground py-16 text-center text-xs">
         运单加载中…
       </div>
     );
@@ -287,7 +287,7 @@ export default function WaybillDetail({ id }: Props) {
       <div className="space-y-4">
         <PageHeader eyebrow="履约网络" title="运单详情" />
         <Card>
-          <CardContent className="text-muted-foreground py-12 text-center text-[12px]">
+          <CardContent className="text-muted-foreground py-12 text-center text-xs">
             运单不存在或加载失败。
             <Button
               variant="link"
@@ -411,13 +411,13 @@ export default function WaybillDetail({ id }: Props) {
         <Card className="gap-3 py-4">
           <CardHeader className="px-4">
             <CardTitle>状态流转</CardTitle>
-            <div className="text-muted-foreground text-[11px]">
+            <div className="text-muted-foreground text-xs">
               仅展示允许的状态迁移；终态与非法迁移按钮置灰。
             </div>
           </CardHeader>
           <CardContent className="space-y-3 px-4">
             {terminal && (
-              <div className="rounded-lg border border-[var(--color-success)]/30 bg-[var(--color-success-soft)] px-3 py-2 text-[11px]">
+              <div className="rounded-lg border border-[var(--color-success)]/30 bg-[var(--color-success-soft)] px-3 py-2 text-xs">
                 运单已处于终态「{statusMeta.label}」，不再接受状态流转。
               </div>
             )}
@@ -432,7 +432,7 @@ export default function WaybillDetail({ id }: Props) {
                     disabled={!!reason}
                     title={reason ?? undefined}
                     onClick={() => setPendingStatus(target)}
-                    className="h-8 justify-start text-[11px]"
+                    className="h-8 justify-start text-xs"
                   >
                     {target} · {waybillStatusMeta(target).label}
                   </Button>
@@ -451,7 +451,7 @@ export default function WaybillDetail({ id }: Props) {
                 取消运单
               </Button>
               {cancelBlockedReason && (
-                <p className="text-muted-foreground mt-1 text-[10px]">
+                <p className="text-muted-foreground mt-1 text-xs">
                   {cancelBlockedReason}
                 </p>
               )}
@@ -466,7 +466,7 @@ export default function WaybillDetail({ id }: Props) {
         <Card className="gap-3 py-4">
           <CardHeader className="px-4">
             <CardTitle>运费对账</CardTitle>
-            <div className="text-muted-foreground text-[11px]">
+            <div className="text-muted-foreground text-xs">
               以模板重算应收，与承运商账单比较，差异分类为 MATCH /
               OVERCHARGE / UNDERCHARGE。
             </div>
@@ -476,7 +476,7 @@ export default function WaybillDetail({ id }: Props) {
               <Button
                 variant="outline"
                 size="sm"
-                className="w-fit text-[11px]"
+                className="w-fit text-xs"
                 onClick={() => {
                   setReconcileBilled(String(waybill.freightAmount ?? ""));
                   setReconcileOpen(true);
@@ -486,7 +486,7 @@ export default function WaybillDetail({ id }: Props) {
                 发起对账
               </Button>
               {reconcileResult && (
-                <div className="rounded-lg border border-[var(--color-border-secondary)] px-3 py-2 text-[11px]">
+                <div className="rounded-lg border border-[var(--color-border-secondary)] px-3 py-2 text-xs">
                   <div>
                     批次 {reconcileResult.batchNo}：应收{" "}
                     {formatMoney(reconcileResult.expectedAmount)}，账单{" "}
@@ -527,7 +527,7 @@ export default function WaybillDetail({ id }: Props) {
               」。保存时会再次校验状态迁移是否合法。
             </DialogDescription>
           </DialogHeader>
-          <div className="text-muted-foreground text-[11px]">
+          <div className="text-muted-foreground text-xs">
             操作人将记录为 web-ui。
           </div>
           <DialogFooter>
@@ -554,7 +554,7 @@ export default function WaybillDetail({ id }: Props) {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-1">
-            <Label className="text-[11px]">取消原因</Label>
+            <Label className="text-xs">取消原因</Label>
             <Textarea
               value={cancelReason}
               onChange={(event) => setCancelReason(event.target.value)}
@@ -587,7 +587,7 @@ export default function WaybillDetail({ id }: Props) {
           </DialogHeader>
           <div className="space-y-2">
             <div className="space-y-1">
-              <Label className="text-[11px]">对账批次</Label>
+              <Label className="text-xs">对账批次</Label>
               <Input
                 value={reconcileBatch}
                 onChange={(event) => setReconcileBatch(event.target.value)}
@@ -595,7 +595,7 @@ export default function WaybillDetail({ id }: Props) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px]">区域编码</Label>
+              <Label className="text-xs">区域编码</Label>
               <Input
                 value={reconcileRegion}
                 onChange={(event) => setReconcileRegion(event.target.value)}
@@ -603,7 +603,7 @@ export default function WaybillDetail({ id }: Props) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px]">承运商账单金额</Label>
+              <Label className="text-xs">承运商账单金额</Label>
               <Input
                 value={reconcileBilled}
                 onChange={(event) => setReconcileBilled(event.target.value)}

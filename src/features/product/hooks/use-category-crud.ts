@@ -1,6 +1,6 @@
 'use client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 import { toApiError } from '@/lib/api/envelope'
 import { productApiService } from '@/lib/api/services/product'
 import type {
@@ -57,11 +57,11 @@ export function useCreateCategory() {
       productApiService.category.create(payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: CATEGORY_KEY })
-      message.success('分类创建成功')
+      toast.success('分类创建成功')
     },
     // Deleting/creating can be rejected by the backend (duplicate code, parent
     // with children, …) — always surface the real reason.
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -72,9 +72,9 @@ export function useUpdateCategory() {
       productApiService.category.update(id, payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: CATEGORY_KEY })
-      message.success('分类更新成功')
+      toast.success('分类更新成功')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -84,8 +84,8 @@ export function useDeleteCategory() {
     mutationFn: (id: string) => productApiService.category.delete(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: CATEGORY_KEY })
-      message.success('分类删除成功')
+      toast.success('分类删除成功')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }

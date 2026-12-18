@@ -120,7 +120,7 @@ function RequestItemFields({
   return (
     <div className="rounded-lg border border-[var(--color-border-secondary)] p-3">
       <div className="mb-2 flex items-center justify-between">
-        <span className="text-muted-foreground text-[11px] font-medium">
+        <span className="text-muted-foreground text-xs font-medium">
           明细 {index + 1}
         </span>
         {removable && (
@@ -308,7 +308,7 @@ export function PurchaseRequestFormDialog({ open, onOpenChange, requestId }: Pro
 
         {!ready ? (
           detailError ? (
-            <div className="text-destructive py-10 text-center text-[13px]">
+            <div className="text-destructive py-10 text-center text-sm">
               采购申请加载失败，请关闭后重试
             </div>
           ) : (
@@ -440,7 +440,7 @@ export function PurchaseRequestFormDialog({ open, onOpenChange, requestId }: Pro
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-[13px] font-semibold">采购明细</h4>
+                <h4 className="text-sm font-semibold">采购明细</h4>
                 <Button
                   type="button"
                   variant="outline"

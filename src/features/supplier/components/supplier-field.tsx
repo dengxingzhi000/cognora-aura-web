@@ -26,10 +26,10 @@ export default function SupplierField({
   return (
     <div className={className}>
       <div className="mb-1.5 flex items-center gap-1">
-        <Label className="text-[12px]" htmlFor={htmlFor}>
+        <Label className="text-xs" htmlFor={htmlFor}>
           {label}
         </Label>
-        {required && <span className="text-destructive text-[12px]">*</span>}
+        {required && <span className="text-destructive text-xs">*</span>}
       </div>
       {children}
     </div>

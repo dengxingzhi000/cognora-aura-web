@@ -144,7 +144,7 @@ export function TaskCenter() {
         <TableToolbar>
           <div className="flex flex-wrap items-center gap-2">
             <ListTodo className="text-muted-foreground size-4" />
-            <h2 className="text-[13px] font-semibold">{t("tasks.title")}</h2>
+            <h2 className="text-sm font-semibold">{t("tasks.title")}</h2>
             {activeCount ? (
               <Badge variant="info">
                 <LoaderCircle className="motion-safe:animate-spin" />
@@ -160,7 +160,7 @@ export function TaskCenter() {
                     key={value}
                     size="sm"
                     variant="ghost"
-                    className={cn("h-7 px-2 text-[10px]", source === value && "bg-card border border-[var(--color-border-secondary)]")}
+                    className={cn("h-7 px-2 text-xs", source === value && "bg-card border border-[var(--color-border-secondary)]")}
                     aria-pressed={source === value}
                     onClick={() => {
                       setSource(value);
@@ -182,7 +182,7 @@ export function TaskCenter() {
                     setPage(1);
                   }}
                 >
-                  <SelectTrigger size="sm" className="w-36 text-[11px]" aria-label={t("tasks.typeFilter")}>
+                  <SelectTrigger size="sm" className="w-36 text-xs" aria-label={t("tasks.typeFilter")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -199,7 +199,7 @@ export function TaskCenter() {
                     setPage(1);
                   }}
                 >
-                  <SelectTrigger size="sm" className="w-40 text-[11px]" aria-label={t("tasks.statusFilter")}>
+                  <SelectTrigger size="sm" className="w-40 text-xs" aria-label={t("tasks.statusFilter")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -250,18 +250,18 @@ export function TaskCenter() {
               {records.map((task) => (
                 <TableRow key={task.id}>
                   <TableCell>
-                    <p className="text-[11px] font-medium">{task.title || task.externalTaskId || task.id}</p>
-                    <p className="text-muted-foreground mt-0.5 font-mono text-[9px] break-all">{task.id}</p>
-                    {task.summary ? <p className="text-muted-foreground mt-1 text-[10px]">{task.summary}</p> : null}
+                    <p className="text-xs font-medium">{task.title || task.externalTaskId || task.id}</p>
+                    <p className="text-muted-foreground mt-0.5 font-mono text-xs break-all">{task.id}</p>
+                    {task.summary ? <p className="text-muted-foreground mt-1 text-xs">{task.summary}</p> : null}
                   </TableCell>
-                  <TableCell className="text-[11px]">{t(`agentTypes.${task.agentType}`)}</TableCell>
+                  <TableCell className="text-xs">{t(`agentTypes.${task.agentType}`)}</TableCell>
                   <TableCell>
                     <Badge variant={statusVariant(task.status)}>
                       {t.has(`statuses.${task.status}`) ? t(`statuses.${task.status}`) : task.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-[10px]">{formatAgentTime(task.createdAt)}</TableCell>
-                  <TableCell className="text-[10px]">{formatAgentTime(task.updatedAt)}</TableCell>
+                  <TableCell className="text-xs">{formatAgentTime(task.createdAt)}</TableCell>
+                  <TableCell className="text-xs">{formatAgentTime(task.updatedAt)}</TableCell>
                   <TableCell className="text-right">
                     <Button
                       size="sm"
@@ -278,7 +278,7 @@ export function TaskCenter() {
           </Table>
         ) : null}
 
-        <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border-secondary)] px-3 py-2 text-[10px]">
+        <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border-secondary)] px-3 py-2 text-xs">
           <span>{t("tasks.total", { count: total })}</span>
           {!canGet ? <span>{t("permissions.tasksGetRequired")}</span> : null}
           <div className="flex items-center gap-2">

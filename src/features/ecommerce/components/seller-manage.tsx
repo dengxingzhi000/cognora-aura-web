@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { message } from "antd";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "@/lib/toast";
 import { Plus, Search } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +29,7 @@ import { TablePanel, TableToolbar } from "@/components/ui/table-shell";
 import type { Seller } from "@/lib/api/contracts/ecommerce";
 import { toApiError } from "@/lib/api/envelope";
 import { mallApi } from "@/lib/api/services/ecommerce";
+import CrudPanel, { type CrudColumn } from "./crud-panel";
 import { formatDateTime, toNumberOrUndefined } from "../lib/status";
 
 interface SellerFormState {
@@ -49,7 +50,38 @@ const emptyForm: SellerFormState = {
   status: "1",
 };
 
+const columns: CrudColumn<Seller>[] = [
+  {
+    key: "sellerName",
+    header: "卖家名称",
+    render: (row) => <span className="font-medium">{row.sellerName}</span>,
+  },
+  { key: "sellerType", header: "类型", render: (row) => row.sellerType || "—" },
+  { key: "contact", header: "联系人", render: (row) => row.contactName || "—" },
+  {
+    key: "contactPhone",
+    header: "联系电话",
+    render: (row) => row.contactPhone || "—",
+  },
+  { key: "licenseNo", header: "营业执照", render: (row) => row.licenseNo || "—" },
+  {
+    key: "status",
+    header: "状态",
+    render: (row) => (
+      <Badge variant={row.status === 1 ? "success" : "secondary"}>
+        {row.status === 1 ? "正常" : "停用"}
+      </Badge>
+    ),
+  },
+  {
+    key: "createdAt",
+    header: "入驻时间",
+    render: (row) => formatDateTime(row.createdAt),
+  },
+];
+
 export default function SellerManage() {
+  const queryClient = useQueryClient();
   const [sellerIdDraft, setSellerIdDraft] = useState("");
   const [lookupId, setLookupId] = useState<number | null>(null);
   const [registered, setRegistered] = useState<Seller | null>(null);
@@ -74,19 +106,20 @@ export default function SellerManage() {
         status: Number(form.status),
       }),
     onSuccess: (created) => {
-      message.success("卖家入驻成功");
+      toast.success("卖家入驻成功");
       setRegistered(created);
       setLookupId(null);
       setRegisterOpen(false);
       setForm(emptyForm);
+      void queryClient.invalidateQueries({ queryKey: ["ecommerce", "sellers"] });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const lookup = () => {
     const value = toNumberOrUndefined(sellerIdDraft);
     if (value === undefined || value <= 0) {
-      message.error("请填写有效的卖家 ID");
+      toast.error("请填写有效的卖家 ID");
       return;
     }
     setRegistered(null);
@@ -114,6 +147,29 @@ export default function SellerManage() {
         }
       />
 
+      <CrudPanel<Seller>
+        title="卖家列表"
+        description="按入驻时间倒序；点「详情」在下方查看完整档案。"
+        queryKey="sellers"
+        load={(page, size) => mallApi.sellers.page({ page, size })}
+        columns={columns}
+        rowKey={(row) => row.id}
+        rowActions={(row) => (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-xs"
+            onClick={() => {
+              setRegistered(null);
+              setLookupId(row.id);
+            }}
+          >
+            详情
+          </Button>
+        )}
+        emptyHint="还没有入驻卖家，点击右上角「卖家入驻」登记第一家。"
+      />
+
       <TablePanel>
         <TableToolbar>
           <form
@@ -137,7 +193,7 @@ export default function SellerManage() {
             </Button>
           </form>
           {seller && (
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               当前卖家：{seller.sellerName}
             </span>
           )}
@@ -148,7 +204,7 @@ export default function SellerManage() {
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-muted-foreground text-[10px] tracking-[0.08em] uppercase">
+                  <p className="text-muted-foreground text-xs tracking-[0.08em] uppercase">
                     卖家档案
                   </p>
                   <h2 className="text-[15px] font-semibold">
@@ -310,10 +366,10 @@ export default function SellerManage() {
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-[var(--color-border-secondary)] px-3 py-2">
-      <dt className="text-muted-foreground text-[10px] tracking-[0.08em] uppercase">
+      <dt className="text-muted-foreground text-xs tracking-[0.08em] uppercase">
         {label}
       </dt>
-      <dd className="mt-0.5 truncate text-[12px] font-medium">{value}</dd>
+      <dd className="mt-0.5 truncate text-xs font-medium">{value}</dd>
     </div>
   );
 }

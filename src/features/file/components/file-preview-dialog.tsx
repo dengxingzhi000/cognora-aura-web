@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -53,7 +53,7 @@ function FilePreviewDialog({ file, onOpenChange }: FilePreviewDialogProps) {
         setBlob(null);
         setText(null);
         setLoadedFor(file.id);
-        message.error(toApiError(error).message);
+        toast.error(toApiError(error).message);
       });
     return () => {
       cancelled = true;
@@ -76,7 +76,7 @@ function FilePreviewDialog({ file, onOpenChange }: FilePreviewDialogProps) {
     }
     if (!blob) {
       return (
-        <div className="text-muted-foreground py-12 text-center text-[12px]">
+        <div className="text-muted-foreground py-12 text-center text-xs">
           暂无预览内容
         </div>
       );
@@ -102,13 +102,13 @@ function FilePreviewDialog({ file, onOpenChange }: FilePreviewDialogProps) {
     }
     if (isText(contentType)) {
       return (
-        <pre className="max-h-[60vh] overflow-auto rounded-md bg-card p-3 text-[12px] whitespace-pre-wrap break-all">
+        <pre className="max-h-[60vh] overflow-auto rounded-md bg-card p-3 text-xs whitespace-pre-wrap break-all">
           {text ?? "暂无文本内容"}
         </pre>
       );
     }
     return (
-      <div className="text-muted-foreground py-12 text-center text-[12px]">
+      <div className="text-muted-foreground py-12 text-center text-xs">
         该文件类型暂不支持在线预览，请下载后查看。
       </div>
     );

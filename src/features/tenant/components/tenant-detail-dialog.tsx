@@ -40,8 +40,8 @@ type TabKey = (typeof TABS)[number]["key"];
 function Info({ label, value }: { label: string; value?: string | null }) {
   return (
     <div>
-      <dt className="text-muted-foreground text-[11px]">{label}</dt>
-      <dd className="mt-0.5 text-[12px]">{value || "-"}</dd>
+      <dt className="text-muted-foreground text-xs">{label}</dt>
+      <dd className="mt-0.5 text-xs">{value || "-"}</dd>
     </div>
   );
 }
@@ -82,7 +82,7 @@ export function TenantDetailDialog({
               type="button"
               onClick={() => setTab(item.key)}
               className={cn(
-                "rounded-md px-2.5 py-1 text-[12px] whitespace-nowrap transition-colors",
+                "rounded-md px-2.5 py-1 text-xs whitespace-nowrap transition-colors",
                 tab === item.key
                   ? "bg-[var(--color-primary-soft)] text-[var(--color-primary-text)] font-medium"
                   : "text-muted-foreground hover:bg-sunken",

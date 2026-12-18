@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { App } from "antd";
 import { useTranslations } from "next-intl";
 
+import { toast } from "@/lib/toast";
 import { LoginCard } from "@/components/auth/login-card";
 import { LoginForm } from "@/components/auth/login-form";
 import { TotpForm } from "@/components/auth/totp-form";
@@ -13,7 +13,6 @@ import type { LoginResponse } from "@/lib/api/contracts/auth";
 
 export default function LoginPage() {
   const t = useTranslations("login");
-  const { message } = App.useApp();
   const completeLogin = useCompleteLogin();
   const [pendingCredentials, setPendingCredentials] = useState<LoginFormValues | null>(null);
 
@@ -21,13 +20,13 @@ export default function LoginPage() {
     try {
       const result = await completeLogin(response, { remember });
       if (!result.ok) {
-        message.error(result.message || t("failed"));
+        toast.error(result.message || t("failed"));
         return;
       }
-      message.success(t("success"));
+      toast.success(t("success"));
     } catch {
       // 兜底:建会话途中的意外异常也不能变成静默失败
-      message.error(t("failed"));
+      toast.error(t("failed"));
     }
   };
 
@@ -49,8 +48,8 @@ export default function LoginPage() {
       <LoginForm
         onSuccess={(response, remember) => void handleSuccess(response, remember)}
         onMfaRequired={setPendingCredentials}
-        onError={(error) => message.error(error.message || t("failed"))}
-        onProviderUnavailable={() => message.info(t("providers.unavailable"))}
+        onError={(error) => toast.error(error.message || t("failed"))}
+        onProviderUnavailable={() => toast.info(t("providers.unavailable"))}
       />
     </LoginCard>
   );

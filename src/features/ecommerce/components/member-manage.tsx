@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { useMemo, useState } from "react";
 import {
   createColumnHelper,
@@ -7,7 +8,7 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 import {
   Coins,
   Eye,
@@ -160,11 +161,11 @@ export default function MemberManage() {
   const updateLevel = useMutation({
     mutationFn: () => memberApi.updateLevel(levelTarget!.userId, Number(levelValue)),
     onSuccess: () => {
-      message.success("会员等级已更新");
+      toast.success("会员等级已更新");
       setLevelTarget(null);
       void invalidateMembers();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const changePoints = useMutation({
@@ -180,7 +181,7 @@ export default function MemberManage() {
         : memberApi.points.deduct(pointsTarget!.userId, payload);
     },
     onSuccess: () => {
-      message.success(pointsMode === "add" ? "积分已增加" : "积分已扣减");
+      toast.success(pointsMode === "add" ? "积分已增加" : "积分已扣减");
       setPointsTarget(null);
       setPointsForm({ points: "", source: "", orderNo: "", description: "" });
       void invalidateMembers();
@@ -188,45 +189,45 @@ export default function MemberManage() {
         queryKey: ["ecommerce", "members", detail?.userId],
       });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const createAddress = useMutation({
     mutationFn: (payload: MemberAddressPayload) =>
       memberApi.addresses.create(detail!.userId, payload),
     onSuccess: () => {
-      message.success("收货地址已新增");
+      toast.success("收货地址已新增");
       setAddressFormOpen(false);
       setAddressForm(emptyAddressForm);
       void queryClient.invalidateQueries({
         queryKey: ["ecommerce", "members", detail?.userId, "addresses"],
       });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const removeAddress = useMutation({
     mutationFn: (addressId: number) =>
       memberApi.addresses.remove(detail!.userId, addressId),
     onSuccess: () => {
-      message.success("收货地址已删除");
+      toast.success("收货地址已删除");
       void queryClient.invalidateQueries({
         queryKey: ["ecommerce", "members", detail?.userId, "addresses"],
       });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const setDefaultAddress = useMutation({
     mutationFn: (addressId: number) =>
       memberApi.addresses.setDefault(detail!.userId, addressId),
     onSuccess: () => {
-      message.success("默认地址已更新");
+      toast.success("默认地址已更新");
       void queryClient.invalidateQueries({
         queryKey: ["ecommerce", "members", detail?.userId, "addresses"],
       });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const columns = useMemo(
@@ -239,10 +240,10 @@ export default function MemberManage() {
             const member = row.original;
             return (
               <div className="min-w-[180px]">
-                <span className="text-foreground block max-w-[240px] truncate text-[12px] font-semibold">
+                <span className="text-foreground block max-w-[240px] truncate text-xs font-semibold">
                   {member.nickname || member.memberNo}
                 </span>
-                <span className="text-muted-foreground mt-0.5 block font-mono text-[10px]">
+                <span className="text-muted-foreground mt-0.5 block font-mono text-xs">
                   {member.memberNo}
                 </span>
               </div>
@@ -252,7 +253,7 @@ export default function MemberManage() {
         columnHelper.accessor("userId", {
           header: "用户 ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("memberLevel", {
@@ -279,7 +280,7 @@ export default function MemberManage() {
         columnHelper.accessor("createdAt", {
           header: "注册时间",
           cell: (info) => (
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {formatDate(info.getValue())}
             </span>
           ),
@@ -491,7 +492,7 @@ export default function MemberManage() {
 
               <section className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="flex items-center gap-1.5 text-[13px] font-semibold">
+                  <h3 className="flex items-center gap-1.5 text-sm font-semibold">
                     <MapPin className="size-4" />
                     收货地址
                   </h3>
@@ -508,9 +509,9 @@ export default function MemberManage() {
                   </Button>
                 </div>
                 {addressesQuery.isLoading ? (
-                  <p className="text-muted-foreground text-xs">加载中…</p>
+                  <TableLoading className="p-0" rows={3} />
                 ) : (addressesQuery.data?.length ?? 0) === 0 ? (
-                  <p className="text-muted-foreground text-xs">暂无收货地址</p>
+                  <EmptyState compact title="暂无收货地址" />
                 ) : (
                   <div className="space-y-2">
                     {addressesQuery.data!.map((address) => (
@@ -532,7 +533,7 @@ export default function MemberManage() {
 
               <section className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="flex items-center gap-1.5 text-[13px] font-semibold">
+                  <h3 className="flex items-center gap-1.5 text-sm font-semibold">
                     <Coins className="size-4" />
                     积分流水
                   </h3>
@@ -560,9 +561,9 @@ export default function MemberManage() {
                   </div>
                 </div>
                 {pointsLogQuery.isLoading ? (
-                  <p className="text-muted-foreground text-xs">加载中…</p>
+                  <TableLoading className="p-0" rows={3} />
                 ) : (pointsLogQuery.data?.length ?? 0) === 0 ? (
-                  <p className="text-muted-foreground text-xs">暂无积分流水</p>
+                  <EmptyState compact title="暂无积分流水" />
                 ) : (
                   <div className="max-h-56 space-y-1 overflow-y-auto rounded-lg border border-[var(--color-border-secondary)] p-2">
                     {pointsLogQuery.data!.map((log) => (
@@ -584,7 +585,7 @@ export default function MemberManage() {
                         <span className="text-muted-foreground min-w-0 flex-1 truncate">
                           {log.description || log.source || "—"}
                         </span>
-                        <span className="text-muted-foreground text-[10px]">
+                        <span className="text-muted-foreground text-xs">
                           {formatDateTime(log.createdAt)}
                         </span>
                       </div>
@@ -833,10 +834,10 @@ export default function MemberManage() {
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-[var(--color-border-secondary)] px-3 py-2">
-      <p className="text-muted-foreground text-[10px] tracking-[0.08em] uppercase">
+      <p className="text-muted-foreground text-xs tracking-[0.08em] uppercase">
         {label}
       </p>
-      <p className="mt-0.5 truncate text-[12px] font-medium">{value}</p>
+      <p className="mt-0.5 truncate text-xs font-medium">{value}</p>
     </div>
   );
 }

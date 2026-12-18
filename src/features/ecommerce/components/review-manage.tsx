@@ -7,7 +7,7 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 import { MessageSquare, Plus, Search, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -122,21 +122,21 @@ export default function ReviewManage() {
         content: replyContent.trim(),
       }),
     onSuccess: () => {
-      message.success("回复已发表");
+      toast.success("回复已发表");
       setReplyContent("");
       void invalidateReplies();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const removeReply = useMutation({
     mutationFn: (reply: ReviewReply) =>
       mallCatalogApi.reviewReplies.remove(reply.reviewId, reply.id),
     onSuccess: () => {
-      message.success("回复已删除");
+      toast.success("回复已删除");
       void invalidateReplies();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const createReview = useMutation({
@@ -153,29 +153,29 @@ export default function ReviewManage() {
       });
     },
     onSuccess: () => {
-      message.success("评价已新增");
+      toast.success("评价已新增");
       setCreateOpen(false);
       setForm(emptyForm);
       void invalidateReviews();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const removeReview = useMutation({
     mutationFn: (review: Review) =>
       mallApi.reviews.remove(review.id, review.userId),
     onSuccess: () => {
-      message.success("评价已删除");
+      toast.success("评价已删除");
       setDeleteTarget(null);
       void invalidateReviews();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const applyProductId = () => {
     const value = toNumberOrUndefined(productIdDraft);
     if (value === undefined || value <= 0) {
-      message.error("请填写有效的商品 ID");
+      toast.error("请填写有效的商品 ID");
       return;
     }
     setProductId(value);
@@ -195,19 +195,19 @@ export default function ReviewManage() {
         columnHelper.accessor("id", {
           header: "ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("userId", {
           header: "用户 ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("productId", {
           header: "商品 ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("skuId", {
@@ -216,7 +216,7 @@ export default function ReviewManage() {
             info.getValue() === undefined ? (
               <span className="text-muted-foreground">—</span>
             ) : (
-              <span className="font-mono text-[11px]">{info.getValue()}</span>
+              <span className="font-mono text-xs">{info.getValue()}</span>
             ),
         }),
         columnHelper.accessor("rating", {
@@ -249,7 +249,7 @@ export default function ReviewManage() {
         columnHelper.accessor("createdAt", {
           header: "创建时间",
           cell: (info) => (
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {formatDateTime(info.getValue())}
             </span>
           ),
@@ -339,7 +339,7 @@ export default function ReviewManage() {
               <Search />
             </Button>
           </form>
-          <span className="text-muted-foreground text-[11px]">
+          <span className="text-muted-foreground text-xs">
             当前商品 ID：{productId}
           </span>
         </TableToolbar>
@@ -549,7 +549,7 @@ export default function ReviewManage() {
 
           <div className="space-y-3">
             {repliesQuery.isLoading ? (
-              <p className="text-muted-foreground text-xs">加载中…</p>
+              <TableLoading className="p-0" rows={3} />
             ) : repliesQuery.isError ? (
               <p className="text-destructive text-xs">
                 加载失败：{toApiError(repliesQuery.error).message}
@@ -566,20 +566,20 @@ export default function ReviewManage() {
                     className="rounded-lg border border-[var(--color-border-secondary)] px-3 py-2"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-[12px] whitespace-pre-wrap">
+                      <p className="text-xs whitespace-pre-wrap">
                         {reply.content}
                       </p>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-destructive h-6 shrink-0 px-1 text-[11px]"
+                        className="text-destructive h-6 shrink-0 px-1 text-xs"
                         disabled={removeReply.isPending}
                         onClick={() => removeReply.mutate(reply)}
                       >
                         删除
                       </Button>
                     </div>
-                    <p className="text-muted-foreground mt-1 text-[10px]">
+                    <p className="text-muted-foreground mt-1 text-xs">
                       卖家 {reply.sellerId ?? "—"} ·{" "}
                       {formatDateTime(reply.createdAt)}
                     </p>

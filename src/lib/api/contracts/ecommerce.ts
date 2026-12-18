@@ -144,6 +144,21 @@ export interface Coupon {
   createdAt?: string;
 }
 
+export interface CouponTemplate {
+  id: number;
+  templateName: string;
+  couponType?: string;
+  discountValue?: number;
+  minAmount?: number;
+  maxDiscount?: number;
+  totalCount?: number;
+  issuedCount?: number;
+  startTime?: string;
+  endTime?: string;
+  status?: number;
+  createdAt?: string;
+}
+
 export interface CouponIssuePayload {
   userId: string;
   templateId: number;
@@ -598,4 +613,138 @@ export interface RoutingRule {
   warehouseId?: number;
   status?: number;
   createdAt?: string;
+}
+/**
+ * 直播域（ecom-live）。房间状态由开播/下播驱动：PENDING → LIVE → ENDED；
+ * 小黄车商品 ON_SHELF/OFF_SHELF，评价 PENDING/APPROVED/REJECTED，
+ * 打赏 PENDING/PAID/CANCELLED/REFUNDED。
+ *
+ * 主键是 18 位雪花 ID，超出 JS 安全整数范围，服务端按字符串返回；
+ * 所有 id/外键都声明为 string，且不要用 Number() 互相转换。
+ */
+export interface LiveRoom {
+  id: string;
+  roomNo?: string;
+  title: string;
+  coverUrl?: string;
+  description?: string;
+  anchorId?: string;
+  anchorName?: string;
+  status?: string;
+  scheduledStartAt?: string;
+  startedAt?: string;
+  endedAt?: string;
+  viewerCount?: number;
+  peakViewerCount?: number;
+  likeCount?: number;
+  tipTotalAmount?: number;
+  tipCount?: number;
+  ratingAvg?: number;
+  reviewCount?: number;
+  replayUrl?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+/** 小黄车里的一个商品位，只带讲解所需的最小快照。 */
+export interface LiveProductLink {
+  id: string;
+  roomId?: string;
+  productId?: string;
+  skuId?: string;
+  productName?: string;
+  skuName?: string;
+  imageUrl?: string;
+  price?: number;
+  originalPrice?: number;
+  stock?: number;
+  sortOrder?: number;
+  status?: string;
+  pinned?: boolean;
+  clickCount?: number;
+  soldCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface LiveGift {
+  id: string;
+  name: string;
+  iconUrl?: string;
+  price?: number;
+  currency?: string;
+  sortOrder?: number;
+  enabled?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+/** 互动消息类型：CHAT 弹幕、GIFT 礼物、SYSTEM 系统、PRODUCT 讲解。 */
+export interface LiveMessage {
+  id: string;
+  roomId?: string;
+  userId?: string;
+  nickname?: string;
+  content?: string;
+  type?: string;
+  productId?: string;
+  createdAt?: string;
+}
+
+export interface LiveReview {
+  id: string;
+  roomId?: string;
+  userId?: string;
+  orderNo?: string;
+  productId?: string;
+  rating?: number;
+  content?: string;
+  images?: string[];
+  anonymous?: boolean;
+  status?: string;
+  rejectReason?: string;
+  replyContent?: string;
+  repliedAt?: string;
+  createdAt?: string;
+}
+
+export interface LiveTip {
+  id: string;
+  tipNo?: string;
+  roomId?: string;
+  giftId?: string;
+  giftName?: string;
+  userId?: string;
+  quantity?: number;
+  amount?: number;
+  status?: string;
+  paymentNo?: string;
+  paymentChannel?: string;
+  transactionId?: string;
+  message?: string;
+  createdAt?: string;
+  paidAt?: string;
+}
+
+/** 打赏榜单项：同一用户在一场直播内的打赏汇总。 */
+export interface LiveTipRankItem {
+  userId: string;
+  totalAmount?: number;
+  quantity?: number;
+  tipCount?: number;
+}
+
+/** 直播间聚合视图：房间信息 + 小黄车商品 + 当前讲解位。 */
+export interface LiveRoomDetail {
+  room: LiveRoom;
+  products?: LiveProductLink[];
+  pinnedProductId?: string | null;
+}
+
+export interface CreateLiveTipPayload {
+  giftId: string;
+  quantity?: number;
+  paymentChannel?: string;
+  message?: string;
+  idempotencyKey?: string;
 }

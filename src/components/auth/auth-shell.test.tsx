@@ -8,16 +8,8 @@ vi.mock("next-intl", () => ({
   useTranslations: (ns: string) => (key: string) => `${ns}.${key}`,
 }));
 
-// next/image 在 jsdom 里没有图片优化器;只保留断言需要的 src / alt。
-vi.mock("next/image", () => ({
-  default: ({ src, alt }: { src: string; alt: string }) => (
-    // eslint-disable-next-line @next/next/no-img-element -- next/image 的测试替身
-    <img src={src} alt={alt} />
-  ),
-}));
-
 describe("AuthShell", () => {
-  it("renders the brand wordmark, hero card and legal copy", () => {
+  it("renders the monochrome brand mark, the form and the legal copy", () => {
     render(
       <AuthShell>
         <p>content</p>
@@ -25,14 +17,11 @@ describe("AuthShell", () => {
     );
 
     expect(screen.getByText("login.brandName")).toBeInTheDocument();
-    expect(screen.getByText("login.hero.title")).toBeInTheDocument();
-    expect(screen.getByText("login.hero.feature1")).toBeInTheDocument();
-    expect(screen.getByText("login.hero.feature2")).toBeInTheDocument();
-    expect(screen.getByText("login.hero.feature3")).toBeInTheDocument();
+    expect(screen.getByText("content")).toBeInTheDocument();
     expect(screen.getByText("login.legal")).toBeInTheDocument();
   });
 
-  it("scopes the shadcn variables to the fixed-light auth palette", () => {
+  it("scopes the shadcn variables to the themed auth palette", () => {
     const { container } = render(<AuthShell>content</AuthShell>);
     const root = container.firstElementChild as HTMLElement;
     expect(root.style.getPropertyValue("--background")).toBe("var(--auth-bg)");
@@ -41,7 +30,7 @@ describe("AuthShell", () => {
     expect(root.style.getPropertyValue("--ring")).toBe("var(--auth-focus)");
   });
 
-  it("renders the children in the left column and the cover image in the right column", () => {
+  it("uses a single centered column with no cover illustration", () => {
     render(
       <AuthShell>
         <p>content</p>
@@ -49,7 +38,7 @@ describe("AuthShell", () => {
     );
 
     expect(screen.getByText("content")).toBeInTheDocument();
-    const cover = screen.getByRole("img", { name: "login.heroAlt" });
-    expect(cover).toHaveAttribute("src", "/auth/cover.jpg");
+    expect(screen.queryByRole("img", { name: "login.heroAlt" })).toBeNull();
+    expect(screen.getAllByRole("main")).toHaveLength(1);
   });
 });

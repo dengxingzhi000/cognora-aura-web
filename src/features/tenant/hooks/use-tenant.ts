@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 
 import { toApiError } from "@/lib/api/envelope";
 import { tenantApiService } from "@/lib/api/services/tenant";
@@ -20,7 +20,7 @@ import type {
   TenantSubscriptionPageQuery,
 } from "@/lib/api/contracts/tenant";
 
-const fail = (error: unknown) => message.error(toApiError(error).message);
+const fail = (error: unknown) => toast.error(toApiError(error).message);
 
 export const tenantKeys = {
   all: ["tenant"] as const,
@@ -58,10 +58,10 @@ export function useProvisionTenant() {
       tenantApiService.provision(command),
     onSuccess: (result) => {
       if (result.success === false) {
-        message.error(result.errorMessage || "租户开通失败");
+        toast.error(result.errorMessage || "租户开通失败");
         return;
       }
-      message.success("租户已开通");
+      toast.success("租户已开通");
       qc.invalidateQueries({ queryKey: ["tenant"] });
     },
     onError: fail,
@@ -73,7 +73,7 @@ export function useUpdateTenant() {
   return useMutation({
     mutationFn: (entity: Partial<TenantDTO>) => tenantApiService.update(entity),
     onSuccess: () => {
-      message.success("租户已更新");
+      toast.success("租户已更新");
       qc.invalidateQueries({ queryKey: ["tenant"] });
     },
     onError: fail,
@@ -86,7 +86,7 @@ export function useToggleTenant() {
     mutationFn: ({ id, enable }: { id: string; enable: boolean }) =>
       enable ? tenantApiService.enable(id) : tenantApiService.disable(id),
     onSuccess: (_data, variables) => {
-      message.success(variables.enable ? "租户已启用" : "租户已停用");
+      toast.success(variables.enable ? "租户已启用" : "租户已停用");
       qc.invalidateQueries({ queryKey: ["tenant"] });
     },
     onError: fail,
@@ -98,7 +98,7 @@ export function useDeleteTenant() {
   return useMutation({
     mutationFn: (id: string) => tenantApiService.remove(id),
     onSuccess: () => {
-      message.success("租户已删除");
+      toast.success("租户已删除");
       qc.invalidateQueries({ queryKey: ["tenant"] });
     },
     onError: fail,
@@ -120,7 +120,7 @@ export function useSavePackage() {
         ? tenantApiService.updatePackage(entity)
         : tenantApiService.createPackage(entity),
     onSuccess: () => {
-      message.success("套餐已保存");
+      toast.success("套餐已保存");
       qc.invalidateQueries({ queryKey: ["tenant"] });
     },
     onError: fail,
@@ -132,7 +132,7 @@ export function useDeletePackage() {
   return useMutation({
     mutationFn: (id: string) => tenantApiService.removePackage(id),
     onSuccess: () => {
-      message.success("套餐已删除");
+      toast.success("套餐已删除");
       qc.invalidateQueries({ queryKey: ["tenant"] });
     },
     onError: fail,
@@ -158,7 +158,7 @@ export function useSubscribePackage() {
       packageId: string;
     }) => tenantApiService.subscribe(tenantId, packageId),
     onSuccess: () => {
-      message.success("套餐已订阅");
+      toast.success("套餐已订阅");
       qc.invalidateQueries({ queryKey: ["tenant"] });
     },
     onError: fail,
@@ -170,7 +170,7 @@ export function useUnsubscribe() {
   return useMutation({
     mutationFn: (id: string) => tenantApiService.unsubscribe(id),
     onSuccess: () => {
-      message.success("订阅已取消");
+      toast.success("订阅已取消");
       qc.invalidateQueries({ queryKey: ["tenant"] });
     },
     onError: fail,
@@ -193,7 +193,7 @@ export function useSaveQuota() {
         ? tenantApiService.updateQuota(entity)
         : tenantApiService.createQuota(entity),
     onSuccess: () => {
-      message.success("配额已保存");
+      toast.success("配额已保存");
       qc.invalidateQueries({ queryKey: ["tenant"] });
     },
     onError: fail,
@@ -216,7 +216,7 @@ export function useSaveFeature() {
         ? tenantApiService.updateFeature(entity)
         : tenantApiService.createFeature(entity),
     onSuccess: () => {
-      message.success("功能开关已保存");
+      toast.success("功能开关已保存");
       qc.invalidateQueries({ queryKey: ["tenant"] });
     },
     onError: fail,
@@ -228,7 +228,7 @@ export function useDeleteFeature() {
   return useMutation({
     mutationFn: (id: string) => tenantApiService.removeFeature(id),
     onSuccess: () => {
-      message.success("功能开关已删除");
+      toast.success("功能开关已删除");
       qc.invalidateQueries({ queryKey: ["tenant"] });
     },
     onError: fail,
@@ -265,7 +265,7 @@ export function useSaveConfig() {
         ? tenantApiService.updateConfig(entity)
         : tenantApiService.createConfig(entity),
     onSuccess: () => {
-      message.success("配置已保存");
+      toast.success("配置已保存");
       qc.invalidateQueries({ queryKey: ["tenant"] });
     },
     onError: fail,
@@ -277,7 +277,7 @@ export function useDeleteConfig() {
   return useMutation({
     mutationFn: (id: string) => tenantApiService.removeConfig(id),
     onSuccess: () => {
-      message.success("配置已删除");
+      toast.success("配置已删除");
       qc.invalidateQueries({ queryKey: ["tenant"] });
     },
     onError: fail,

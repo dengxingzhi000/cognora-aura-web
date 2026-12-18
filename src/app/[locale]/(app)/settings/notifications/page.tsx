@@ -3,9 +3,9 @@ import { NotificationPreferencePanel } from "@/features/profile";
 
 export default function NotificationSettingsPage() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader
-        eyebrow="个人中心"
+        eyebrow="设置"
         title="通知偏好"
         description="按通知类型与投递渠道控制是否接收提醒。"
       />

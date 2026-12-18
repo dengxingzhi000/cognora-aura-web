@@ -32,7 +32,7 @@ const statusVariants: Record<
 function Field({ label, value }: { label: string; value?: string | number | null }) {
   return (
     <div>
-      <dt className="text-muted-foreground text-[11px]">{label}</dt>
+      <dt className="text-muted-foreground text-xs">{label}</dt>
       <dd className="mt-0.5 text-sm break-all">{value ?? "-"}</dd>
     </div>
   );
@@ -111,7 +111,7 @@ export function UserDetailDialog({ open, user, onClose }: UserDetailDialogProps)
             </dl>
 
             <div>
-              <p className="text-muted-foreground mb-1 text-[11px]">角色</p>
+              <p className="text-muted-foreground mb-1 text-xs">角色</p>
               <div className="flex flex-wrap gap-1">
                 {(detail?.roles ?? []).length ? (
                   detail?.roles.map((role) => (
@@ -126,7 +126,7 @@ export function UserDetailDialog({ open, user, onClose }: UserDetailDialogProps)
             </div>
 
             <div>
-              <p className="text-muted-foreground mb-1 text-[11px]">
+              <p className="text-muted-foreground mb-1 text-xs">
                 操作权限（{detail?.permissions?.length ?? 0}）
               </p>
               <p className="text-muted-foreground text-xs">
@@ -138,7 +138,7 @@ export function UserDetailDialog({ open, user, onClose }: UserDetailDialogProps)
 
             {detail?.remark && (
               <div>
-                <p className="text-muted-foreground mb-1 text-[11px]">备注</p>
+                <p className="text-muted-foreground mb-1 text-xs">备注</p>
                 <p className="text-sm whitespace-pre-wrap">{detail.remark}</p>
               </div>
             )}

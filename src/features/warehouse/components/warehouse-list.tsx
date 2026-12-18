@@ -62,7 +62,7 @@ export default function WarehouseList() {
                       }}
                     >
                       <div className="font-semibold">{warehouse.name}</div>
-                      <div className="text-muted-foreground mt-0.5 font-mono text-[10px]">
+                      <div className="text-muted-foreground mt-0.5 font-mono text-xs">
                         {warehouse.code}
                       </div>
                     </div>
@@ -71,7 +71,7 @@ export default function WarehouseList() {
                     {warehouse.address || "-"}
                   </TableCell>
                   <TableCell>{warehouse.contactPerson || "-"}</TableCell>
-                  <TableCell className="font-mono text-[11px]">
+                  <TableCell className="font-mono text-xs">
                     {warehouse.contactPhone || "-"}
                   </TableCell>
                   <TableCell className="text-center">
@@ -88,7 +88,7 @@ export default function WarehouseList() {
             </TableBody>
           </Table>
         )}
-        <div className="text-muted-foreground border-t border-[var(--color-border-secondary)] px-3 py-2 text-[11px]">
+        <div className="text-muted-foreground border-t border-[var(--color-border-secondary)] px-3 py-2 text-xs">
           共 {rows.length} 个仓库
         </div>
       </TablePanel>

@@ -3,10 +3,9 @@
 import { useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
@@ -69,45 +68,43 @@ export default function ShopSearch() {
     if (next.brandId) params.set('brandId', next.brandId)
     if (next.page) params.set('page', next.page)
     const query = params.toString()
-    router.push(query ? `/shop/search?${query}` : '/shop/search')
+    router.push(query ? '/shop/search?' + query : '/shop/search')
   }
 
   const products = resultQuery.data?.content ?? []
   const total = resultQuery.data?.totalElements ?? 0
   const pageCount = Math.max(1, resultQuery.data?.totalPages ?? 1)
+  const activeCategory = categories.find((category) => category.id === categoryId)
   const label = keyword
-    ? `“${keyword}” 的搜索结果`
-    : categoryId
-      ? '分类商品'
+    ? '“' + keyword + '” 的搜索结果'
+    : activeCategory
+      ? activeCategory.categoryName
       : brandId
         ? '品牌商品'
         : '全部商品'
+  const filtered = Boolean(keyword || categoryId || brandId)
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-[var(--color-border-secondary)] bg-white p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <form
-            className="flex flex-1 items-center gap-2"
-            onSubmit={(event) => {
-              event.preventDefault()
-              goto({ keyword: draft.trim() || undefined })
-            }}
-          >
-            <div className="relative min-w-[200px] flex-1">
-              <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--color-text-tertiary)]" />
-              <Input
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                placeholder="搜索商品名称、编码或品牌"
-                className="h-10 pl-9"
-              />
-            </div>
-            <Button type="submit" variant="outline" className="h-10">
-              搜索
-            </Button>
-          </form>
+    <div className="space-y-9">
+      <div className="flex flex-wrap items-end gap-4 border-b border-[var(--shop-rule)] pb-5">
+        <form
+          className="shop-search min-w-[220px] flex-1"
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault()
+            goto({ keyword: draft.trim() || undefined })
+          }}
+        >
+          <Search className="size-4 shrink-0 text-[var(--shop-faint)]" aria-hidden />
+          <input
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder="搜索商品名称、编码或品牌"
+            aria-label="搜索商品"
+          />
+        </form>
 
+        <div className="flex shrink-0 items-center gap-3">
           <Select
             value={categoryId ?? ALL}
             onValueChange={(value) =>
@@ -117,7 +114,7 @@ export default function ShopSearch() {
               })
             }
           >
-            <SelectTrigger className="h-10 w-44">
+            <SelectTrigger className="h-9 w-40 text-xs" aria-label="按分类筛选">
               <SelectValue placeholder="全部分类" />
             </SelectTrigger>
             <SelectContent>
@@ -129,33 +126,57 @@ export default function ShopSearch() {
               ))}
             </SelectContent>
           </Select>
+
+          {filtered && (
+            <button
+              type="button"
+              onClick={() => router.push('/shop/search')}
+              className="inline-flex items-center gap-1 text-xs text-[var(--shop-mute)] underline-offset-4 hover:text-[var(--shop-ink)] hover:underline"
+            >
+              <X className="size-3.5" aria-hidden />
+              清除筛选
+            </button>
+          )}
         </div>
       </div>
 
-      <div className="flex items-end justify-between gap-3">
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[20px] font-semibold tracking-[-0.01em]">{label}</h1>
-          <p className="mt-1 text-[12px] text-[var(--color-text-secondary)]">
-            共 {total} 件商品
-          </p>
+          <p className="shop-eyebrow">CATALOGUE</p>
+          <h1 className="shop-page-title mt-2">{label}</h1>
         </div>
-      </div>
+        <p className="shop-meta">{total} 件商品</p>
+      </header>
 
       {resultQuery.isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="shop-shelf shop-shelf--4">
           {Array.from({ length: 8 }).map((_, index) => (
-            <div
-              key={index}
-              className="h-64 animate-pulse rounded-xl border border-[var(--color-border-secondary)] bg-[var(--color-bg-sunken)]"
-            />
+            <div key={index} className="shop-skeleton" />
           ))}
         </div>
       ) : resultQuery.isError ? (
-        <StateBlock text="商品查询失败，请确认 scm-product 服务已启动。" />
+        <div className="shop-empty">
+          <p className="shop-empty__eyebrow">SHELF UNAVAILABLE</p>
+          <p className="mt-3 text-sm font-medium">商品暂时取不到</p>
+          <p className="mt-1 text-xs text-[var(--shop-ink-soft)]">
+            刷新页面再试；如果一直这样，联系平台管理员。
+          </p>
+        </div>
       ) : products.length === 0 ? (
-        <StateBlock text="没有找到匹配的商品。" />
+        <div className="shop-empty">
+          <p className="shop-empty__eyebrow">NOTHING ON THIS SHELF</p>
+          <p className="mt-3 text-sm font-medium">没有找到匹配的商品</p>
+          <p className="mt-1 text-xs text-[var(--shop-ink-soft)]">
+            换一个关键词，或清除筛选后浏览全部商品。
+          </p>
+          {filtered && (
+            <Button variant="outline" size="sm" className="mt-4" onClick={() => router.push('/shop/search')}>
+              浏览全部商品
+            </Button>
+          )}
+        </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="shop-shelf shop-shelf--4">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -163,38 +184,44 @@ export default function ShopSearch() {
       )}
 
       {pageCount > 1 && (
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex items-center justify-center gap-4">
           <Button
             variant="outline"
             size="sm"
             disabled={page <= 1}
-            onClick={() => goto({ keyword: keyword || undefined, categoryId, brandId, page: String(page - 1) })}
+            onClick={() =>
+              goto({
+                keyword: keyword || undefined,
+                categoryId,
+                brandId,
+                page: String(page - 1),
+              })
+            }
           >
             <ChevronLeft />
             上一页
           </Button>
-          <span className="text-[12px] text-[var(--color-text-secondary)]">
+          <span className="shop-meta">
             第 {page} / {pageCount} 页
           </span>
           <Button
             variant="outline"
             size="sm"
             disabled={page >= pageCount}
-            onClick={() => goto({ keyword: keyword || undefined, categoryId, brandId, page: String(page + 1) })}
+            onClick={() =>
+              goto({
+                keyword: keyword || undefined,
+                categoryId,
+                brandId,
+                page: String(page + 1),
+              })
+            }
           >
             下一页
             <ChevronRight />
           </Button>
         </div>
       )}
-    </div>
-  )
-}
-
-function StateBlock({ text }: { text: string }) {
-  return (
-    <div className="rounded-xl border border-dashed border-[var(--color-border-secondary)] bg-white px-6 py-16 text-center text-[12px] text-[var(--color-text-secondary)]">
-      {text}
     </div>
   )
 }

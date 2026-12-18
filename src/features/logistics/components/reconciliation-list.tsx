@@ -182,7 +182,7 @@ export default function ReconciliationList() {
                 <SelectItem value="CONFIRMED">CONFIRMED</SelectItem>
               </SelectContent>
             </Select>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 条差异
             </span>
           </TableToolbarEnd>
@@ -210,12 +210,12 @@ export default function ReconciliationList() {
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell className="font-mono text-[11px]">
+                  <TableCell className="font-mono text-xs">
                     {row.batchNo}
                   </TableCell>
                   <TableCell>
-                    <div className="font-mono text-[11px]">{row.waybillNo}</div>
-                    <div className="text-muted-foreground text-[10px]">
+                    <div className="font-mono text-xs">{row.waybillNo}</div>
+                    <div className="text-muted-foreground text-xs">
                       {row.carrierId || "-"}
                     </div>
                   </TableCell>
@@ -261,7 +261,7 @@ export default function ReconciliationList() {
         />
       </TablePanel>
 
-      <div className="text-muted-foreground text-[11px]">
+      <div className="text-muted-foreground text-xs">
         差异金额 = 账单金额 − 模板应收金额：正数为多收，负数为少收，0 为一致。
       </div>
 
@@ -275,7 +275,7 @@ export default function ReconciliationList() {
           </DialogHeader>
           <div className="grid gap-2">
             <div className="space-y-1">
-              <Label className="text-[11px]">运单 ID</Label>
+              <Label className="text-xs">运单 ID</Label>
               <Input
                 value={waybillId}
                 onChange={(event) => setWaybillId(event.target.value)}
@@ -283,7 +283,7 @@ export default function ReconciliationList() {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px]">对账批次（可选）</Label>
+              <Label className="text-xs">对账批次（可选）</Label>
               <Input
                 value={newBatchNo}
                 onChange={(event) => setNewBatchNo(event.target.value)}
@@ -291,7 +291,7 @@ export default function ReconciliationList() {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px]">区域编码（可选）</Label>
+              <Label className="text-xs">区域编码（可选）</Label>
               <Input
                 value={regionCode}
                 onChange={(event) => setRegionCode(event.target.value)}
@@ -299,7 +299,7 @@ export default function ReconciliationList() {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px]">承运商账单金额</Label>
+              <Label className="text-xs">承运商账单金额</Label>
               <Input
                 value={billedAmount}
                 onChange={(event) => setBilledAmount(event.target.value)}
@@ -308,7 +308,7 @@ export default function ReconciliationList() {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px]">操作人</Label>
+              <Label className="text-xs">操作人</Label>
               <Input
                 value={operator}
                 onChange={(event) => setOperator(event.target.value)}

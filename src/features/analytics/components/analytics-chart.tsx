@@ -36,7 +36,7 @@ function axisMax(value: number) {
 
 function ChartPlaceholder({ text }: { text: string }) {
   return (
-    <div className="border-border text-muted-foreground flex h-[420px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-[12px]">
+    <div className="border-border text-muted-foreground flex h-[420px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-xs">
       <ChartColumn className="size-5" />
       {text}
     </div>
@@ -59,7 +59,7 @@ export default function AnalyticsChart({
     const rows = result.rows;
     const axisLabel = {
       color: tokens.textSecondary,
-      fontSize: 10,
+      fontSize: 12,
     };
     const splitLine = {
       lineStyle: { color: tokens.borderSecondary, type: "dashed" as const },
@@ -67,7 +67,7 @@ export default function AnalyticsChart({
     const tooltip = {
       backgroundColor: tokens.bgElevated,
       borderColor: tokens.borderSecondary,
-      textStyle: { color: tokens.text, fontSize: 11 },
+      textStyle: { color: tokens.text, fontSize: 12 },
       extraCssText:
         "box-shadow: 0 4px 16px -6px rgba(0,0,0,0.18); border-radius: 8px;",
     };
@@ -78,7 +78,7 @@ export default function AnalyticsChart({
       icon: "circle",
       itemWidth: 8,
       itemHeight: 8,
-      textStyle: { color: tokens.textSecondary, fontSize: 11 },
+      textStyle: { color: tokens.textSecondary, fontSize: 12 },
     };
     const dimension = dimensions[0];
     const rowLabel = (row: Record<string, unknown>, index: number) =>
@@ -105,7 +105,7 @@ export default function AnalyticsChart({
           center: ["50%", "44%"],
           radius: "78%",
           indicator: indicators,
-          axisName: { color: tokens.textSecondary, fontSize: 10 },
+          axisName: { color: tokens.textSecondary, fontSize: 12 },
           splitLine: { lineStyle: { color: tokens.borderSecondary } },
           splitArea: {
             areaStyle: { color: ["transparent"] },
@@ -149,7 +149,7 @@ export default function AnalyticsChart({
           name: xLabel,
           nameLocation: "middle" as const,
           nameGap: 30,
-          nameTextStyle: { color: tokens.textSecondary, fontSize: 10 },
+          nameTextStyle: { color: tokens.textSecondary, fontSize: 12 },
           axisLabel,
           splitLine,
           axisLine: { lineStyle: { color: tokens.border } },
@@ -157,7 +157,7 @@ export default function AnalyticsChart({
         yAxis: {
           type: "value" as const,
           name: yLabel,
-          nameTextStyle: { color: tokens.textSecondary, fontSize: 10 },
+          nameTextStyle: { color: tokens.textSecondary, fontSize: 12 },
           axisLabel,
           splitLine,
           axisLine: { lineStyle: { color: tokens.border } },
@@ -173,7 +173,7 @@ export default function AnalyticsChart({
             itemStyle: { color: tokens.chart[0], opacity: 0.85 },
             emphasis: {
               itemStyle: { color: tokens.chart[1] },
-              label: { show: true, color: tokens.text, fontSize: 10 },
+              label: { show: true, color: tokens.text, fontSize: 12 },
             },
           },
         ],
@@ -258,7 +258,7 @@ export default function AnalyticsChart({
   return (
     <div className="space-y-2">
       {caption && (
-        <p className="text-muted-foreground text-[10px]">{caption}</p>
+        <p className="text-muted-foreground text-xs">{caption}</p>
       )}
       <EChart option={option} className="h-[420px]" />
     </div>

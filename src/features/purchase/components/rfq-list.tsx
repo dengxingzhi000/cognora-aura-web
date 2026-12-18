@@ -293,7 +293,7 @@ export function RfqList() {
             查询
           </Button>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 张询价单
             </span>
           </TableToolbarEnd>
@@ -322,10 +322,10 @@ export function RfqList() {
                 return (
                   <TableRow key={row.id}>
                     <TableCell>
-                      <div className="font-mono text-[11px] font-semibold">
+                      <div className="font-mono text-xs font-semibold">
                         {row.rfqNo}
                       </div>
-                      <div className="text-muted-foreground text-[10px]">
+                      <div className="text-muted-foreground text-xs">
                         {row.rfqTitle ?? "-"}
                       </div>
                     </TableCell>
@@ -413,14 +413,14 @@ export function RfqList() {
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label className="mb-1.5 text-[12px]">询价单号</Label>
+              <Label className="mb-1.5 text-xs">询价单号</Label>
               <Input
                 value={form.rfqNo}
                 onChange={(event) => setForm({ ...form, rfqNo: event.target.value })}
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">标题</Label>
+              <Label className="mb-1.5 text-xs">标题</Label>
               <Input
                 value={form.rfqTitle}
                 onChange={(event) =>
@@ -429,7 +429,7 @@ export function RfqList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">询价类型</Label>
+              <Label className="mb-1.5 text-xs">询价类型</Label>
               <Select
                 value={form.rfqType}
                 onValueChange={(value) => setForm({ ...form, rfqType: value })}
@@ -447,7 +447,7 @@ export function RfqList() {
               </Select>
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">询价方式</Label>
+              <Label className="mb-1.5 text-xs">询价方式</Label>
               <Select
                 value={form.inquiryMethod}
                 onValueChange={(value) =>
@@ -467,7 +467,7 @@ export function RfqList() {
               </Select>
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">截止时间</Label>
+              <Label className="mb-1.5 text-xs">截止时间</Label>
               <Input
                 type="datetime-local"
                 value={form.deadline}
@@ -477,7 +477,7 @@ export function RfqList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">付款条件</Label>
+              <Label className="mb-1.5 text-xs">付款条件</Label>
               <Input
                 value={form.paymentTerms}
                 onChange={(event) =>
@@ -486,7 +486,7 @@ export function RfqList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">交货条件</Label>
+              <Label className="mb-1.5 text-xs">交货条件</Label>
               <Input
                 value={form.deliveryTerms}
                 onChange={(event) =>
@@ -495,7 +495,7 @@ export function RfqList() {
               />
             </div>
             <div className="sm:col-span-2">
-              <Label className="mb-1.5 text-[12px]">报价要求</Label>
+              <Label className="mb-1.5 text-xs">报价要求</Label>
               <Textarea
                 rows={2}
                 value={form.quotationRequirement}
@@ -505,7 +505,7 @@ export function RfqList() {
               />
             </div>
             <div className="sm:col-span-2">
-              <Label className="mb-1.5 text-[12px]">备注</Label>
+              <Label className="mb-1.5 text-xs">备注</Label>
               <Textarea
                 rows={2}
                 value={form.remark}
@@ -547,7 +547,7 @@ export function RfqList() {
             <DialogDescription>{detail?.rfqTitle ?? "-"}</DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-2 text-[12px] sm:grid-cols-3">
+          <div className="grid gap-2 text-xs sm:grid-cols-3">
             <div>
               <span className="text-muted-foreground">类型：</span>
               {RFQ_TYPE[detail?.rfqType ?? 1] ?? "-"}
@@ -567,7 +567,7 @@ export function RfqList() {
           </div>
 
           <div className="space-y-2">
-            <div className="text-muted-foreground text-[11px] font-medium">
+            <div className="text-muted-foreground text-xs font-medium">
               询价明细
             </div>
             {(items ?? []).length === 0 ? (
@@ -587,7 +587,7 @@ export function RfqList() {
                 <TableBody>
                   {(items ?? []).map((item) => (
                     <TableRow key={item.id}>
-                      <TableCell className="font-mono text-[10px]">
+                      <TableCell className="font-mono text-xs">
                         {item.materialCode ?? "-"}
                       </TableCell>
                       <TableCell>{item.materialName ?? "-"}</TableCell>

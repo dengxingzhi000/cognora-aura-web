@@ -1,6 +1,6 @@
 'use client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 import { orderApiService } from '@/lib/api/services/order'
 import { toApiError } from '@/lib/api/envelope'
 import type { RefundQueryRequest } from '@/lib/api/contracts/order'
@@ -47,9 +47,9 @@ export function useApproveRefund() {
       orderApiService.approveRefund(id, request),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['order', 'refund'] })
-      message.success('退款已审核通过')
+      toast.success('退款已审核通过')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -65,9 +65,9 @@ export function useRejectRefund() {
     }) => orderApiService.rejectRefund(id, request),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['order', 'refund'] })
-      message.success('退款已驳回')
+      toast.success('退款已驳回')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }
 
@@ -77,8 +77,8 @@ export function useCompleteRefund() {
     mutationFn: (id: string) => orderApiService.completeRefund(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['order', 'refund'] })
-      message.success('退款已完成')
+      toast.success('退款已完成')
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   })
 }

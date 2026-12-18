@@ -34,6 +34,7 @@ const targets = {
   payment: process.env.API_PAYMENT_TARGET ?? "http://localhost:8304",
   orderCenter: process.env.API_ORDER_CENTER_TARGET ?? "http://localhost:8305",
   fulfillment: process.env.API_FULFILLMENT_TARGET ?? "http://localhost:8306",
+  live: process.env.API_LIVE_TARGET ?? "http://localhost:8309",
   search: process.env.API_SEARCH_TARGET ?? "http://localhost:8307",
 };
 
@@ -71,6 +72,7 @@ const nextConfig: NextConfig = {
       { source: "/scm-payment/:path*", destination: `${targets.payment}/:path*` },
       { source: "/scm-order-center/:path*", destination: `${targets.orderCenter}/:path*` },
       { source: "/scm-fulfillment/:path*", destination: `${targets.fulfillment}/:path*` },
+      { source: "/ecom-live/:path*", destination: `${targets.live}/:path*` },
       { source: "/scm-search/:path*", destination: `${targets.search}/:path*` },
     ];
   },

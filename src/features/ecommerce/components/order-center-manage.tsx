@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { useMemo, useState } from "react";
 import {
   createColumnHelper,
@@ -7,10 +8,9 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 import {
   CheckCircle,
-  CreditCard,
   Eye,
   MapPin,
   Plus,
@@ -122,8 +122,6 @@ export default function OrderCenterManage() {
 
   const [detailNo, setDetailNo] = useState<string | null>(null);
 
-  const [payTarget, setPayTarget] = useState<OcOrder | null>(null);
-  const [paymentNo, setPaymentNo] = useState("");
   const [shipTarget, setShipTarget] = useState<OcOrder | null>(null);
   const [logisticsNo, setLogisticsNo] = useState("");
   const [cancelTarget, setCancelTarget] = useState<OcOrder | null>(null);
@@ -153,6 +151,12 @@ export default function OrderCenterManage() {
     enabled: !!detailNo,
   });
 
+  const detailItemsQuery = useQuery({
+    queryKey: ["ecommerce", "order-center", "detail-items", detailNo],
+    queryFn: () => orderCenterApi.items(detailNo!),
+    enabled: !!detailNo,
+  });
+
   const invalidateOrders = () =>
     queryClient.invalidateQueries({ queryKey: ["ecommerce", "order-center"] });
 
@@ -160,36 +164,24 @@ export default function OrderCenterManage() {
     mutationFn: (payload: { order: OcOrder; items: OcOrderItem[] }) =>
       orderCenterApi.create(payload.order, payload.items),
     onSuccess: () => {
-      message.success("订单已创建");
+      toast.success("订单已创建");
       setCreateOpen(false);
       setCreateForm(emptyOrderForm);
       void invalidateOrders();
     },
-    onError: (error) => message.error(toApiError(error).message),
-  });
-
-  const payOrder = useMutation({
-    mutationFn: () =>
-      orderCenterApi.pay(payTarget!.orderNo, paymentNo.trim()),
-    onSuccess: () => {
-      message.success("订单已支付");
-      setPayTarget(null);
-      setPaymentNo("");
-      void invalidateOrders();
-    },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const shipOrder = useMutation({
     mutationFn: () =>
       orderCenterApi.ship(shipTarget!.orderNo, logisticsNo.trim()),
     onSuccess: () => {
-      message.success("订单已发货");
+      toast.success("订单已发货");
       setShipTarget(null);
       setLogisticsNo("");
       void invalidateOrders();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const cancelOrder = useMutation({
@@ -199,32 +191,32 @@ export default function OrderCenterManage() {
         cancelReason.trim() || undefined
       ),
     onSuccess: () => {
-      message.success("订单已取消");
+      toast.success("订单已取消");
       setCancelTarget(null);
       setCancelReason("");
       void invalidateOrders();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const deliverOrder = useMutation({
     mutationFn: (orderNoValue: string) => orderCenterApi.deliver(orderNoValue),
     onSuccess: () => {
-      message.success("订单已标记送达");
+      toast.success("订单已标记送达");
       setDeliverTarget(null);
       void invalidateOrders();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const confirmOrder = useMutation({
     mutationFn: (orderNoValue: string) => orderCenterApi.confirm(orderNoValue),
     onSuccess: () => {
-      message.success("订单已确认收货");
+      toast.success("订单已确认收货");
       setConfirmTarget(null);
       void invalidateOrders();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const columns = useMemo(
@@ -233,7 +225,7 @@ export default function OrderCenterManage() {
         columnHelper.accessor("orderNo", {
           header: "订单号",
           cell: (info) => (
-            <span className="text-foreground font-mono text-[11px] font-semibold">
+            <span className="text-foreground font-mono text-xs font-semibold">
               {info.getValue()}
             </span>
           ),
@@ -241,7 +233,7 @@ export default function OrderCenterManage() {
         columnHelper.accessor("userId", {
           header: "用户 ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("channel", {
@@ -270,7 +262,7 @@ export default function OrderCenterManage() {
         columnHelper.accessor("createdAt", {
           header: "创建时间",
           cell: (info) => (
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {formatDateTime(info.getValue())}
             </span>
           ),
@@ -284,32 +276,18 @@ export default function OrderCenterManage() {
             return (
               <div className="flex items-center justify-end gap-1">
                 {orderStatus === 1 && (
-                  <>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 px-2 text-xs"
-                      onClick={() => {
-                        setPaymentNo("");
-                        setPayTarget(order);
-                      }}
-                    >
-                      <CreditCard />
-                      支付
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-destructive h-7 px-2 text-xs"
-                      onClick={() => {
-                        setCancelReason("");
-                        setCancelTarget(order);
-                      }}
-                    >
-                      <XCircle />
-                      取消
-                    </Button>
-                  </>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive h-7 px-2 text-xs"
+                    onClick={() => {
+                      setCancelReason("");
+                      setCancelTarget(order);
+                    }}
+                  >
+                    <XCircle />
+                    取消
+                  </Button>
                 )}
                 {(orderStatus === 2 || orderStatus === 3) && (
                   <Button
@@ -580,7 +558,7 @@ export default function OrderCenterManage() {
           </DialogHeader>
 
           {detailQuery.isLoading ? (
-            <p className="text-muted-foreground text-xs">加载中…</p>
+            <TableLoading className="p-0" rows={3} />
           ) : detailQuery.data ? (
             <div className="space-y-3">
               <div className="grid gap-3 sm:grid-cols-3">
@@ -630,12 +608,56 @@ export default function OrderCenterManage() {
                   value={formatDateTime(detailQuery.data.createdAt)}
                 />
               </div>
-              <p className="text-muted-foreground text-[11px]">
-                当前仅展示订单头信息，商品明细暂不提供。
-              </p>
+              <div className="space-y-2">
+                <p className="text-sm font-semibold">商品明细</p>
+                {detailItemsQuery.isLoading ? (
+                  <TableLoading className="p-0" rows={3} />
+                ) : detailItemsQuery.isError ? (
+                  <p className="text-destructive text-xs">
+                    明细加载失败：{toApiError(detailItemsQuery.error).message}
+                  </p>
+                ) : (detailItemsQuery.data?.length ?? 0) === 0 ? (
+                  <p className="text-muted-foreground text-xs">
+                    该订单没有商品明细。
+                  </p>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>商品</TableHead>
+                        <TableHead>SKU</TableHead>
+                        <TableHead numeric>单价</TableHead>
+                        <TableHead numeric>数量</TableHead>
+                        <TableHead numeric>应付</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {(detailItemsQuery.data ?? []).map((item, index) => (
+                        <TableRow key={item.id ?? `${item.productId}-${index}`}>
+                          <TableCell className="text-xs">
+                            {item.productName || `商品 ${item.productId ?? "—"}`}
+                          </TableCell>
+                          <TableCell className="text-xs">
+                            {item.skuName || item.skuId || "—"}
+                          </TableCell>
+                          <TableCell numeric className="text-xs">
+                            {formatAmount(item.price)}
+                          </TableCell>
+                          <TableCell numeric className="text-xs">
+                            {item.quantity ?? 0}
+                          </TableCell>
+                          <TableCell numeric className="text-xs">
+                            {formatAmount(item.payableAmount)}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+              </div>
             </div>
           ) : (
-            <p className="text-muted-foreground text-xs">暂无详情数据</p>
+            <EmptyState compact title="暂无详情" />
           )}
 
           <DialogFooter>
@@ -760,7 +782,7 @@ export default function OrderCenterManage() {
           </div>
 
           <div className="space-y-3 rounded-lg border border-[var(--color-border-secondary)] p-3">
-            <h3 className="text-[13px] font-semibold">订单明细（1 件商品）</h3>
+            <h3 className="text-sm font-semibold">订单明细（1 件商品）</h3>
             <div className="grid gap-3 sm:grid-cols-3">
               <Field label="商品 ID">
                 <Input
@@ -856,42 +878,6 @@ export default function OrderCenterManage() {
               onClick={submitCreate}
             >
               提交
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={!!payTarget}
-        onOpenChange={(open) => {
-          if (!open) {
-            setPayTarget(null);
-            setPaymentNo("");
-          }
-        }}
-      >
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>订单支付</DialogTitle>
-            <DialogDescription>{payTarget?.orderNo}</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-1">
-            <Label className="text-xs">支付单号</Label>
-            <Input
-              value={paymentNo}
-              onChange={(event) => setPaymentNo(event.target.value)}
-              placeholder="必填"
-            />
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setPayTarget(null)}>
-              取消
-            </Button>
-            <Button
-              disabled={payOrder.isPending || !paymentNo.trim()}
-              onClick={() => payOrder.mutate()}
-            >
-              确认支付
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1001,10 +987,10 @@ export default function OrderCenterManage() {
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-[var(--color-border-secondary)] px-3 py-2">
-      <p className="text-muted-foreground text-[10px] tracking-[0.08em] uppercase">
+      <p className="text-muted-foreground text-xs tracking-[0.08em] uppercase">
         {label}
       </p>
-      <p className="mt-0.5 truncate text-[12px] font-medium">{value}</p>
+      <p className="mt-0.5 truncate text-xs font-medium">{value}</p>
     </div>
   );
 }

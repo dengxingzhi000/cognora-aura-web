@@ -63,17 +63,17 @@ export default function SupplierChangeLogPanel({
                   <Badge variant="secondary">
                     {CHANGE_TYPE_LABELS[log.changeType ?? ""] ?? MISSING}
                   </Badge>
-                  <span className="text-muted-foreground font-mono text-[11px]">
+                  <span className="text-muted-foreground font-mono text-xs">
                     {formatDate(log.createTime)}
                   </span>
                 </div>
-                <p className="mt-1 text-[12px]">{log.changeContent ?? MISSING}</p>
+                <p className="mt-1 text-xs">{log.changeContent ?? MISSING}</p>
                 {log.reason && (
-                  <p className="text-muted-foreground text-[11px]">
+                  <p className="text-muted-foreground text-xs">
                     原因：{log.reason}
                   </p>
                 )}
-                <p className="text-muted-foreground text-[11px]">
+                <p className="text-muted-foreground text-xs">
                   {log.operatorName || "系统"}
                 </p>
               </li>

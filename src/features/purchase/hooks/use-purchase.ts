@@ -1,6 +1,6 @@
 'use client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 
 import { toApiError } from '@/lib/api/envelope'
 import { purchaseApiService } from '@/lib/api/services/purchase'
@@ -25,7 +25,7 @@ export function usePurchaseOrderDetail(id: string) {
   return useQuery({ queryKey: ['purchase', 'detail', id], queryFn: () => purchaseService.getById(id), enabled: !!id })
 }
 
-const fail = (error: unknown) => message.error(toApiError(error).message)
+const fail = (error: unknown) => toast.error(toApiError(error).message)
 
 export function useRfqPage(query: PurRfqQuery) {
   return useQuery({
@@ -50,7 +50,7 @@ export function useSaveRfq() {
         ? purchaseApiService.updateRfq(entity)
         : purchaseApiService.createRfq(entity),
     onSuccess: () => {
-      message.success('询价单已保存')
+      toast.success('询价单已保存')
       qc.invalidateQueries({ queryKey: ['purchase', 'rfq'] })
     },
     onError: fail,
@@ -66,7 +66,7 @@ export function useRfqAction() {
       return purchaseApiService.deleteRfq(id)
     },
     onSuccess: (_data, variables) => {
-      message.success(
+      toast.success(
         variables.action === 'publish'
           ? '询价单已发布'
           : variables.action === 'close'
@@ -85,7 +85,7 @@ export function useCreateRfqItem() {
     mutationFn: (entity: Partial<PurRfqItemDTO>) =>
       purchaseApiService.createRfqItem(entity),
     onSuccess: () => {
-      message.success('询价明细已添加')
+      toast.success('询价明细已添加')
       qc.invalidateQueries({ queryKey: ['purchase', 'rfq'] })
     },
     onError: fail,
@@ -97,7 +97,7 @@ export function useDeleteRfqItem() {
   return useMutation({
     mutationFn: (id: string) => purchaseApiService.deleteRfqItem(id),
     onSuccess: () => {
-      message.success('询价明细已删除')
+      toast.success('询价明细已删除')
       qc.invalidateQueries({ queryKey: ['purchase', 'rfq'] })
     },
     onError: fail,
@@ -125,7 +125,7 @@ export function useCreateRequest() {
     mutationFn: (payload: PurRequestUpsertPayload) =>
       purchaseApiService.createRequest(payload),
     onSuccess: () => {
-      message.success('采购申请已保存为草稿')
+      toast.success('采购申请已保存为草稿')
       qc.invalidateQueries({ queryKey: ['purchase', 'request'] })
     },
     onError: fail,
@@ -138,7 +138,7 @@ export function useUpdateRequest() {
     mutationFn: ({ id, payload }: { id: string; payload: PurRequestUpsertPayload }) =>
       purchaseApiService.updateRequest(id, payload),
     onSuccess: (_data, variables) => {
-      message.success('采购申请已更新')
+      toast.success('采购申请已更新')
       qc.invalidateQueries({ queryKey: ['purchase', 'request'] })
       qc.invalidateQueries({
         queryKey: ['purchase', 'request', variables.id, 'detail'],
@@ -168,7 +168,7 @@ export function useRequestAction() {
       return purchaseApiService.deleteRequest(id)
     },
     onSuccess: (_data, variables) => {
-      message.success(
+      toast.success(
         variables.action === 'submit'
           ? '采购申请已提交审批'
           : variables.action === 'approve'
@@ -196,7 +196,7 @@ export function useConvertRequest() {
       payload: PurRequestConvertPayload
     }) => purchaseApiService.convertRequest(id, payload),
     onSuccess: (order) => {
-      message.success(`已生成采购单 ${order.orderNo ?? ''}`)
+      toast.success(`已生成采购单 ${order.orderNo ?? ''}`)
       qc.invalidateQueries({ queryKey: ['purchase', 'request'] })
       qc.invalidateQueries({ queryKey: ['purchase', 'list'] })
     },
@@ -225,7 +225,7 @@ export function useCreateQuotation() {
     mutationFn: (entity: Partial<PurQuotationDTO>) =>
       purchaseApiService.createQuotation(entity),
     onSuccess: () => {
-      message.success('报价单已保存')
+      toast.success('报价单已保存')
       qc.invalidateQueries({ queryKey: ['purchase', 'quotation'] })
     },
     onError: fail,
@@ -256,7 +256,7 @@ export function useQuotationAction() {
       return purchaseApiService.deleteQuotation(id)
     },
     onSuccess: (_data, variables) => {
-      message.success(
+      toast.success(
         variables.action === 'submit'
           ? '报价单已提交'
           : variables.action === 'select'

@@ -135,30 +135,30 @@ export function KnowledgeImportDialog({ open, onOpenChange }: KnowledgeImportDia
               disabled={upload.isPending || Boolean(jobId)}
               onChange={(event) => handleFiles(event.target.files)}
             />
-            <p className="text-muted-foreground text-[11px]">{t("dropHint")}</p>
+            <p className="text-muted-foreground text-xs">{t("dropHint")}</p>
           </div>
 
           {localError ? (
-            <p className="flex items-center gap-2 text-[12px] text-[var(--status-danger)]">
+            <p className="flex items-center gap-2 text-xs text-[var(--status-danger)]">
               <AlertCircle className="size-3.5" /> {localError}
             </p>
           ) : null}
 
           {upload.isPending ? (
-            <p className="text-muted-foreground flex items-center gap-2 text-[12px]">
+            <p className="text-muted-foreground flex items-center gap-2 text-xs">
               <LoaderCircle className="size-3.5 animate-spin" /> {t("uploading")}
             </p>
           ) : null}
 
           {upload.isError ? (
-            <p className="flex items-center gap-2 text-[12px] text-[var(--status-danger)]">
+            <p className="flex items-center gap-2 text-xs text-[var(--status-danger)]">
               <AlertCircle className="size-3.5" /> {t("error")}
             </p>
           ) : null}
 
           {rows.length ? (
             <div className="space-y-3 rounded-md border border-[var(--color-border-secondary)] p-3">
-              <div className="flex flex-wrap items-center gap-2 text-[12px]">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
                 <Badge variant="secondary">
                   {t("summary", { accepted: staged.length, rejected: rejected.length })}
                 </Badge>
@@ -173,7 +173,7 @@ export function KnowledgeImportDialog({ open, onOpenChange }: KnowledgeImportDia
                     key={row.item.staged_id ?? row.item.filename}
                     className="space-y-1 rounded border border-[var(--color-border-secondary)] px-2 py-1.5"
                   >
-                    <div className="flex items-center gap-2 text-[11px]">
+                    <div className="flex items-center gap-2 text-xs">
                       {row.item.staged_id ? (
                         <CheckCircle2 className="size-3.5" />
                       ) : (
@@ -197,13 +197,13 @@ export function KnowledgeImportDialog({ open, onOpenChange }: KnowledgeImportDia
                       <div className="flex items-center gap-2">
                         <Label
                           htmlFor={`knowledge-import-id-${row.item.staged_id}`}
-                          className="text-[10px]"
+                          className="text-xs"
                         >
                           {t("documentId")}
                         </Label>
                         <Input
                           id={`knowledge-import-id-${row.item.staged_id}`}
-                          className="h-7 flex-1 text-[11px]"
+                          className="h-7 flex-1 text-xs"
                           value={row.documentId}
                           disabled={Boolean(jobId)}
                           onChange={(event) => {
@@ -245,7 +245,7 @@ export function KnowledgeImportDialog({ open, onOpenChange }: KnowledgeImportDia
                   <Label htmlFor="knowledge-import-permission">{t("permission")}</Label>
                   <select
                     id="knowledge-import-permission"
-                    className="border-input bg-background h-9 w-full rounded-md border px-3 text-[13px]"
+                    className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
                     value={permission}
                     onChange={(event) => setPermission(event.target.value)}
                   >
@@ -262,7 +262,7 @@ export function KnowledgeImportDialog({ open, onOpenChange }: KnowledgeImportDia
 
           {job.data ? (
             <div className="space-y-2 rounded-md border border-[var(--color-border-secondary)] p-3">
-              <div className="flex items-center gap-2 text-[12px]">
+              <div className="flex items-center gap-2 text-xs">
                 {finished && job.data.status !== "failed" ? (
                   <CheckCircle2 className="size-3.5" />
                 ) : finished ? (
@@ -279,7 +279,7 @@ export function KnowledgeImportDialog({ open, onOpenChange }: KnowledgeImportDia
               </div>
               <ul className="space-y-1">
                 {job.data.items.map((item) => (
-                  <li key={`${item.document_id}-${item.version}`} className="text-[11px]">
+                  <li key={`${item.document_id}-${item.version}`} className="text-xs">
                     <span className="font-medium">{item.document_id}</span>
                     <span className="text-muted-foreground ml-2">
                       {item.status === "succeeded"

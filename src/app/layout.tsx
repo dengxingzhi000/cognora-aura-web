@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { ReactNode } from "react";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 
 import "./globals.css";
 
@@ -23,8 +25,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
-      <body>{children}</body>
+    <html
+      lang="zh-CN"
+      className={GeistSans.variable + " " + GeistMono.variable}
+      suppressHydrationWarning
+    >
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }

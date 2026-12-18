@@ -1,6 +1,6 @@
 'use client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 
 import { QUERY_KEYS } from '@/constants/query-keys'
 
@@ -41,7 +41,7 @@ export function useMarkAllAsRead() {
     mutationFn: () => notificationService.markAllAsRead(),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.NOTIFICATION.ALL })
-      message.success('已全部标为已读')
+      toast.success('已全部标为已读')
     },
   })
 }
@@ -52,7 +52,7 @@ export function useDeleteNotification() {
     mutationFn: (id: string) => notificationService.remove(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.NOTIFICATION.ALL })
-      message.success('通知已删除')
+      toast.success('通知已删除')
     },
   })
 }
@@ -63,7 +63,7 @@ export function useDeleteNotifications() {
     mutationFn: (ids: string[]) => notificationService.removeMany(ids),
     onSuccess: (deleted) => {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.NOTIFICATION.ALL })
-      message.success(`已删除 ${deleted} 条通知`)
+      toast.success(`已删除 ${deleted} 条通知`)
     },
   })
 }

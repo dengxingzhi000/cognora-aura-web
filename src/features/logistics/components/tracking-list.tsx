@@ -125,7 +125,7 @@ export function TrackingList() {
             查询
           </Button>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 条轨迹
             </span>
           </TableToolbarEnd>
@@ -152,7 +152,7 @@ export function TrackingList() {
               {rows.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell>{formatDateTime(row.trackTime)}</TableCell>
-                  <TableCell className="font-mono text-[11px]">
+                  <TableCell className="font-mono text-xs">
                     {row.waybillNo ?? row.waybillId ?? "-"}
                   </TableCell>
                   <TableCell>{row.trackStatus ?? "-"}</TableCell>
@@ -187,7 +187,7 @@ export function TrackingList() {
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label className="mb-1.5 text-[12px]">运单 ID</Label>
+              <Label className="mb-1.5 text-xs">运单 ID</Label>
               <Input
                 value={form.waybillId}
                 onChange={(event) =>
@@ -196,7 +196,7 @@ export function TrackingList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">运单号</Label>
+              <Label className="mb-1.5 text-xs">运单号</Label>
               <Input
                 value={form.waybillNo}
                 onChange={(event) =>
@@ -205,7 +205,7 @@ export function TrackingList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">轨迹时间</Label>
+              <Label className="mb-1.5 text-xs">轨迹时间</Label>
               <Input
                 type="datetime-local"
                 value={form.trackTime}
@@ -215,7 +215,7 @@ export function TrackingList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">轨迹状态</Label>
+              <Label className="mb-1.5 text-xs">轨迹状态</Label>
               <Input
                 value={form.trackStatus}
                 placeholder="例如 IN_TRANSIT"
@@ -225,7 +225,7 @@ export function TrackingList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">位置</Label>
+              <Label className="mb-1.5 text-xs">位置</Label>
               <Input
                 value={form.location}
                 onChange={(event) =>
@@ -234,7 +234,7 @@ export function TrackingList() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">操作人</Label>
+              <Label className="mb-1.5 text-xs">操作人</Label>
               <Input
                 value={form.operator}
                 placeholder={storeUser?.displayName ?? "默认当前用户"}
@@ -244,7 +244,7 @@ export function TrackingList() {
               />
             </div>
             <div className="sm:col-span-2">
-              <Label className="mb-1.5 text-[12px]">描述</Label>
+              <Label className="mb-1.5 text-xs">描述</Label>
               <Textarea
                 rows={2}
                 value={form.description}

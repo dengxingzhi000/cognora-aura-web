@@ -45,7 +45,7 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <Label className="mb-1.5 text-[12px]">
+      <Label className="mb-1.5 text-xs">
         {label}
         {required && <span className="text-destructive ml-0.5">*</span>}
       </Label>

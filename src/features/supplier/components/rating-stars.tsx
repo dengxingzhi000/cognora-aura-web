@@ -43,7 +43,7 @@ export default function RatingStars({
         ))}
       </span>
       {showValue && (
-        <span className="text-muted-foreground text-[11px] tabular-nums">
+        <span className="text-muted-foreground text-xs tabular-nums">
           {value.toFixed(1)}
         </span>
       )}

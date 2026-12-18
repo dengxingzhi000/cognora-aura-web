@@ -38,10 +38,10 @@ function MetricCard({
     <div className="bg-card relative min-w-[160px] max-w-[180px] shrink-0 snap-start overflow-hidden rounded-lg border border-[var(--color-border-secondary)] px-3 py-2.5 xl:min-w-0 xl:max-w-none xl:p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-muted-foreground text-[10px] font-medium tracking-[0.08em] uppercase">
+          <p className="text-muted-foreground text-xs font-medium tracking-[0.08em] uppercase">
             {label}
           </p>
-          <div className="mt-2 flex items-center gap-2 text-xl leading-none font-semibold tabular-nums xl:text-[22px]">
+          <div className="mt-2 flex items-center gap-2 text-xl leading-none font-semibold tabular-nums xl:text-2xl">
             {value}
           </div>
         </div>
@@ -56,7 +56,7 @@ function MetricCard({
           {icon}
         </span>
       </div>
-      <p className="text-muted-foreground mt-3 truncate text-[10px]">{detail}</p>
+      <p className="text-muted-foreground mt-3 truncate text-xs">{detail}</p>
     </div>
   );
 }
@@ -79,7 +79,7 @@ export function AgentOverview() {
       <MetricCard
         icon={!canReadCapabilities ? <LockKeyhole className="size-4" /> : runtimeOnline ? <CircleCheck className="size-4" /> : runtimeLoading ? <LoaderCircle className="size-4 motion-safe:animate-spin" /> : <CircleX className="size-4" />}
         label={t("overview.runtime")}
-        value={!canReadCapabilities ? t("overview.restricted") : runtimeLoading ? "—" : runtimeOnline ? <span className="text-[14px] leading-6 xl:text-[15px]">{t("overview.online")}</span> : t("overview.offline")}
+        value={!canReadCapabilities ? t("overview.restricted") : runtimeLoading ? "—" : runtimeOnline ? <span className="text-sm leading-6 xl:text-[15px]">{t("overview.online")}</span> : t("overview.offline")}
         detail={!canReadCapabilities ? t("permissions.capabilitiesRequired") : runtimeOnline ? t("overview.tools", { count: tools }) : t("overview.runtimeHint")}
         tone={!canReadCapabilities ? "neutral" : runtimeOnline ? "success" : runtimeLoading ? "neutral" : "warning"}
       />

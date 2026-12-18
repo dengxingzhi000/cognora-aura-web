@@ -72,7 +72,7 @@ export function TenantSubscriptionPanel({ tenantId }: { tenantId: string }) {
         >
           订阅套餐
         </Button>
-        <span className="text-muted-foreground text-[11px]">
+        <span className="text-muted-foreground text-xs">
           订阅会立即生效，原订阅需手工取消
         </span>
       </div>

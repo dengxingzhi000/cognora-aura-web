@@ -77,7 +77,7 @@ export default function StockMovements() {
         }
       />
 
-      <div className="flex items-start gap-2 rounded-lg border border-[var(--color-warning)]/30 bg-[var(--color-warning-soft)] px-3 py-2 text-[11px]">
+      <div className="flex items-start gap-2 rounded-lg border border-[var(--color-warning)]/30 bg-[var(--color-warning-soft)] px-3 py-2 text-xs">
         <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
         <span>
           当前表格为 <strong>演示数据</strong>，仅用于预览筛选与展示效果；
@@ -126,7 +126,7 @@ export default function StockMovements() {
                 )}
               </SelectContent>
             </Select>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {rows.length} 条（演示数据）
             </span>
           </TableToolbarEnd>
@@ -148,7 +148,7 @@ export default function StockMovements() {
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-muted-foreground py-10 text-center text-[12px]">
+                <TableCell colSpan={8} className="text-muted-foreground py-10 text-center text-xs">
                   没有匹配的流水
                 </TableCell>
               </TableRow>
@@ -158,7 +158,7 @@ export default function StockMovements() {
                 const positive = row.availableAfter >= row.availableBefore;
                 return (
                   <TableRow key={row.id}>
-                    <TableCell className="text-muted-foreground text-[11px]">
+                    <TableCell className="text-muted-foreground text-xs">
                       {row.occurredAt}
                     </TableCell>
                     <TableCell className="text-center">
@@ -167,8 +167,8 @@ export default function StockMovements() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <div className="font-mono text-[11px]">{row.skuId}</div>
-                      <div className="text-muted-foreground font-mono text-[10px]">
+                      <div className="font-mono text-xs">{row.skuId}</div>
+                      <div className="text-muted-foreground font-mono text-xs">
                         {row.warehouseId}
                       </div>
                     </TableCell>
@@ -196,10 +196,10 @@ export default function StockMovements() {
                         {row.availableAfter}
                       </span>
                     </TableCell>
-                    <TableCell className="font-mono text-[11px]">
+                    <TableCell className="font-mono text-xs">
                       {row.referenceNo ?? "-"}
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-[11px]">
+                    <TableCell className="text-muted-foreground text-xs">
                       {row.operator ?? "-"}
                     </TableCell>
                   </TableRow>
@@ -210,7 +210,7 @@ export default function StockMovements() {
         </Table>
       </TablePanel>
 
-      <div className="text-muted-foreground text-[11px]">
+      <div className="text-muted-foreground text-xs">
         预占与释放流水也会写入库存流水；预占相关状态请到“预占管理”页面操作。
       </div>
     </div>

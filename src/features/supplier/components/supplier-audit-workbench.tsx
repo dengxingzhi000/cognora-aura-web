@@ -218,7 +218,7 @@ export default function SupplierAuditWorkbench() {
             <Button
               size="sm"
               variant={mode === 1 ? "secondary" : "ghost"}
-              className="h-7 px-2 text-[11px]"
+              className="h-7 px-2 text-xs"
               onClick={() => changeMode(1)}
             >
               待审核
@@ -227,7 +227,7 @@ export default function SupplierAuditWorkbench() {
             <Button
               size="sm"
               variant={mode === 3 ? "secondary" : "ghost"}
-              className="h-7 px-2 text-[11px]"
+              className="h-7 px-2 text-xs"
               onClick={() => changeMode(3)}
             >
               已驳回
@@ -240,17 +240,17 @@ export default function SupplierAuditWorkbench() {
       <TablePanel>
         <TableToolbar>
           <div>
-            <div className="text-[13px] font-semibold">
+            <div className="text-sm font-semibold">
               {mode === 1 ? "待审核供应商" : "已驳回供应商"}
             </div>
-            <div className="text-muted-foreground text-[11px]">
+            <div className="text-muted-foreground text-xs">
               {mode === 1
                 ? "税号补全后才能通过准入审核，驳回必须填写审核意见。"
                 : "仅待审核的供应商可执行审核，已驳回记录仅供查看。"}
             </div>
           </div>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {queueTotal} 家供应商
             </span>
           </TableToolbarEnd>
@@ -288,10 +288,10 @@ export default function SupplierAuditWorkbench() {
                 <TableRow key={supplier.id}>
                   <TableCell>
                     <div className="max-w-[260px]">
-                      <div className="truncate text-[12px] font-semibold">
+                      <div className="truncate text-xs font-semibold">
                         {supplier.name}
                       </div>
-                      <div className="text-muted-foreground mt-0.5 font-mono text-[10px]">
+                      <div className="text-muted-foreground mt-0.5 font-mono text-xs">
                         {supplier.code}
                       </div>
                     </div>
@@ -352,10 +352,10 @@ export default function SupplierAuditWorkbench() {
       <TablePanel>
         <TableToolbar>
           <div>
-            <div className="text-[13px] font-semibold">
+            <div className="text-sm font-semibold">
               资质证照到期预警 · 未来 {days} 天内到期
             </div>
-            <div className="text-muted-foreground text-[11px]">
+            <div className="text-muted-foreground text-xs">
               只列出尚未过期的证照，剩余天数越近越醒目。
             </div>
           </div>
@@ -370,7 +370,7 @@ export default function SupplierAuditWorkbench() {
                   key={window}
                   size="sm"
                   variant={window === days ? "secondary" : "ghost"}
-                  className="h-7 px-2 text-[11px] tabular-nums"
+                  className="h-7 px-2 text-xs tabular-nums"
                   aria-pressed={window === days}
                   onClick={() => changeExpiryDays(window)}
                 >
@@ -477,12 +477,12 @@ export default function SupplierAuditWorkbench() {
           <div>
             <div className="mb-1.5 flex items-center gap-1">
               <label
-                className="text-[12px] font-medium"
+                className="text-xs font-medium"
                 htmlFor="audit-reject-remark"
               >
                 审核意见
               </label>
-              <span className="text-destructive text-[12px]">*</span>
+              <span className="text-destructive text-xs">*</span>
             </div>
             <Textarea
               id="audit-reject-remark"

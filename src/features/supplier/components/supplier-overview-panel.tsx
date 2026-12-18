@@ -41,12 +41,12 @@ function MasterField({
 }) {
   return (
     <div className="min-w-0">
-      <div className="text-muted-foreground text-[10px] font-medium tracking-[0.12em] uppercase">
+      <div className="text-muted-foreground text-xs font-medium tracking-[0.12em] uppercase">
         {label}
       </div>
       <div
         className={cn(
-          "mt-1.5 text-[13px] leading-5 break-words",
+          "mt-1.5 text-sm leading-5 break-words",
           mono && "font-mono",
         )}
       >
@@ -174,10 +174,10 @@ export default function SupplierOverviewPanel({
               <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
                 {scoreCells.map((cell) => (
                   <div key={cell.label} className="min-w-0">
-                    <div className="text-muted-foreground text-[11px]">
+                    <div className="text-muted-foreground text-xs">
                       {cell.label}
                     </div>
-                    <div className="mt-1 font-mono text-[22px] leading-tight font-semibold tabular-nums">
+                    <div className="mt-1 font-mono text-2xl leading-tight font-semibold tabular-nums">
                       {cell.value}
                     </div>
                   </div>
@@ -187,7 +187,7 @@ export default function SupplierOverviewPanel({
               <div className="mt-6 space-y-2.5">
                 {scoreBars.map((bar) => (
                   <div key={bar.label} className="flex items-center gap-3">
-                    <span className="text-muted-foreground w-8 shrink-0 text-[11px]">
+                    <span className="text-muted-foreground w-8 shrink-0 text-xs">
                       {bar.label}
                     </span>
                     <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-[var(--color-primary-soft)]">
@@ -200,7 +200,7 @@ export default function SupplierOverviewPanel({
                 ))}
               </div>
 
-              <p className="text-muted-foreground mt-5 text-[11px] leading-5">
+              <p className="text-muted-foreground mt-5 text-xs leading-5">
                 {`共 ${performance.evaluationCount} 次评价 · 最近周期 ${performance.latestPeriod ?? MISSING} · 最近得分 ${performance.latestTotalScore ?? MISSING} · 建议分级 ${labelOf(SUPPLIER_LEVELS, performance.suggestedLevel)}`}
               </p>
             </>

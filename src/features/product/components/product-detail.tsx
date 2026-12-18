@@ -1,13 +1,33 @@
 'use client'
-import { Descriptions, Card, Tag, Table, Button, Space } from 'antd'
-import { EditOutlined } from '@ant-design/icons'
+
+import { TableLoading } from '@/components/ui/table-shell'
+import { EmptyState } from '@/components/ui/empty-state'
+import { Pencil } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { DescriptionList } from '@/components/ui/description-list'
+import { PageHeader } from '@/components/ui/page-header'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { useProductDetail } from '../hooks'
 
-const statusMap: Record<string, { color: string; label: string }> = {
-  on_sale: { color: 'success', label: '在售' },
-  off_sale: { color: 'error', label: '下架' },
-  draft: { color: 'default', label: '草稿' },
+const statusMap: Record<
+  string,
+  { variant: 'success' | 'destructive' | 'secondary'; label: string }
+> = {
+  on_sale: { variant: 'success', label: '在售' },
+  off_sale: { variant: 'destructive', label: '下架' },
+  draft: { variant: 'secondary', label: '草稿' },
 }
 
 interface ProductDetailProps { id: string }
@@ -17,38 +37,105 @@ export default function ProductDetail({ id }: ProductDetailProps) {
   const router = useRouter()
   if (!product) return null
 
-  const skuColumns = [
-    { title: 'SKU编码', dataIndex: 'skuCode', key: 'skuCode' },
-    { title: '名称', dataIndex: 'name', key: 'name' },
-    { title: '价格', dataIndex: 'price', key: 'price', render: (v: number) => `¥${v?.toLocaleString()}` },
-    { title: '库存', dataIndex: 'stock', key: 'stock' },
-    { title: '状态', dataIndex: 'status', key: 'status', render: (s: string) => <Tag color={s === 'active' ? 'success' : 'error'}>{s === 'active' ? '启用' : '禁用'}</Tag> },
-  ]
+  const status = statusMap[product.status]
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
-        <h2 style={{ margin: 0 }}>商品详情</h2>
-        <Space>
-          <Button onClick={() => router.push('/product')}>返回</Button>
-          <Button type="primary" icon={<EditOutlined />} onClick={() => router.push(`/product/${id}/edit`)}>编辑</Button>
-        </Space>
-      </div>
-      <Card title="基本信息" loading={isLoading} style={{ marginBottom: 16 }}>
-        <Descriptions column={2}>
-          <Descriptions.Item label="商品名称">{product.name}</Descriptions.Item>
-          <Descriptions.Item label="商品编码">{product.code}</Descriptions.Item>
-          <Descriptions.Item label="分类">{product.categoryName}</Descriptions.Item>
-          <Descriptions.Item label="品牌">{product.brandName || '-'}</Descriptions.Item>
-          <Descriptions.Item label="售价">¥{product.price?.toLocaleString()}</Descriptions.Item>
-          <Descriptions.Item label="成本价">{product.costPrice ? `¥${product.costPrice.toLocaleString()}` : '-'}</Descriptions.Item>
-          <Descriptions.Item label="状态"><Tag color={statusMap[product.status]?.color}>{statusMap[product.status]?.label}</Tag></Descriptions.Item>
-          <Descriptions.Item label="描述" span={2}>{product.description || '-'}</Descriptions.Item>
-        </Descriptions>
+    <div className="space-y-4">
+      <PageHeader
+        eyebrow="商品中心"
+        title="商品详情"
+        description={'商品编码 ' + product.code}
+        actions={
+          <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={() => router.push('/product')}>
+              返回
+            </Button>
+            <Button onClick={() => router.push('/product/' + id + '/edit')}>
+              <Pencil />
+              编辑
+            </Button>
+          </div>
+        }
+      />
+
+      <Tabs defaultValue="overview" className="gap-4">
+        <TabsList>
+          <TabsTrigger value="overview">概览</TabsTrigger>
+          <TabsTrigger value="skus">SKU 列表</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview">
+          <Card>
+            <CardHeader>
+              <CardTitle>基本信息</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <TableLoading className="p-0" rows={4} />
+          ) : (
+            <DescriptionList
+              items={[
+                { label: '商品名称', value: product.name },
+                { label: '商品编码', value: product.code },
+                { label: '分类', value: product.categoryName },
+                { label: '品牌', value: product.brandName || '-' },
+                { label: '售价', value: '¥' + product.price?.toLocaleString() },
+                {
+                  label: '成本价',
+                  value: product.costPrice ? '¥' + product.costPrice.toLocaleString() : '-',
+                },
+                {
+                  label: '状态',
+                  value: status ? <Badge variant={status.variant}>{status.label}</Badge> : '-',
+                },
+                { label: '描述', value: product.description || '-', span: 2 },
+              ]}
+            />
+          )}
+        </CardContent>
       </Card>
-      <Card title="SKU列表">
-        <Table columns={skuColumns} dataSource={product.skus || []} rowKey="id" pagination={false} size="small" />
-      </Card>
+
+        </TabsContent>
+
+        <TabsContent value="skus">
+          <Card>
+            <CardHeader>
+              <CardTitle>SKU 列表</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>SKU编码</TableHead>
+                <TableHead>名称</TableHead>
+                <TableHead numeric>价格</TableHead>
+                <TableHead numeric>库存</TableHead>
+                <TableHead className="text-center">状态</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(product.skus ?? []).map((sku) => (
+                <TableRow key={sku.id}>
+                  <TableCell className="font-mono text-xs">{sku.skuCode}</TableCell>
+                  <TableCell>{sku.name}</TableCell>
+                  <TableCell numeric>¥{sku.price?.toLocaleString()}</TableCell>
+                  <TableCell numeric>{sku.stock}</TableCell>
+                  <TableCell className="text-center">
+                    <Badge variant={sku.status === 'active' ? 'success' : 'destructive'}>
+                      {sku.status === 'active' ? '启用' : '禁用'}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {(product.skus ?? []).length === 0 && (
+            <EmptyState compact title="暂无 SKU" />
+          )}
+        </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }

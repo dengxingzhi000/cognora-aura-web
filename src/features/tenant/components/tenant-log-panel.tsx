@@ -47,12 +47,12 @@ export function TenantLogPanel({ tenantId }: { tenantId: string }) {
             <TableCell>
               {item.operatorName ?? item.operatorId ?? "-"}
               {item.operatorIp && (
-                <span className="text-muted-foreground ml-1 text-[10px]">
+                <span className="text-muted-foreground ml-1 text-xs">
                   {item.operatorIp}
                 </span>
               )}
             </TableCell>
-            <TableCell className="font-mono text-[10px]">
+            <TableCell className="font-mono text-xs">
               {item.requestMethod ?? "-"} {item.requestUrl ?? ""}
             </TableCell>
             <TableCell className="text-center">

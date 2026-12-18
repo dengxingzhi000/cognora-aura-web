@@ -1,6 +1,6 @@
 'use client'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 import { roleService } from '../services/role.service'
 
 export function useRoleList() {
@@ -11,13 +11,13 @@ export function useRoleDetail(id: string) {
 }
 export function useCreateRole() {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: (data: Parameters<typeof roleService.create>[0]) => roleService.create(data), onSuccess: () => { qc.invalidateQueries({ queryKey: ['roles'] }); message.success('创建成功') } })
+  return useMutation({ mutationFn: (data: Parameters<typeof roleService.create>[0]) => roleService.create(data), onSuccess: () => { qc.invalidateQueries({ queryKey: ['roles'] }); toast.success('创建成功') } })
 }
 export function useUpdateRole() {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: ({ id, data }: { id: string; data: Parameters<typeof roleService.update>[1] }) => roleService.update(id, data), onSuccess: () => { qc.invalidateQueries({ queryKey: ['roles'] }); message.success('更新成功') } })
+  return useMutation({ mutationFn: ({ id, data }: { id: string; data: Parameters<typeof roleService.update>[1] }) => roleService.update(id, data), onSuccess: () => { qc.invalidateQueries({ queryKey: ['roles'] }); toast.success('更新成功') } })
 }
 export function useDeleteRole() {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: (id: string) => roleService.delete(id), onSuccess: () => { qc.invalidateQueries({ queryKey: ['roles'] }); message.success('删除成功') } })
+  return useMutation({ mutationFn: (id: string) => roleService.delete(id), onSuccess: () => { qc.invalidateQueries({ queryKey: ['roles'] }); toast.success('删除成功') } })
 }

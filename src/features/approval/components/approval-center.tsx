@@ -223,7 +223,7 @@ export function ApprovalCenter() {
 
       <div className="flex flex-wrap items-end gap-2 rounded-lg border border-[var(--color-border-secondary)] bg-card px-3 py-2">
         <div>
-          <Label className="mb-1 block text-[10px] text-muted-foreground">
+          <Label className="mb-1 block text-xs text-muted-foreground">
             操作人 ID
           </Label>
           <Input
@@ -234,7 +234,7 @@ export function ApprovalCenter() {
           />
         </div>
         <div>
-          <Label className="mb-1 block text-[10px] text-muted-foreground">
+          <Label className="mb-1 block text-xs text-muted-foreground">
             操作人姓名
           </Label>
           <Input
@@ -245,7 +245,7 @@ export function ApprovalCenter() {
           />
         </div>
         {!canAct && (
-          <span className="text-[11px] text-[var(--color-warning-text)]">
+          <span className="text-xs text-[var(--color-warning-text)]">
             请填写操作人 ID 与姓名后再审批
           </span>
         )}
@@ -260,7 +260,7 @@ export function ApprovalCenter() {
                 type="button"
                 onClick={() => setTab(item.key)}
                 className={cn(
-                  "rounded-md px-2.5 py-1 text-[12px] transition-colors",
+                  "rounded-md px-2.5 py-1 text-xs transition-colors",
                   tab === item.key
                     ? "bg-[var(--color-primary-soft)] font-medium text-[var(--color-primary-text)]"
                     : "text-muted-foreground hover:bg-sunken",
@@ -288,7 +288,7 @@ export function ApprovalCenter() {
                 </SelectContent>
               </Select>
             )}
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {tab === "todo"
                 ? `共 ${todoRows.length} 条待办`
                 : `共 ${permissionRows.length} 条申请`}
@@ -320,7 +320,7 @@ export function ApprovalCenter() {
                 {todoRows.map((task) => (
                   <TableRow key={task.taskId}>
                     <TableCell className="font-medium">{task.taskName}</TableCell>
-                    <TableCell className="font-mono text-[10px]">
+                    <TableCell className="font-mono text-xs">
                       {task.processInstanceId ?? "-"}
                     </TableCell>
                     <TableCell>{task.taskDefinitionKey ?? "-"}</TableCell>
@@ -396,7 +396,7 @@ export function ApprovalCenter() {
                       <div className="font-medium">
                         {item.applicantName ?? item.applicantId ?? "-"}
                       </div>
-                      <div className="text-muted-foreground text-[10px]">
+                      <div className="text-muted-foreground text-xs">
                         {item.applicantDeptName ?? "-"}
                       </div>
                     </TableCell>
@@ -405,7 +405,7 @@ export function ApprovalCenter() {
                     </TableCell>
                     <TableCell>
                       <div>{item.targetUserName ?? item.roleNames ?? "-"}</div>
-                      <div className="text-muted-foreground text-[10px]">
+                      <div className="text-muted-foreground text-xs">
                         {item.permissionNames ?? ""}
                       </div>
                     </TableCell>
@@ -454,7 +454,7 @@ export function ApprovalCenter() {
                           </Button>
                         </>
                       ) : (
-                        <span className="text-muted-foreground text-[11px]">
+                        <span className="text-muted-foreground text-xs">
                           {item.rejectReason || "已处理"}
                         </span>
                       )}
@@ -520,7 +520,7 @@ export function ApprovalCenter() {
           </DialogHeader>
           <div className="grid gap-3">
             <div>
-              <Label className="mb-1.5 text-[12px]">流程 Key</Label>
+              <Label className="mb-1.5 text-xs">流程 Key</Label>
               <Input
                 value={startForm.processKey}
                 placeholder="例如 purchase_approval"
@@ -531,7 +531,7 @@ export function ApprovalCenter() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <Label className="mb-1.5 text-[12px]">业务单号</Label>
+                <Label className="mb-1.5 text-xs">业务单号</Label>
                 <Input
                   value={startForm.businessKey}
                   onChange={(event) =>
@@ -540,7 +540,7 @@ export function ApprovalCenter() {
                 />
               </div>
               <div>
-                <Label className="mb-1.5 text-[12px]">业务类型</Label>
+                <Label className="mb-1.5 text-xs">业务类型</Label>
                 <Input
                   value={startForm.businessType}
                   placeholder="例如 PURCHASE_ORDER"
@@ -551,10 +551,10 @@ export function ApprovalCenter() {
               </div>
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">流程变量 (JSON)</Label>
+              <Label className="mb-1.5 text-xs">流程变量 (JSON)</Label>
               <Textarea
                 rows={4}
-                className="font-mono text-[11px]"
+                className="font-mono text-xs"
                 value={startForm.variables}
                 onChange={(event) =>
                   setStartForm({ ...startForm, variables: event.target.value })
@@ -591,7 +591,7 @@ export function ApprovalCenter() {
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label className="mb-1.5 text-[12px]">申请类型</Label>
+              <Label className="mb-1.5 text-xs">申请类型</Label>
               <Select
                 value={applyForm.approvalType}
                 onValueChange={(value) =>
@@ -611,7 +611,7 @@ export function ApprovalCenter() {
               </Select>
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">目标用户 ID</Label>
+              <Label className="mb-1.5 text-xs">目标用户 ID</Label>
               <Input
                 value={applyForm.targetUserId}
                 onChange={(event) =>
@@ -620,7 +620,7 @@ export function ApprovalCenter() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">角色 ID</Label>
+              <Label className="mb-1.5 text-xs">角色 ID</Label>
               <Input
                 value={applyForm.roleIds}
                 placeholder="多个用逗号分隔"
@@ -630,7 +630,7 @@ export function ApprovalCenter() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">权限 ID</Label>
+              <Label className="mb-1.5 text-xs">权限 ID</Label>
               <Input
                 value={applyForm.permissionIds}
                 placeholder="多个用逗号分隔"
@@ -643,7 +643,7 @@ export function ApprovalCenter() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">生效时间</Label>
+              <Label className="mb-1.5 text-xs">生效时间</Label>
               <Input
                 type="datetime-local"
                 value={applyForm.effectiveTime}
@@ -653,7 +653,7 @@ export function ApprovalCenter() {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">失效时间</Label>
+              <Label className="mb-1.5 text-xs">失效时间</Label>
               <Input
                 type="datetime-local"
                 value={applyForm.expireTime}
@@ -663,7 +663,7 @@ export function ApprovalCenter() {
               />
             </div>
             <div className="sm:col-span-2">
-              <Label className="mb-1.5 text-[12px]">申请理由</Label>
+              <Label className="mb-1.5 text-xs">申请理由</Label>
               <Textarea
                 rows={2}
                 value={applyForm.applyReason}
@@ -673,7 +673,7 @@ export function ApprovalCenter() {
               />
             </div>
             <div className="sm:col-span-2">
-              <Label className="mb-1.5 text-[12px]">业务说明</Label>
+              <Label className="mb-1.5 text-xs">业务说明</Label>
               <Textarea
                 rows={2}
                 value={applyForm.businessJustification}

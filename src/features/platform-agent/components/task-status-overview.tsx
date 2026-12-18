@@ -26,8 +26,8 @@ export function TaskStatusOverview({ tasks }: { tasks: UnifiedTask[] }) {
   return (
     <section className="bg-card rounded-lg border border-[var(--color-border-secondary)] p-4" aria-label={t("tasks.distribution")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[12px] font-semibold">{t("tasks.distribution")}</h2>
-        <span className="text-muted-foreground text-[10px]">{t("tasks.currentPage", { count: tasks.length })}</span>
+        <h2 className="text-xs font-semibold">{t("tasks.distribution")}</h2>
+        <span className="text-muted-foreground text-xs">{t("tasks.currentPage", { count: tasks.length })}</span>
       </div>
       <div className="bg-sunken mt-3 flex h-2 overflow-hidden rounded-full" role="img" aria-label={t("tasks.distribution")}>
         {counts.filter((item) => item.count > 0).map((item) => (
@@ -40,7 +40,7 @@ export function TaskStatusOverview({ tasks }: { tasks: UnifiedTask[] }) {
       </div>
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
         {counts.map((item) => (
-          <span key={item.key} className="text-muted-foreground flex items-center gap-1.5 text-[10px]">
+          <span key={item.key} className="text-muted-foreground flex items-center gap-1.5 text-xs">
             <span className={cn("size-1.5 rounded-full", item.color)} />
             {t.has(`statuses.${item.key.toUpperCase()}`) ? t(`statuses.${item.key.toUpperCase()}`) : item.key}
             <span className="text-foreground font-medium tabular-nums">{item.count}</span>

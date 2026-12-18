@@ -8,8 +8,10 @@ export interface DatasetDefinition {
   datasetType: string
   sourceType: string
   sourceTable: string
+  sourceConfig?: string
   enabled: boolean
   status: number
+  remark?: string
 }
 
 export interface DatasetFieldDefinition {
@@ -20,10 +22,110 @@ export interface DatasetFieldDefinition {
   description?: string
   fieldType: FieldType
   dataType: string
+  metricId?: string
+  dimensionId?: string
   expr?: string
+  isPartitionKey?: boolean
   isHidden?: boolean
+  isRequired?: boolean
   sortOrder?: number
+  defaultValue?: string
   status?: number
+  remark?: string
+}
+
+export interface DatasetInput {
+  datasetCode: string
+  datasetName: string
+  description?: string
+  datasetType: string
+  sourceType: string
+  sourceTable?: string
+  sourceConfig?: string
+  status?: number
+  enabled?: boolean
+  remark?: string
+}
+
+export interface MetricDefinition {
+  id: string
+  metricCode: string
+  metricName: string
+  description?: string
+  metricType: string
+  dataType: string
+  aggFunc?: string
+  expr?: string
+  unit?: string
+  format?: string
+  visible?: boolean
+  status?: number
+  sortOrder?: number
+  remark?: string
+}
+
+export interface MetricInput {
+  metricCode: string
+  metricName: string
+  description?: string
+  metricType: string
+  dataType: string
+  aggFunc?: string
+  expr?: string
+  unit?: string
+  format?: string
+  visible?: boolean
+  status?: number
+  sortOrder?: number
+  remark?: string
+}
+
+export interface DimensionDefinition {
+  id: string
+  dimCode: string
+  dimName: string
+  description?: string
+  dimType: string
+  dataType: string
+  parentDimId?: string
+  hierarchyLevel?: number
+  isRequired?: boolean
+  dictCode?: string
+  status?: number
+  remark?: string
+}
+
+export interface DimensionInput {
+  dimCode: string
+  dimName: string
+  description?: string
+  dimType: string
+  dataType: string
+  parentDimId?: string
+  hierarchyLevel?: number
+  isRequired?: boolean
+  dictCode?: string
+  status?: number
+  remark?: string
+}
+
+export interface DatasetFieldInput {
+  datasetId: string
+  fieldCode: string
+  fieldName: string
+  description?: string
+  fieldType: FieldType
+  dataType: string
+  metricId?: string
+  dimensionId?: string
+  expr?: string
+  isPartitionKey?: boolean
+  isHidden?: boolean
+  isRequired?: boolean
+  sortOrder?: number
+  defaultValue?: string
+  status?: number
+  remark?: string
 }
 
 export interface DatasetQueryFilter {

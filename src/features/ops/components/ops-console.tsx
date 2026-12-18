@@ -201,7 +201,7 @@ export function OpsConsole() {
         <TableToolbar>
           <div className="flex items-center gap-2">
             <Activity className="text-muted-foreground size-4" />
-            <h2 className="text-[13px] font-semibold">服务状态</h2>
+            <h2 className="text-sm font-semibold">服务状态</h2>
           </div>
           <TableToolbarEnd>
             <Button

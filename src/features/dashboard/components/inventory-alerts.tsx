@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, PackageCheck } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useRouter } from "next/navigation";
 
@@ -13,7 +13,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { TableLoading } from "@/components/ui/table-shell";
 import {
   Table,
   TableBody,
@@ -94,17 +96,37 @@ export default function InventoryAlerts({
       </CardHeader>
       <CardContent className="px-0">
         {loading ? (
-          <div className="px-6">
-            <Skeleton className="h-56 w-full" />
-          </div>
+          <TableLoading className="p-4" rows={5} />
         ) : !available ? (
-          <div className="text-muted-foreground px-6 py-10 text-center text-[13px]">
-            库存预警数据不可用，暂时无法判断缺货与低库存
-          </div>
+          <EmptyState
+            icon={<AlertTriangle />}
+            title="预警数据暂不可用"
+            description="库存服务暂时不可用，无法判断缺货与低库存，请稍后重试。"
+            action={
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => router.push(`/${locale}/inventory/alerts`)}
+              >
+                前往库存预警
+              </Button>
+            }
+          />
         ) : rows.length === 0 ? (
-          <div className="text-muted-foreground px-6 py-10 text-center text-[13px]">
-            当前没有偏低或缺货的 SKU
-          </div>
+          <EmptyState
+            icon={<PackageCheck />}
+            title="暂无库存预警"
+            description="当 SKU 低于安全库存或缺货时，会在这里提示。"
+            action={
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => router.push(`/${locale}/inventory`)}
+              >
+                查看库存
+              </Button>
+            }
+          />
         ) : (
           <Table>
             <TableHeader>
@@ -133,7 +155,7 @@ export default function InventoryAlerts({
                         <div className="max-w-[180px] truncate font-semibold">
                           {alert.productName}
                         </div>
-                        <div className="text-muted-foreground mt-0.5 font-mono text-[10px]">
+                        <div className="text-muted-foreground mt-0.5 font-mono text-xs">
                           {alert.skuCode}
                         </div>
                       </div>

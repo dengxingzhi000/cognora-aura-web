@@ -1,113 +1,192 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { useRouter, useParams } from 'next/navigation'
-import { Form, Input, Button, Card, message, Select } from 'antd'
-import client from '@/lib/api/client'
+import { useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { MultiSelect } from "@/components/ui/multi-select";
+import { toast } from "@/lib/toast";
+import client from "@/lib/api/client";
+
+const ROLE_OPTIONS = [
+  { value: "admin", label: "管理员" },
+  { value: "operator", label: "操作员" },
+  { value: "viewer", label: "查看者" },
+];
+
+const userSchema = z.object({
+  username: z.string().min(1, "请输入用户名"),
+  email: z.string().min(1, "请输入邮箱").email("请输入正确的邮箱"),
+  phone: z.string().optional(),
+  department: z.string().optional(),
+  roleIds: z.array(z.string()),
+});
+
+type UserFormValues = z.infer<typeof userSchema>;
+
+const blankValues: UserFormValues = {
+  username: "",
+  email: "",
+  phone: "",
+  department: "",
+  roleIds: [],
+};
 
 export default function UserFormPage() {
-  const router = useRouter()
-  const params = useParams()
-  const [form] = Form.useForm()
-  const [loading, setLoading] = useState(false)
-  const isEdit = params.id !== 'add'
+  const router = useRouter();
+  const params = useParams();
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
+  const isEdit = id !== "add";
+
+  const form = useForm<UserFormValues>({
+    resolver: zodResolver(userSchema),
+    defaultValues: blankValues,
+    mode: "onBlur",
+  });
 
   useEffect(() => {
-    if (params.id === 'add') return
-
-    let cancelled = false
+    if (!isEdit) return;
+    let cancelled = false;
     const load = async () => {
       try {
-        const response = await client.get(`/users/${params.id}`)
-        if (!cancelled) form.setFieldsValue(response.data.data)
-      } catch (error) {
-        if (!cancelled) message.error('加载用户失败')
+        const response = await client.get("/users/" + id);
+        if (cancelled) return;
+        const data = response.data.data as Partial<UserFormValues>;
+        form.reset({
+          username: data.username ?? "",
+          email: data.email ?? "",
+          phone: data.phone ?? "",
+          department: data.department ?? "",
+          roleIds: data.roleIds ?? [],
+        });
+      } catch {
+        if (!cancelled) toast.error("加载用户失败");
       }
-    }
-
-    void load()
+    };
+    void load();
     return () => {
-      cancelled = true
-    }
-  }, [params.id, form])
+      cancelled = true;
+    };
+  }, [id, isEdit, form]);
 
-  const onFinish = async (values: any) => {
-    setLoading(true)
+  const onSubmit = form.handleSubmit(async (values) => {
     try {
       if (isEdit) {
-        await client.put(`/users/${params.id}`, values)
-        message.success('更新成功')
+        await client.put("/users/" + id, values);
+        toast.success("更新成功");
       } else {
-        await client.post('/users', values)
-        message.success('创建成功')
+        await client.post("/users", values);
+        toast.success("创建成功");
       }
-      router.push('/users')
-    } catch (error: any) {
-      message.error(error.response?.data?.message || '操作失败')
-    } finally {
-      setLoading(false)
+      router.push("/users");
+    } catch (error) {
+      const message =
+        (error as { response?: { data?: { message?: string } } })?.response?.data
+          ?.message ?? "操作失败";
+      toast.error(message);
     }
-  }
+  });
 
   return (
-    <Card title={isEdit ? '编辑用户' : '新增用户'}>
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={onFinish}
-      >
-        <Form.Item
-          name="username"
-          label="用户名"
-          rules={[{ required: true, message: '请输入用户名' }]}
-        >
-          <Input />
-        </Form.Item>
-        <Form.Item
-          name="email"
-          label="邮箱"
-          rules={[
-            { required: true, message: '请输入邮箱' },
-            { type: 'email', message: '请输入正确的邮箱' },
-          ]}
-        >
-          <Input />
-        </Form.Item>
-        <Form.Item
-          name="phone"
-          label="手机号"
-        >
-          <Input />
-        </Form.Item>
-        <Form.Item
-          name="department"
-          label="部门"
-        >
-          <Input />
-        </Form.Item>
-        <Form.Item
-          name="roleIds"
-          label="角色"
-        >
-          <Select
-            mode="multiple"
-            placeholder="请选择角色"
-            options={[
-              { label: '管理员', value: 'admin' },
-              { label: '操作员', value: 'operator' },
-              { label: '查看者', value: 'viewer' },
-            ]}
-          />
-        </Form.Item>
-        <Form.Item>
-          <Button type="primary" htmlType="submit" loading={loading}>
-            {isEdit ? '更新' : '创建'}
-          </Button>
-          <Button style={{ marginLeft: 8 }} onClick={() => router.push('/users')}>
-            取消
-          </Button>
-        </Form.Item>
-      </Form>
+    <Card className="max-w-2xl">
+      <CardHeader>
+        <CardTitle>{isEdit ? "编辑用户" : "新增用户"}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={onSubmit} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="username"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>用户名</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>邮箱</FormLabel>
+                  <FormControl>
+                    <Input type="email" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>手机号</FormLabel>
+                  <FormControl>
+                    <Input inputMode="tel" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="department"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>部门</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="roleIds"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>角色</FormLabel>
+                  <FormControl>
+                    <MultiSelect
+                      options={ROLE_OPTIONS}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      placeholder="请选择角色"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="flex items-center gap-2">
+              <Button type="submit">保存</Button>
+              <Button type="button" variant="outline" onClick={() => router.push("/users")}>
+                取消
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </CardContent>
     </Card>
-  )
+  );
 }

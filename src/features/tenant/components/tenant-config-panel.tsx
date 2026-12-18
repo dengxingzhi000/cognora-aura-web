@@ -119,10 +119,10 @@ export function TenantConfigPanel({ tenantId }: { tenantId: string }) {
 
       <section className="space-y-2">
         <div className="flex items-center gap-2">
-          <span className="text-[12px] font-medium">平台级默认配置</span>
+          <span className="text-xs font-medium">平台级默认配置</span>
           <Badge variant="secondary">平台级 · 只读</Badge>
         </div>
-        <p className="text-muted-foreground text-[11px]">
+        <p className="text-muted-foreground text-xs">
           由平台维护，租户侧不可修改；租户覆盖项优先于平台默认值。
         </p>
 
@@ -145,7 +145,7 @@ export function TenantConfigPanel({ tenantId }: { tenantId: string }) {
               {platform.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell>{item.configCategory ?? "-"}</TableCell>
-                  <TableCell className="font-mono text-[11px]">
+                  <TableCell className="font-mono text-xs">
                     {item.configKey}
                   </TableCell>
                   <TableCell className="max-w-[280px] truncate">
@@ -165,7 +165,7 @@ export function TenantConfigPanel({ tenantId }: { tenantId: string }) {
       <section className="space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-[12px] font-medium">租户覆盖配置</span>
+            <span className="text-xs font-medium">租户覆盖配置</span>
             <Badge variant="info">可编辑</Badge>
           </div>
           <PermissionGate
@@ -177,7 +177,7 @@ export function TenantConfigPanel({ tenantId }: { tenantId: string }) {
             </Button>
           </PermissionGate>
         </div>
-        <p className="text-muted-foreground text-[11px]">
+        <p className="text-muted-foreground text-xs">
           同名配置键的租户覆盖值优先于平台默认值；键在租户内唯一。
         </p>
 
@@ -201,7 +201,7 @@ export function TenantConfigPanel({ tenantId }: { tenantId: string }) {
               {tenantRows.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell>{item.configCategory ?? "-"}</TableCell>
-                  <TableCell className="font-mono text-[11px]">
+                  <TableCell className="font-mono text-xs">
                     {item.configKey}
                   </TableCell>
                   <TableCell className="max-w-[280px] truncate">
@@ -258,7 +258,7 @@ export function TenantConfigPanel({ tenantId }: { tenantId: string }) {
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label className="mb-1.5 text-[12px]">分类</Label>
+              <Label className="mb-1.5 text-xs">分类</Label>
               <Input
                 value={form.configCategory}
                 onChange={(event) =>
@@ -267,7 +267,7 @@ export function TenantConfigPanel({ tenantId }: { tenantId: string }) {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">配置键</Label>
+              <Label className="mb-1.5 text-xs">配置键</Label>
               <Input
                 value={form.configKey}
                 onChange={(event) =>
@@ -276,7 +276,7 @@ export function TenantConfigPanel({ tenantId }: { tenantId: string }) {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">值类型</Label>
+              <Label className="mb-1.5 text-xs">值类型</Label>
               <Select
                 value={form.valueType}
                 onValueChange={(value) => setForm({ ...form, valueType: value })}
@@ -293,7 +293,7 @@ export function TenantConfigPanel({ tenantId }: { tenantId: string }) {
               </Select>
             </div>
             <div className="sm:col-span-2">
-              <Label className="mb-1.5 text-[12px]">配置值</Label>
+              <Label className="mb-1.5 text-xs">配置值</Label>
               <Textarea
                 rows={3}
                 value={form.configValue}
@@ -303,7 +303,7 @@ export function TenantConfigPanel({ tenantId }: { tenantId: string }) {
               />
             </div>
             <div className="sm:col-span-2">
-              <Label className="mb-1.5 text-[12px]">说明</Label>
+              <Label className="mb-1.5 text-xs">说明</Label>
               <Input
                 value={form.description}
                 onChange={(event) =>

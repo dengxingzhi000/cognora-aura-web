@@ -7,7 +7,7 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 import { Plus, Search, UserPlus, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -93,33 +93,33 @@ export default function GroupBuyManage() {
     mutationFn: (payload: CreateGroupBuyPayload) =>
       promotionApi.groups.create(payload),
     onSuccess: (group) => {
-      message.success("拼团已发起");
+      toast.success("拼团已发起");
       setCreateOpen(false);
       setCreateForm(emptyCreateForm);
       upsertGroup(group);
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const lookupGroup = useMutation({
     mutationFn: (groupBuyId: number) => promotionApi.groups.get(groupBuyId),
     onSuccess: (group) => {
-      message.success(`已加载拼团 ${group.id}`);
+      toast.success(`已加载拼团 ${group.id}`);
       upsertGroup(group);
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const joinGroup = useMutation({
     mutationFn: (userId: number) =>
       promotionApi.groups.join(joinTarget!.id, userId),
     onSuccess: (group) => {
-      message.success("参团成功");
+      toast.success("参团成功");
       setJoinTarget(null);
       setJoinUserId("");
       upsertGroup(group);
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const columns = useMemo(
@@ -128,25 +128,25 @@ export default function GroupBuyManage() {
         columnHelper.accessor("id", {
           header: "拼团 ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("activityId", {
           header: "活动 ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("productId", {
           header: "商品 ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("skuId", {
           header: "SKU ID",
           cell: (info) => (
-            <span className="font-mono text-[11px]">{info.getValue()}</span>
+            <span className="font-mono text-xs">{info.getValue()}</span>
           ),
         }),
         columnHelper.accessor("groupPrice", {
@@ -167,7 +167,7 @@ export default function GroupBuyManage() {
         columnHelper.accessor("expireTime", {
           header: "失效时间",
           cell: (info) => (
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               {formatDateTime(info.getValue())}
             </span>
           ),
@@ -224,7 +224,7 @@ export default function GroupBuyManage() {
   const submitLookup = () => {
     const groupBuyId = toNumberOrUndefined(lookupId);
     if (groupBuyId === undefined) {
-      message.error("请输入有效的拼团 ID");
+      toast.error("请输入有效的拼团 ID");
       return;
     }
     lookupGroup.mutate(groupBuyId);
@@ -478,16 +478,16 @@ export default function GroupBuyManage() {
               <TableBody>
                 {membersQuery.data!.map((member) => (
                   <TableRow key={member.id}>
-                    <TableCell className="font-mono text-[11px]">
+                    <TableCell className="font-mono text-xs">
                       {member.userId}
                     </TableCell>
                     <TableCell className="text-center tabular-nums">
                       {member.status ?? "—"}
                     </TableCell>
-                    <TableCell className="font-mono text-[11px]">
+                    <TableCell className="font-mono text-xs">
                       {member.orderNo || "—"}
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-[11px]">
+                    <TableCell className="text-muted-foreground text-xs">
                       {formatDateTime(member.joinedAt)}
                     </TableCell>
                   </TableRow>

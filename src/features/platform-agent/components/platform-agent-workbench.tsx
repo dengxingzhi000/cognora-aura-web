@@ -94,7 +94,7 @@ export function PlatformAgentWorkbench() {
                   disabled={!access[item.key]}
                   tabIndex={active ? 0 : -1}
                   className={cn(
-                    "flex h-10 items-center gap-2 rounded-md px-3 text-[12px] font-medium whitespace-nowrap transition-colors focus-visible:ring-[var(--color-ring)]/50 focus-visible:ring-[3px] focus-visible:outline-none sm:px-4",
+                    "flex h-10 items-center gap-2 rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-[var(--color-ring)]/50 focus-visible:ring-[3px] focus-visible:outline-none sm:px-4",
                     active
                       ? "bg-[var(--color-primary-soft)] text-[var(--color-primary-text)] border border-[var(--color-primary)]/15"
                       : "text-muted-foreground hover:bg-sunken hover:text-foreground border border-transparent",

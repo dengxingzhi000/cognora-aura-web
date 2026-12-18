@@ -1,6 +1,6 @@
 'use client'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { message } from 'antd'
+import { toast } from "@/lib/toast";
 import { userService } from '../services/user.service'
 import type {
   BatchUserMode,
@@ -26,18 +26,18 @@ export function useUserDetail(id: string) {
 }
 export function useCreateUser() {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: (data: Parameters<typeof userService.create>[0]) => userService.create(data), onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); message.success('创建成功') } })
+  return useMutation({ mutationFn: (data: Parameters<typeof userService.create>[0]) => userService.create(data), onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); toast.success('创建成功') } })
 }
 export function useUpdateUser() {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: ({ id, data }: { id: string; data: Parameters<typeof userService.update>[1] }) => userService.update(id, data), onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); message.success('更新成功') } })
+  return useMutation({ mutationFn: ({ id, data }: { id: string; data: Parameters<typeof userService.update>[1] }) => userService.update(id, data), onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); toast.success('更新成功') } })
 }
 export function useDeleteUser() {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: (id: string) => userService.delete(id), onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); message.success('删除成功') } })
+  return useMutation({ mutationFn: (id: string) => userService.delete(id), onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); toast.success('删除成功') } })
 }
 export function useResetUserPassword() {
-  return useMutation({ mutationFn: (id: string) => userService.resetPassword(id), onSuccess: () => { message.success('密码已重置') } })
+  return useMutation({ mutationFn: (id: string) => userService.resetPassword(id), onSuccess: () => { toast.success('密码已重置') } })
 }
 export function useLockUser() {
   const qc = useQueryClient()
@@ -48,22 +48,22 @@ export function useLockUser() {
       reason?: string
       durationMinutes?: number
     }) => userService.lock(id, lock, { reason, durationMinutes }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); message.success('状态已更新') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); toast.success('状态已更新') },
   })
 }
 export function useDisableUser() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) => userService.disable(id, reason),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); message.success('账号已禁用') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); toast.success('账号已禁用') },
   })
 }
 export function useGrantUserRoles() {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: ({ id, roleIds }: { id: string; roleIds: string[] }) => userService.grantRoles(id, roleIds), onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); message.success('角色已更新') } })
+  return useMutation({ mutationFn: ({ id, roleIds }: { id: string; roleIds: string[] }) => userService.grantRoles(id, roleIds), onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); toast.success('角色已更新') } })
 }
 export function useForceLogoutUser() {
-  return useMutation({ mutationFn: ({ id, reason }: { id: string; reason: string }) => userService.forceLogout(id, reason), onSuccess: () => { message.success('用户已强制下线') } })
+  return useMutation({ mutationFn: ({ id, reason }: { id: string; reason: string }) => userService.forceLogout(id, reason), onSuccess: () => { toast.success('用户已强制下线') } })
 }
 export function useUserStatistics(id: string | null) {
   return useQuery({ queryKey: ['users', 'statistics', id], queryFn: () => userService.statistics(id as string), enabled: !!id })
@@ -79,7 +79,7 @@ export function useBatchUserOperation() {
     }): Promise<BatchUserResult> => userService.batch(input.mode, input),
     onSuccess: (result) => {
       qc.invalidateQueries({ queryKey: ['users'] })
-      message.success(`已处理 ${result.succeeded} 个用户`)
+      toast.success(`已处理 ${result.succeeded} 个用户`)
     },
   })
 }
@@ -94,7 +94,7 @@ export function useImportUsers() {
     mutationFn: (input: { file: File; dryRun: boolean }): Promise<UserImportSummary> =>
       userService.importUsers(input),
     onSuccess: (result) => {
-      if (!result.failed) message.success(`已导入 ${result.created} 个用户`)
+      if (!result.failed) toast.success(`已导入 ${result.created} 个用户`)
       qc.invalidateQueries({ queryKey: ['users'] })
     },
   })
@@ -129,7 +129,7 @@ export function useRevokeUserSession() {
     mutationFn: (input: { id: string; sessionId: string; reason?: string }) =>
       userService.revokeSession(input.id, input.sessionId, input.reason),
     onSuccess: () => {
-      message.success('会话已下线')
+      toast.success('会话已下线')
       qc.invalidateQueries({ queryKey: ['users', 'sessions'] })
     },
   })

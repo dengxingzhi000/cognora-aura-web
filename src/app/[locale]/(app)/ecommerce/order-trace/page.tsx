@@ -1,8 +1,9 @@
 "use client";
 
+import { TableLoading } from "@/components/ui/table-shell";
 import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 import { Search } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -89,11 +90,11 @@ export default function OrderTracePage() {
         paidAt: new Date().toISOString(),
       }),
     onSuccess: () => {
-      message.success("支付记录已登记");
+      toast.success("支付记录已登记");
       setPaymentForm(PAYMENT_FORM);
       invalidate();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const recordLogistics = useMutation({
@@ -106,11 +107,11 @@ export default function OrderTracePage() {
         shippedAt: new Date().toISOString(),
       }),
     onSuccess: () => {
-      message.success("运单已登记");
+      toast.success("运单已登记");
       setLogisticsForm(LOGISTICS_FORM);
       invalidate();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const appendState = useMutation({
@@ -122,11 +123,11 @@ export default function OrderTracePage() {
         reason: stateForm.reason.trim() || undefined,
       }),
     onSuccess: () => {
-      message.success("状态流转已追加");
+      toast.success("状态流转已追加");
       setStateForm(STATE_FORM);
       invalidate();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const appendEvent = useMutation({
@@ -143,11 +144,11 @@ export default function OrderTracePage() {
       });
     },
     onSuccess: () => {
-      message.success("事件已追加");
+      toast.success("事件已追加");
       setEventForm(EVENT_FORM);
       invalidate();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const createSplit = useMutation({
@@ -158,11 +159,11 @@ export default function OrderTracePage() {
         splitReason: splitForm.splitReason.trim() || undefined,
       }),
     onSuccess: () => {
-      message.success("拆单关系已登记");
+      toast.success("拆单关系已登记");
       setSplitForm(SPLIT_FORM);
       invalidate();
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   return (
@@ -193,7 +194,7 @@ export default function OrderTracePage() {
               查询
             </Button>
           </form>
-          <span className="text-muted-foreground text-[11px]">
+          <span className="text-muted-foreground text-xs">
             当前订单：{orderNo || "—"}
           </span>
         </TableToolbar>
@@ -512,15 +513,15 @@ function Section({
   return (
     <section className="space-y-2">
       <div className="flex items-center gap-2">
-        <Label className="text-[13px] font-semibold">{title}</Label>
+        <Label className="text-sm font-semibold">{title}</Label>
         <Badge variant="secondary">{count}</Badge>
       </div>
       {loading ? (
-        <p className="text-muted-foreground text-[12px]">加载中…</p>
+        <TableLoading className="p-0" rows={3} />
       ) : error ? (
-        <p className="text-destructive text-[12px]">加载失败：{error}</p>
+        <p className="text-destructive text-xs">加载失败：{error}</p>
       ) : count === 0 ? (
-        <TableEmpty className="py-6 text-[12px]">暂无记录</TableEmpty>
+        <TableEmpty className="py-6 text-xs">暂无记录</TableEmpty>
       ) : (
         children
       )}
@@ -542,7 +543,7 @@ function SimpleTable({ head, rows }: { head: string[]; rows: string[][] }) {
         {rows.map((row, index) => (
           <TableRow key={`${row[0]}-${index}`}>
             {row.map((cell, cellIndex) => (
-              <TableCell key={`${cellIndex}-${cell}`} className="text-[12px]">
+              <TableCell key={`${cellIndex}-${cell}`} className="text-xs">
                 {cell}
               </TableCell>
             ))}

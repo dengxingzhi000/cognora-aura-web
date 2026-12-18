@@ -1,48 +1,41 @@
 'use client'
 
-import { Layout } from 'antd'
 import AppHeader from './header'
 import AppSidebar from './sidebar'
-
-const { Content } = Layout
 
 interface AdminShellProps {
   children: React.ReactNode
 }
 
+/**
+ * Vercel dashboard frame: the sidebar owns the full window height (workspace
+ * switcher top-left, account row bottom-left) and the content column owns its
+ * own top bar and scroll container.
+ */
 export default function AdminShell({ children }: AdminShellProps) {
   return (
-    <Layout
+    <div
       suppressHydrationWarning
-      style={{ minHeight: '100vh', background: 'var(--color-bg-layout)' }}
+      className="flex h-screen overflow-hidden bg-[var(--color-bg-layout)]"
     >
       <AppSidebar />
-      <Layout
-        suppressHydrationWarning
-        style={{ background: 'var(--color-bg-layout)' }}
-      >
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader />
-        <Content
+        <main
           suppressHydrationWarning
-          style={{
-            padding: 'var(--content-padding)',
-            minHeight: 'calc(100vh - var(--header-height))',
-            background: 'var(--color-bg-layout)',
-          }}
+          className="min-h-0 flex-1 overflow-y-auto bg-[var(--color-bg-layout)]"
         >
-          {/* Data screens stay readable on ultrawide monitors instead of
-              stretching edge to edge. */}
           <div
+            className="mx-auto w-full"
             style={{
-              width: '100%',
               maxWidth: 'var(--content-max-width)',
-              margin: '0 auto',
+              padding: 'var(--content-padding)',
             }}
           >
             {children}
           </div>
-        </Content>
-      </Layout>
-    </Layout>
+        </main>
+      </div>
+    </div>
   )
 }

@@ -43,7 +43,7 @@ function MetricBar({ value, tone = "primary" }: { value: number; tone?: "primary
           style={{ width: percent(normalized) }}
         />
       </div>
-      <span className="w-9 text-right font-mono text-[10px] tabular-nums">{percent(normalized)}</span>
+      <span className="w-9 text-right font-mono text-xs tabular-nums">{percent(normalized)}</span>
     </div>
   );
 }
@@ -71,7 +71,7 @@ export function AssistanceDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold">{t("assistance.dashboard.title")}</h2>
-          <p className="text-muted-foreground mt-1 text-[11px]">
+          <p className="text-muted-foreground mt-1 text-xs">
             {t("assistance.dashboard.description")}
           </p>
         </div>
@@ -89,14 +89,14 @@ export function AssistanceDashboard() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="gap-3 py-4">
           <CardHeader className="px-4">
-            <CardTitle className="flex items-center gap-2 text-[12px]">
+            <CardTitle className="flex items-center gap-2 text-xs">
               <Activity className="size-3.5" />
               {t("assistance.dashboard.feedbackCoverage")}
             </CardTitle>
           </CardHeader>
           <CardContent className="px-4">
             <p className="text-2xl font-semibold">{percent(data.coverage.feedback_coverage)}</p>
-            <p className="text-muted-foreground mt-1 text-[10px]">
+            <p className="text-muted-foreground mt-1 text-xs">
               {t("assistance.dashboard.feedbackCount", {
                 feedback: data.coverage.feedback,
                 predictions: data.coverage.predictions,
@@ -106,14 +106,14 @@ export function AssistanceDashboard() {
         </Card>
         <Card className="gap-3 py-4">
           <CardHeader className="px-4">
-            <CardTitle className="flex items-center gap-2 text-[12px]">
+            <CardTitle className="flex items-center gap-2 text-xs">
               <BookOpen className="size-3.5" />
               {t("assistance.dashboard.knowledgeHelpful")}
             </CardTitle>
           </CardHeader>
           <CardContent className="px-4">
             <p className="text-2xl font-semibold">{percent(data.coverage.knowledge_helpful_rate)}</p>
-            <p className="text-muted-foreground mt-1 text-[10px]">
+            <p className="text-muted-foreground mt-1 text-xs">
               {t("assistance.dashboard.knowledgeFeedbackCount", {
                 count: data.coverage.knowledge_feedback,
               })}
@@ -122,7 +122,7 @@ export function AssistanceDashboard() {
         </Card>
         <Card className="gap-3 py-4">
           <CardHeader className="px-4">
-            <CardTitle className="flex items-center gap-2 text-[12px]">
+            <CardTitle className="flex items-center gap-2 text-xs">
               <Activity className="size-3.5" />
               {t("assistance.dashboard.drift")}
             </CardTitle>
@@ -139,23 +139,23 @@ export function AssistanceDashboard() {
                   : t("assistance.dashboard.stable")}
               </Badge>
             </div>
-            <p className="text-muted-foreground mt-1 text-[10px]">
+            <p className="text-muted-foreground mt-1 text-xs">
               {t("assistance.dashboard.liveCount", { count: data.model.live_count })}
             </p>
           </CardContent>
         </Card>
         <Card className="gap-3 py-4">
           <CardHeader className="px-4">
-            <CardTitle className="flex items-center gap-2 text-[12px]">
+            <CardTitle className="flex items-center gap-2 text-xs">
               <ShieldCheck className="size-3.5" />
               {t("assistance.dashboard.model")}
             </CardTitle>
           </CardHeader>
           <CardContent className="px-4">
-            <p className="truncate font-mono text-[13px] font-semibold">
+            <p className="truncate font-mono text-sm font-semibold">
               {data.model.model_version}
             </p>
-            <p className="text-muted-foreground mt-1 text-[10px]">
+            <p className="text-muted-foreground mt-1 text-xs">
               {t("assistance.dashboard.threshold", {
                 value: Math.round(data.model.threshold * 100),
               })}
@@ -167,8 +167,8 @@ export function AssistanceDashboard() {
       <Card className="gap-4 py-4">
         <CardHeader className="flex flex-row items-center justify-between px-4">
           <div>
-            <CardTitle className="text-[13px]">{t("assistance.dashboard.slices")}</CardTitle>
-            <CardDescription className="text-[11px]">
+            <CardTitle className="text-sm">{t("assistance.dashboard.slices")}</CardTitle>
+            <CardDescription className="text-xs">
               {t("assistance.dashboard.slicesDescription")}
             </CardDescription>
           </div>
@@ -178,7 +178,7 @@ export function AssistanceDashboard() {
                 key={item}
                 size="sm"
                 variant="ghost"
-                className={cn("h-7 px-2 text-[10px]", dimension === item && "bg-card border")}
+                className={cn("h-7 px-2 text-xs", dimension === item && "bg-card border")}
                 aria-pressed={dimension === item}
                 onClick={() => setDimension(item)}
               >
@@ -203,11 +203,11 @@ export function AssistanceDashboard() {
                 <TableBody>
                   {slices.map(([key, metric]) => (
                     <TableRow key={key}>
-                      <TableCell className="font-mono text-[11px]">{key}</TableCell>
+                      <TableCell className="font-mono text-xs">{key}</TableCell>
                       <TableCell><MetricBar value={metric.precision} /></TableCell>
                       <TableCell><MetricBar value={metric.recall} tone="success" /></TableCell>
-                      <TableCell className="text-[11px]">{metric.support}</TableCell>
-                      <TableCell className="text-[10px]">
+                      <TableCell className="text-xs">{metric.support}</TableCell>
+                      <TableCell className="text-xs">
                         FP {metric.false_positives} / FN {metric.false_negatives}
                       </TableCell>
                     </TableRow>
@@ -216,7 +216,7 @@ export function AssistanceDashboard() {
               </Table>
             </div>
           ) : (
-            <p className="text-muted-foreground px-4 text-[11px]">
+            <p className="text-muted-foreground px-4 text-xs">
               {t("assistance.dashboard.noSlices")}
             </p>
           )}
@@ -225,14 +225,14 @@ export function AssistanceDashboard() {
 
       <Card className="gap-3 py-4">
         <CardHeader className="px-4">
-          <CardTitle className="text-[13px]">{t("assistance.dashboard.topKnowledge")}</CardTitle>
+          <CardTitle className="text-sm">{t("assistance.dashboard.topKnowledge")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 px-4">
           {data.knowledge.top_articles.length ? (
             data.knowledge.top_articles.map((article) => (
               <div key={article.article_id} className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[11px] font-medium">{article.title || article.article_id}</p>
+                  <p className="truncate text-xs font-medium">{article.title || article.article_id}</p>
                   <progress
                     className="agent-progress mt-1 h-1.5 w-full"
                     max={Math.max(...data.knowledge.top_articles.map((item) => item.recommendations), 1)}
@@ -240,13 +240,13 @@ export function AssistanceDashboard() {
                     aria-label={article.title || article.article_id}
                   />
                 </div>
-                <span className="text-muted-foreground font-mono text-[10px]">
+                <span className="text-muted-foreground font-mono text-xs">
                   {article.recommendations}
                 </span>
               </div>
             ))
           ) : (
-            <p className="text-muted-foreground text-[11px]">{t("assistance.dashboard.noKnowledge")}</p>
+            <p className="text-muted-foreground text-xs">{t("assistance.dashboard.noKnowledge")}</p>
           )}
         </CardContent>
       </Card>

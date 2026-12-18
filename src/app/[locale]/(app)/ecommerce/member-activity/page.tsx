@@ -19,7 +19,7 @@ const favoriteColumns: CrudColumn<Favorite>[] = [
     key: "userId",
     header: "用户 ID",
     render: (row) => (
-      <span className="font-mono text-[11px]">{row.userId}</span>
+      <span className="font-mono text-xs">{row.userId}</span>
     ),
   },
   {
@@ -36,7 +36,7 @@ const historyColumns: CrudColumn<BrowsingHistory>[] = [
     key: "userId",
     header: "用户 ID",
     render: (row) => (
-      <span className="font-mono text-[11px]">{row.userId}</span>
+      <span className="font-mono text-xs">{row.userId}</span>
     ),
   },
   {
@@ -81,7 +81,7 @@ export default function MemberActivityPage() {
           <Search />
           查询
         </Button>
-        <span className="text-muted-foreground text-[11px]">
+        <span className="text-muted-foreground text-xs">
           当前用户：{userId || "全部"}
         </span>
       </form>

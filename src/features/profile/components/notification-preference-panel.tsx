@@ -223,7 +223,7 @@ export default function NotificationPreferencePanel() {
                 <tr key={type.code} className="border-border border-b last:border-b-0">
                   <td className="py-3 pr-4">
                     <p className="text-sm font-medium">{type.label}</p>
-                    <p className="text-muted-foreground text-[11px]">
+                    <p className="text-muted-foreground text-xs">
                       {type.code}
                       {DEFAULT_ENABLED[type.code] ? "" : " · 默认关闭"}
                     </p>
@@ -257,7 +257,7 @@ export default function NotificationPreferencePanel() {
                             type="button"
                             disabled={!userId}
                             onClick={() => openQuietHours(type, channel, existing)}
-                            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-[10px] transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <Clock3 className="size-3" />
                             {quietLabel}

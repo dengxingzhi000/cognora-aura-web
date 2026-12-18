@@ -5,7 +5,7 @@ import dayjs from "dayjs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Eye, Search, X } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge, type StatusType } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
@@ -44,10 +44,10 @@ import type { Order, OrderStatus } from "../types";
 const PAGE_SIZE = 20;
 const ALL = "__all__";
 
-const statusVariant: Record<
-  OrderStatus,
-  "success" | "warning" | "info" | "destructive" | "secondary"
-> = {
+// 业务状态 → 语义色只在这一层发生；UI 只认 StatusType,不认订单枚举。
+// 六个"进行中"的状态共用一个 info 色是正确的:它们的差别由标签文字表达,
+// 不靠色相区分——规范禁止用颜色单独承载业务状态。
+const orderStatusTone: Record<OrderStatus, StatusType> = {
   PENDING_PAYMENT: "warning",
   PAID: "info",
   PENDING_SHIP: "info",
@@ -55,28 +55,15 @@ const statusVariant: Record<
   IN_TRANSIT: "info",
   DELIVERED: "info",
   COMPLETED: "success",
-  CANCELLED: "secondary",
-  REFUNDING: "destructive",
-  REFUNDED: "destructive",
-};
-
-const statusAccent: Record<OrderStatus, string> = {
-  PENDING_PAYMENT: "var(--color-warning)",
-  PAID: "var(--color-info)",
-  PENDING_SHIP: "var(--color-info)",
-  SHIPPED: "var(--color-info)",
-  IN_TRANSIT: "var(--color-info)",
-  DELIVERED: "var(--color-info)",
-  COMPLETED: "var(--color-success)",
-  CANCELLED: "var(--color-border-strong)",
-  REFUNDING: "var(--color-error)",
-  REFUNDED: "var(--color-error)",
+  CANCELLED: "neutral",
+  REFUNDING: "danger",
+  REFUNDED: "danger",
 };
 
 const currency = (value: number) => `¥${value.toLocaleString()}`;
 
 const isOrderStatus = (value: string | null): value is OrderStatus =>
-  value !== null && Object.hasOwn(statusVariant, value);
+  value !== null && Object.hasOwn(orderStatusTone, value);
 
 export default function OrderList() {
   const router = useRouter();
@@ -175,7 +162,7 @@ export default function OrderList() {
           </form>
 
           {(startTime || endTime) && (
-            <span className="text-muted-foreground bg-sunken inline-flex items-center gap-1 rounded-full border border-[var(--color-border-secondary)] px-2 py-0.5 text-[10px]">
+            <span className="text-muted-foreground bg-sunken inline-flex items-center gap-1 rounded-full border border-[var(--color-border-secondary)] px-2 py-0.5 text-xs">
               区间{" "}
               {startTime ? dayjs(startTime).format("MM-DD HH:mm") : "不限"} ~{" "}
               {endTime ? dayjs(endTime).format("MM-DD HH:mm") : "不限"}
@@ -212,7 +199,7 @@ export default function OrderList() {
                 ))}
               </SelectContent>
             </Select>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {total} 张订单
             </span>
           </TableToolbarEnd>
@@ -238,18 +225,15 @@ export default function OrderList() {
               {rows.map((order: Order) => (
                 <TableRow key={order.id}>
                   <TableCell>
-                    <div
-                      className="border-l-4 pl-2"
-                      style={{ borderLeftColor: statusAccent[order.status] }}
-                    >
+                    <div>
                       <button
                         type="button"
-                        className="text-foreground font-mono text-[12px] font-semibold hover:text-[var(--color-primary-text)] hover:underline"
+                        className="text-foreground font-mono text-xs font-semibold hover:text-[var(--color-primary-text)] hover:underline"
                         onClick={() => router.push(`/order/${order.id}`)}
                       >
                         {order.orderNo}
                       </button>
-                      <div className="text-muted-foreground mt-0.5 text-[10px]">
+                      <div className="text-muted-foreground mt-0.5 text-xs">
                         下单用户 {order.username || "-"}
                       </div>
                     </div>
@@ -261,9 +245,10 @@ export default function OrderList() {
                     {currency(order.payableAmount)}
                   </TableCell>
                   <TableCell className="text-center">
-                    <Badge variant={statusVariant[order.status]}>
-                      {order.statusLabel}
-                    </Badge>
+                    <StatusBadge
+                      status={orderStatusTone[order.status]}
+                      label={order.statusLabel}
+                    />
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {order.createdAt}

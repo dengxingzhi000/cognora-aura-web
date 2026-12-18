@@ -190,8 +190,8 @@ export function BrowserAutomation({ canReadCapabilities }: { canReadCapabilities
                 <Globe2 className="size-4" />
               </span>
               <div>
-                <h2 className="text-[13px] font-semibold">{t("browser.formTitle")}</h2>
-                <p className="text-muted-foreground text-[10px]">{t("browser.formDescription")}</p>
+                <h2 className="text-sm font-semibold">{t("browser.formTitle")}</h2>
+                <p className="text-muted-foreground text-xs">{t("browser.formDescription")}</p>
               </div>
             </div>
           </div>
@@ -201,13 +201,13 @@ export function BrowserAutomation({ canReadCapabilities }: { canReadCapabilities
               <AgentError error={capabilities.error} onRetry={() => void capabilities.refetch()} />
             ) : null}
             {!canReadCapabilities ? (
-              <p className="text-muted-foreground bg-sunken rounded-md px-3 py-2 text-[10px] leading-4">
+              <p className="text-muted-foreground bg-sunken rounded-md px-3 py-2 text-xs leading-4">
                 {t("permissions.agentRequired")}
               </p>
             ) : null}
 
             <div>
-              <Label htmlFor="agent-workflow" className="mb-1.5 text-[11px]">{t("browser.workflow")}</Label>
+              <Label htmlFor="agent-workflow" className="mb-1.5 text-xs">{t("browser.workflow")}</Label>
               {workflows.length ? (
                 <Select value={selectedWorkflow} onValueChange={setWorkflow}>
                   <SelectTrigger id="agent-workflow" className="w-full">
@@ -228,13 +228,13 @@ export function BrowserAutomation({ canReadCapabilities }: { canReadCapabilities
                 />
               )}
               {workflowDescription ? (
-                <p className="text-muted-foreground mt-1.5 text-[10px] leading-4">{workflowDescription}</p>
+                <p className="text-muted-foreground mt-1.5 text-xs leading-4">{workflowDescription}</p>
               ) : null}
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
               <div>
-                <Label htmlFor="agent-target-system" className="mb-1.5 text-[11px]">{t("browser.targetSystem")}</Label>
+                <Label htmlFor="agent-target-system" className="mb-1.5 text-xs">{t("browser.targetSystem")}</Label>
                 <Input
                   id="agent-target-system"
                   value={system}
@@ -243,7 +243,7 @@ export function BrowserAutomation({ canReadCapabilities }: { canReadCapabilities
                 />
               </div>
               <div>
-                <Label htmlFor="agent-target-url" className="mb-1.5 text-[11px]">{t("browser.targetUrl")}</Label>
+                <Label htmlFor="agent-target-url" className="mb-1.5 text-xs">{t("browser.targetUrl")}</Label>
                 <Input
                   id="agent-target-url"
                   type="url"
@@ -255,19 +255,19 @@ export function BrowserAutomation({ canReadCapabilities }: { canReadCapabilities
             </div>
 
             <div>
-              <Label htmlFor="agent-input" className="mb-1.5 text-[11px]">{t("browser.inputJson")}</Label>
+              <Label htmlFor="agent-input" className="mb-1.5 text-xs">{t("browser.inputJson")}</Label>
               <Textarea
                 id="agent-input"
                 value={input}
                 rows={6}
-                className="font-mono text-[11px] leading-5"
+                className="font-mono text-xs leading-5"
                 spellCheck={false}
                 onChange={(event) => setInput(event.target.value)}
               />
             </div>
 
             <div>
-              <Label htmlFor="agent-execution-mode" className="mb-1.5 text-[11px]">{t("browser.executionMode")}</Label>
+              <Label htmlFor="agent-execution-mode" className="mb-1.5 text-xs">{t("browser.executionMode")}</Label>
               <Select value={executionMode} onValueChange={(value) => setExecutionMode(value as BrowserExecutionMode)}>
                 <SelectTrigger id="agent-execution-mode" className="w-full">
                   <SelectValue />
@@ -278,22 +278,22 @@ export function BrowserAutomation({ canReadCapabilities }: { canReadCapabilities
                 </SelectContent>
               </Select>
               {capabilities.data?.browser.approvalRequiredForSensitiveActions ? (
-                <p className="text-muted-foreground mt-1.5 flex items-start gap-1.5 text-[10px] leading-4">
+                <p className="text-muted-foreground mt-1.5 flex items-start gap-1.5 text-xs leading-4">
                   <ShieldCheck className="mt-0.5 size-3 shrink-0" />
                   {t("browser.sensitiveApprovalHint")}
                 </p>
               ) : null}
             </div>
 
-            {formError ? <p role="alert" className="text-[var(--color-error-text)] text-[11px]">{formError}</p> : null}
+            {formError ? <p role="alert" className="text-[var(--color-error-text)] text-xs">{formError}</p> : null}
             {createTask.error ? <AgentError error={createTask.error} /> : null}
             {createdTaskId ? (
-              <p role="status" className="text-[var(--color-success-text)] text-[11px]">
+              <p role="status" className="text-[var(--color-success-text)] text-xs">
                 {t("browser.created", { taskId: createdTaskId })}
               </p>
             ) : null}
             {!canCreate ? (
-              <p className="text-muted-foreground text-[10px]">{t("permissions.browserCreateRequired")}</p>
+              <p className="text-muted-foreground text-xs">{t("permissions.browserCreateRequired")}</p>
             ) : null}
 
             <Button className="w-full" disabled={!canCreate || createTask.isPending} onClick={() => void submit()}>
@@ -306,7 +306,7 @@ export function BrowserAutomation({ canReadCapabilities }: { canReadCapabilities
         <TablePanel>
           <TableToolbar>
             <div className="flex items-center gap-2">
-              <h2 className="text-[13px] font-semibold">{t("browser.tasksTitle")}</h2>
+              <h2 className="text-sm font-semibold">{t("browser.tasksTitle")}</h2>
               {activeCount ? (
                 <Badge variant="info">
                   <LoaderCircle className="motion-safe:animate-spin" />
@@ -316,7 +316,7 @@ export function BrowserAutomation({ canReadCapabilities }: { canReadCapabilities
             </div>
             <TableToolbarEnd>
               <Select value={status} onValueChange={(value) => { setStatus(value); setPage(1); }}>
-                <SelectTrigger size="sm" className="w-36 text-[11px]" aria-label={t("browser.statusFilter")}>
+                <SelectTrigger size="sm" className="w-36 text-xs" aria-label={t("browser.statusFilter")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -365,9 +365,9 @@ export function BrowserAutomation({ canReadCapabilities }: { canReadCapabilities
                   const id = browserTaskId(task);
                   return (
                     <TableRow key={id || `${browserTaskType(task)}-${index}`}>
-                      <TableCell className="font-mono text-[10px] break-all">{id || "-"}</TableCell>
-                      <TableCell className="text-[11px]">{browserTaskType(task)}</TableCell>
-                      <TableCell className="text-[11px]">{browserTargetSystem(task)}</TableCell>
+                      <TableCell className="font-mono text-xs break-all">{id || "-"}</TableCell>
+                      <TableCell className="text-xs">{browserTaskType(task)}</TableCell>
+                      <TableCell className="text-xs">{browserTargetSystem(task)}</TableCell>
                       <TableCell>
                         <Badge variant={statusVariant(task.status)}>
                           {task.status
@@ -375,12 +375,12 @@ export function BrowserAutomation({ canReadCapabilities }: { canReadCapabilities
                             : "-"}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-[10px]">
+                      <TableCell className="text-xs">
                         {task.executionMode ?? task.execution_mode
                           ? t(`browser.modes.${task.executionMode ?? task.execution_mode}`)
                           : "-"}
                       </TableCell>
-                      <TableCell className="text-[10px]">{formatAgentTime(task.createdAt ?? task.created_at)}</TableCell>
+                      <TableCell className="text-xs">{formatAgentTime(task.createdAt ?? task.created_at)}</TableCell>
                       <TableCell className="text-right">
                         <Button size="sm" variant="ghost" disabled={!id} onClick={() => setSelectedTaskId(id)}>
                           {t("common.details")}
@@ -393,7 +393,7 @@ export function BrowserAutomation({ canReadCapabilities }: { canReadCapabilities
             </Table>
           ) : null}
 
-          <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border-secondary)] px-3 py-2 text-[10px]">
+          <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border-secondary)] px-3 py-2 text-xs">
             <span>{t("browser.total", { count: total })}</span>
             <div className="flex items-center gap-2">
               <span>{t("browser.page", { page, pages: pageCount })}</span>

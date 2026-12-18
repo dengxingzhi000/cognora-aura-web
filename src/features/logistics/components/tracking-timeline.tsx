@@ -18,18 +18,18 @@ export default function TrackingTimeline({ waybillId, events, signTime }: Props)
     <Card className="gap-3 py-4">
       <CardHeader className="px-4">
         <CardTitle>物流轨迹</CardTitle>
-        <div className="text-muted-foreground text-[11px]">
+        <div className="text-muted-foreground text-xs">
           共 {items.length} 条轨迹
           {signTime ? ` · 签收时间 ${signTime}` : ''}
         </div>
       </CardHeader>
       <CardContent className="px-4">
         {query.isLoading && !events ? (
-          <div className="text-muted-foreground py-8 text-center text-[12px]">
+          <div className="text-muted-foreground py-8 text-center text-xs">
             轨迹加载中…
           </div>
         ) : items.length === 0 ? (
-          <div className="text-muted-foreground py-8 text-center text-[12px]">
+          <div className="text-muted-foreground py-8 text-center text-xs">
             暂无物流轨迹
           </div>
         ) : (
@@ -59,20 +59,20 @@ export default function TrackingTimeline({ waybillId, events, signTime }: Props)
                       <span
                         className={
                           latest
-                            ? 'text-[12px] font-semibold text-foreground'
-                            : 'text-[12px] text-foreground'
+                            ? 'text-xs font-semibold text-foreground'
+                            : 'text-xs text-foreground'
                         }
                       >
                         {event.description}
                       </span>
-                      <span className="text-muted-foreground rounded border border-[var(--color-border-secondary)] px-1.5 py-0.5 text-[10px]">
+                      <span className="text-muted-foreground rounded border border-[var(--color-border-secondary)] px-1.5 py-0.5 text-xs">
                         {event.statusLabel}
                       </span>
                     </div>
-                    <div className="text-muted-foreground mt-1 text-[11px]">
+                    <div className="text-muted-foreground mt-1 text-xs">
                       {event.time} · {event.location}
                     </div>
-                    <div className="text-muted-foreground mt-0.5 text-[10px]">
+                    <div className="text-muted-foreground mt-0.5 text-xs">
                       来源：{event.source || '未标注'}
                       {event.operator ? ` · 操作人：${event.operator}` : ''}
                     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 
 import { toApiError } from "@/lib/api/envelope";
 import { approvalApiService } from "@/lib/api/services/approval";
@@ -12,7 +12,7 @@ import type {
   SysPermissionApprovalDTO,
 } from "@/lib/api/contracts/approval";
 
-const fail = (error: unknown) => message.error(toApiError(error).message);
+const fail = (error: unknown) => toast.error(toApiError(error).message);
 
 export function usePendingApprovals(approverId: string) {
   return useQuery({
@@ -43,7 +43,7 @@ export function useApprovePermission() {
       approverName: string;
     }) => approvalApiService.approvePermission(id, approverId, approverName),
     onSuccess: () => {
-      message.success("审批已通过");
+      toast.success("审批已通过");
       qc.invalidateQueries({ queryKey: ["approval"] });
     },
     onError: fail,
@@ -71,7 +71,7 @@ export function useRejectPermission() {
         rejectReason,
       ),
     onSuccess: () => {
-      message.success("审批已驳回");
+      toast.success("审批已驳回");
       qc.invalidateQueries({ queryKey: ["approval"] });
     },
     onError: fail,
@@ -84,7 +84,7 @@ export function useSubmitApproval() {
     mutationFn: (entity: Partial<SysPermissionApprovalDTO>) =>
       approvalApiService.submit(entity),
     onSuccess: () => {
-      message.success("审批申请已提交");
+      toast.success("审批申请已提交");
       qc.invalidateQueries({ queryKey: ["approval"] });
     },
     onError: fail,
@@ -105,7 +105,7 @@ export function useStartProcess() {
     mutationFn: (request: StartProcessRequest) =>
       approvalApiService.startProcess(request),
     onSuccess: () => {
-      message.success("审批流程已发起");
+      toast.success("审批流程已发起");
       qc.invalidateQueries({ queryKey: ["approval"] });
     },
     onError: fail,
@@ -118,7 +118,7 @@ export function useApproveTask() {
     mutationFn: (request: ApproveRequest) =>
       approvalApiService.approveTask(request),
     onSuccess: () => {
-      message.success("待办任务已通过");
+      toast.success("待办任务已通过");
       qc.invalidateQueries({ queryKey: ["approval"] });
     },
     onError: fail,
@@ -131,7 +131,7 @@ export function useRejectTask() {
     mutationFn: (request: RejectRequest) =>
       approvalApiService.rejectTask(request),
     onSuccess: () => {
-      message.success("待办任务已驳回");
+      toast.success("待办任务已驳回");
       qc.invalidateQueries({ queryKey: ["approval"] });
     },
     onError: fail,

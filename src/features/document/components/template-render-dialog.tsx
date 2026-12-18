@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -147,12 +147,12 @@ export function TemplateRenderDialog({
       try {
         const parsed: unknown = JSON.parse(jsonText || "{}");
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-          message.error("变量数据必须是 JSON 对象");
+          toast.error("变量数据必须是 JSON 对象");
           return;
         }
         data = parsed as Record<string, unknown>;
       } catch {
-        message.error("变量数据不是合法的 JSON");
+        toast.error("变量数据不是合法的 JSON");
         return;
       }
     } else {
@@ -162,7 +162,7 @@ export function TemplateRenderDialog({
           !(values[variable.name] ?? variable.defaultValue),
       );
       if (missing) {
-        message.warning(`请填写必填变量：${missing.description || missing.name}`);
+        toast.warning(`请填写必填变量：${missing.description || missing.name}`);
         return;
       }
       data = buildData();
@@ -197,9 +197,9 @@ export function TemplateRenderDialog({
 
         <div className="space-y-3">
           <div>
-            <Label className="mb-1.5 text-[12px]">模板版本</Label>
+            <Label className="mb-1.5 text-xs">模板版本</Label>
             {versionsQuery.isLoading ? (
-              <div className="text-muted-foreground text-[12px]">版本加载中…</div>
+              <div className="text-muted-foreground text-xs">版本加载中…</div>
             ) : versions.length > 0 ? (
               <div className="flex items-center gap-2">
                 <Select value={activeVersionId} onValueChange={selectVersion}>
@@ -222,12 +222,12 @@ export function TemplateRenderDialog({
                 )}
               </div>
             ) : (
-              <div className="text-muted-foreground text-[12px]">
+              <div className="text-muted-foreground text-xs">
                 该模板暂无版本，请先在“管理”中上传模板源文件并发布版本。
               </div>
             )}
             {selectedVersion && !selectedVersion.fileId && (
-              <div className="mt-1 text-[11px] text-[var(--color-warning-text)]">
+              <div className="mt-1 text-xs text-[var(--color-warning-text)]">
                 所选版本未关联模板源文件，无法渲染。
               </div>
             )}
@@ -235,7 +235,7 @@ export function TemplateRenderDialog({
 
           <div className="grid gap-2 sm:grid-cols-2">
             <div>
-              <Label className="mb-1.5 text-[12px]">业务类型</Label>
+              <Label className="mb-1.5 text-xs">业务类型</Label>
               <Input
                 value={businessType}
                 placeholder="例如 PURCHASE_CONTRACT"
@@ -243,7 +243,7 @@ export function TemplateRenderDialog({
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">业务 ID</Label>
+              <Label className="mb-1.5 text-xs">业务 ID</Label>
               <Input
                 value={businessId}
                 placeholder="关联单据 ID（可选）"
@@ -254,10 +254,10 @@ export function TemplateRenderDialog({
 
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <Label className="text-[12px]">
+              <Label className="text-xs">
                 变量数据
                 {variables.length > 0 && !jsonMode && (
-                  <span className="text-muted-foreground ml-1 text-[10px]">
+                  <span className="text-muted-foreground ml-1 text-xs">
                     （按 Schema 生成 {variables.length} 个字段）
                   </span>
                 )}
@@ -265,7 +265,7 @@ export function TemplateRenderDialog({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-6 px-2 text-[11px]"
+                className="h-6 px-2 text-xs"
                 onClick={toggleJsonMode}
               >
                 {jsonMode ? "切换表单模式" : "切换 JSON 模式"}
@@ -275,14 +275,14 @@ export function TemplateRenderDialog({
             {jsonMode ? (
               <Textarea
                 rows={8}
-                className="font-mono text-[11px]"
+                className="font-mono text-xs"
                 value={jsonText}
                 onChange={(event) => setJsonText(event.target.value)}
               />
             ) : variables.length === 0 ? (
               <Textarea
                 rows={6}
-                className="font-mono text-[11px]"
+                className="font-mono text-xs"
                 value={jsonText}
                 placeholder='该版本未关联变量 Schema，可直接填写 JSON，如 {"name": "张三"}'
                 onChange={(event) => {
@@ -295,20 +295,20 @@ export function TemplateRenderDialog({
                 {variables.map((variable) => (
                   <div key={variable.name}>
                     <div className="mb-1 flex items-center gap-1.5">
-                      <span className="font-mono text-[11px]">{variable.name}</span>
+                      <span className="font-mono text-xs">{variable.name}</span>
                       {variable.required && (
-                        <span className="text-[10px] text-[var(--color-error-text)]">
+                        <span className="text-xs text-[var(--color-error-text)]">
                           必填
                         </span>
                       )}
                       {variable.type && (
-                        <span className="text-muted-foreground text-[10px]">
+                        <span className="text-muted-foreground text-xs">
                           {variable.type}
                         </span>
                       )}
                     </div>
                     {variable.description && (
-                      <div className="text-muted-foreground mb-1 text-[10px]">
+                      <div className="text-muted-foreground mb-1 text-xs">
                         {variable.description}
                       </div>
                     )}
@@ -357,7 +357,7 @@ export function TemplateRenderDialog({
           </div>
 
           {result && (
-            <div className="rounded-md border border-[var(--color-border-secondary)] bg-sunken p-3 text-[12px]">
+            <div className="rounded-md border border-[var(--color-border-secondary)] bg-sunken p-3 text-xs">
               已生成文档 {result.docCode ?? result.documentId ?? "-"}，版本 v
               {result.documentVersion ?? 1}，状态 {result.status ?? "-"}
             </div>

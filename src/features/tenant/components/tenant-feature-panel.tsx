@@ -107,7 +107,7 @@ export function TenantFeaturePanel({ tenantId }: { tenantId: string }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-muted-foreground text-[11px]">
+        <span className="text-muted-foreground text-xs">
           未配置的功能开关按套餐默认值生效
         </span>
         <Button size="sm" onClick={() => openEditor(null)}>
@@ -134,7 +134,7 @@ export function TenantFeaturePanel({ tenantId }: { tenantId: string }) {
           <TableBody>
             {rows.map((item) => (
               <TableRow key={item.id}>
-                <TableCell className="font-mono text-[11px]">
+                <TableCell className="font-mono text-xs">
                   {item.featureCode}
                   {item.isBeta && (
                     <Badge variant="info" className="ml-1.5">
@@ -188,7 +188,7 @@ export function TenantFeaturePanel({ tenantId }: { tenantId: string }) {
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label className="mb-1.5 text-[12px]">功能编码</Label>
+              <Label className="mb-1.5 text-xs">功能编码</Label>
               <Input
                 value={form.featureCode}
                 onChange={(event) =>
@@ -197,7 +197,7 @@ export function TenantFeaturePanel({ tenantId }: { tenantId: string }) {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">功能名称</Label>
+              <Label className="mb-1.5 text-xs">功能名称</Label>
               <Input
                 value={form.featureName}
                 onChange={(event) =>
@@ -206,7 +206,7 @@ export function TenantFeaturePanel({ tenantId }: { tenantId: string }) {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">启用状态</Label>
+              <Label className="mb-1.5 text-xs">启用状态</Label>
               <Select
                 value={form.enabled}
                 onValueChange={(value) => setForm({ ...form, enabled: value })}
@@ -221,7 +221,7 @@ export function TenantFeaturePanel({ tenantId }: { tenantId: string }) {
               </Select>
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">Beta 功能</Label>
+              <Label className="mb-1.5 text-xs">Beta 功能</Label>
               <Select
                 value={form.isBeta}
                 onValueChange={(value) => setForm({ ...form, isBeta: value })}
@@ -236,7 +236,7 @@ export function TenantFeaturePanel({ tenantId }: { tenantId: string }) {
               </Select>
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">用量上限</Label>
+              <Label className="mb-1.5 text-xs">用量上限</Label>
               <Input
                 type="number"
                 min={0}
@@ -248,7 +248,7 @@ export function TenantFeaturePanel({ tenantId }: { tenantId: string }) {
               />
             </div>
             <div>
-              <Label className="mb-1.5 text-[12px]">到期时间</Label>
+              <Label className="mb-1.5 text-xs">到期时间</Label>
               <Input
                 type="datetime-local"
                 value={form.expireAt}

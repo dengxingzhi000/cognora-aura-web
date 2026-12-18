@@ -82,11 +82,11 @@ export default function StockAlerts() {
 
       <TablePanel>
         <TableToolbar>
-          <span className="text-muted-foreground text-[11px]">
+          <span className="text-muted-foreground text-xs">
             告警由系统定时扫描生成；库存恢复后自动解除，也可手动处理
           </span>
           <TableToolbarEnd>
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               共 {rows.length} 条未处理告警
             </span>
           </TableToolbarEnd>
@@ -127,15 +127,15 @@ export default function StockAlerts() {
                         className="border-l-4 pl-2"
                         style={{ borderLeftColor: config.accent }}
                       >
-                        <div className="font-mono text-[11px] font-semibold">
+                        <div className="font-mono text-xs font-semibold">
                           {alert.skuId}
                         </div>
-                        <div className="text-muted-foreground mt-0.5 text-[10px]">
+                        <div className="text-muted-foreground mt-0.5 text-xs">
                           库位 {alert.locationCode || "-"}
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="font-mono text-[11px]">
+                    <TableCell className="font-mono text-xs">
                       {alert.warehouseId}
                     </TableCell>
                     <TableCell numeric>{alert.currentStock}</TableCell>
@@ -158,7 +158,7 @@ export default function StockAlerts() {
                             style={{ width: `${Math.min(percent, 100)}%` }}
                           />
                         </div>
-                        <span className="text-muted-foreground text-[10px] tabular-nums">
+                        <span className="text-muted-foreground text-xs tabular-nums">
                           {percent}%
                         </span>
                       </div>

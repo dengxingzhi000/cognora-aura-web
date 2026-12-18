@@ -1,8 +1,9 @@
 "use client";
 
+import { TableLoading } from "@/components/ui/table-shell";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { toast } from "@/lib/toast";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -105,13 +106,13 @@ export default function PromotionProgramsPage() {
       return promotionAdvancedApi.bundles.replaceItems(itemsTarget!.id, items);
     },
     onSuccess: () => {
-      message.success("套餐明细已覆盖");
+      toast.success("套餐明细已覆盖");
       void queryClient.invalidateQueries({
         queryKey: ["ecommerce", "bundle-items", itemsTarget?.id],
       });
       void queryClient.invalidateQueries({ queryKey: ["ecommerce", "bundles"] });
     },
-    onError: (error) => message.error(toApiError(error).message),
+    onError: (error) => toast.error(toApiError(error).message),
   });
 
   const quote = async () => {
@@ -248,7 +249,7 @@ export default function PromotionProgramsPage() {
               试算
             </Button>
             {quoteResult && (
-              <span className="text-muted-foreground truncate text-[11px]">
+              <span className="text-muted-foreground truncate text-xs">
                 {quoteResult}
               </span>
             )}
@@ -269,7 +270,7 @@ export default function PromotionProgramsPage() {
           </DialogHeader>
 
           {itemsQuery.isLoading ? (
-            <p className="text-muted-foreground text-xs">加载中…</p>
+            <TableLoading className="p-0" rows={3} />
           ) : itemsQuery.isError ? (
             <p className="text-destructive text-xs">
               加载失败：{toApiError(itemsQuery.error).message}
@@ -281,7 +282,7 @@ export default function PromotionProgramsPage() {
               {(itemsQuery.data ?? []).map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-center justify-between rounded-lg border border-[var(--color-border-secondary)] px-3 py-2 text-[12px]"
+                  className="flex items-center justify-between rounded-lg border border-[var(--color-border-secondary)] px-3 py-2 text-xs"
                 >
                   <span>
                     商品 {item.productId}
