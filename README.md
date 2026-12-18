@@ -135,6 +135,11 @@ the box. Never commit `.env.local`.
 > turns them into rewrite rules at build time, so changing hosts requires a
 > rebuild, not a container restart.
 
+For Vercel builds, use the gateway URL **with the service prefix** for every
+`API_*_TARGET` and keep `NEXT_PUBLIC_API_BASE_URL` empty. See
+[`docs/VERCEL_DEPLOYMENT.md`](./docs/VERCEL_DEPLOYMENT.md) for the full mapping
+and the environment-variable setup script.
+
 ## Highlights
 
 | Icon | Feature | Description |
