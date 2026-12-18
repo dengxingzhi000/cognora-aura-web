@@ -157,7 +157,7 @@ and the environment-variable setup script.
 
 | Layer | Components |
 | ----- | ---------- |
-| **Framework** | Next.js 16.4 (App Router, Turbopack, `output: "standalone"`), React 19 |
+| **Framework** | Next.js 16.5 (App Router, Turbopack, `output: "standalone"`), React 19 |
 | **Language** | TypeScript 7 (`@typescript/native` typecheck; TS 6 for ESLint) |
 | **Styling** | Tailwind CSS v4 (CSS-first), shadcn/ui vendored in `src/components/ui` |
 | **Server state** | TanStack Query v5 |
@@ -167,7 +167,7 @@ and the environment-variable setup script.
 | **Charts** | Recharts (KPI), ECharts (complex), G6 (topology), all lazy-loaded |
 | **i18n** | next-intl, locale-prefixed routes |
 | **Testing** | Vitest (unit), Playwright (E2E) |
-| **DevOps** | GitHub Actions, Docker, GHCR, CodeQL, Dependabot |
+| **DevOps** | GitHub Actions, Docker, GHCR, CodeQL, Dependabot, Vercel |
 
 ## Architecture
 
@@ -298,16 +298,24 @@ or as a directory bundle.
 ### Container image
 
 ```bash
-docker build -t ghcr.io/dengxingzhi000/cognora-aura-web:0.3.0 \
+docker build -t ghcr.io/dengxingzhi000/cognora-aura-web:0.7.0 \
   --build-arg API_AUTH_TARGET=http://<host>:8106 \
   --build-arg API_SYSTEM_TARGET=http://<host>:8081 .
 
 docker run -d --name cognora-aura-web -p 3000:3000 \
-  ghcr.io/dengxingzhi000/cognora-aura-web:0.3.0
+  ghcr.io/dengxingzhi000/cognora-aura-web:0.7.0
 ```
 
 `docker.yml` builds and pushes the same image to GHCR on every push to `main`
 and on `v*` tags.
+
+### Vercel
+
+`vercel.json` pins the framework preset, install/build commands and output
+directory; set the gateway targets listed in `.env.example` (see
+[`docs/VERCEL_DEPLOYMENT.md`](./docs/VERCEL_DEPLOYMENT.md)) before deploying.
+WebSocket live rooms are not proxied through Next rewrites and need their own
+realtime endpoint.
 
 ### Tar bundle
 

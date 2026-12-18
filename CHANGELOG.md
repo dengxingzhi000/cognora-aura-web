@@ -4,6 +4,41 @@ All notable changes to this project are documented in this file. The format foll
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project versions
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-18
+
+### Added
+
+- The admin shell is rebuilt on shadcn/ui with permission-aware navigation,
+  route boundaries and shared design tokens; every domain screen (dashboard,
+  system, product, inventory, order, warehouse, logistics, supplier, purchase,
+  finance, document, tenant, approval/audit/ops, platform-agent workbench,
+  profile/settings, e-commerce administration, analytics workbench and
+  notification centre) is ported to the new primitives.
+- Shop storefront and live-room UI are ported to the new shell, and the
+  direct order-payment call is removed.
+- Theme system follows the OS preference; a toast wrapper replaces the Ant
+  Design message API.
+- Vercel deployment support: `vercel.json`, the production gateway mapping for
+  all 25 `API_*_TARGET` variables in `.env.example` and
+  `docs/VERCEL_DEPLOYMENT.md`.
+
+### Changed
+
+- Ant Design runtime dependencies are removed; the UI layer is Tailwind CSS v4
+  plus shadcn/ui.
+- Upgraded Next.js 16.5.1, Tailwind CSS 4.3.5, TanStack Query 5.108.4,
+  Zustand 5.1.0, mermaid 12.3.0, `@xyflow/react` 13.0.3,
+  `@hookform/resolvers` 7.0.9, Vitest 5.1.2, jsdom 31.0.1 and
+  `eslint-config-next` 16.4.6.
+- Transitive lockfile security refresh: vite 8.4.4, cross-spawn 7.1.2,
+  websocket-driver 0.8.3, dompurify 3.5.1, basic-ftp, glob and minimatch.
+- Vitest `testTimeout` raised to 20s for stable jsdom cold starts in CI.
+
+### Verified
+
+- TypeScript typecheck, ESLint (0 errors) and production build passed.
+- 471 unit tests passed across 74 files.
+
 ## [0.6.0] - 2026-11-30
 
 ### Added
